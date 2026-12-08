@@ -1,0 +1,965 @@
+{
+  "version": 1,
+  "families": [
+    {
+      "id": "MAT",
+      "name": "Structural Alloys & Ores",
+      "priceElasticity": 0.6,
+      "riskSensitivity": 0.15
+    },
+    {
+      "id": "GAS",
+      "name": "Gas & Fuel Isotopes",
+      "priceElasticity": 0.55,
+      "riskSensitivity": 0.25
+    },
+    {
+      "id": "ELC",
+      "name": "Sensor & Quantum Electronics",
+      "priceElasticity": 0.45,
+      "riskSensitivity": 0.3
+    },
+    {
+      "id": "BIO",
+      "name": "Bio-Life & Colony Supplies",
+      "priceElasticity": 0.5,
+      "riskSensitivity": 0.2
+    },
+    {
+      "id": "ANO",
+      "name": "Anomaly & Relay Artifacts",
+      "priceElasticity": 0.5,
+      "riskSensitivity": 0.1
+    }
+  ],
+  "items": [
+    {
+      "id": "CUR_CREDIT",
+      "type": "currency",
+      "name": "Credit",
+      "description": "The money every station accepts.",
+      "tier": 0,
+      "basePrice": 1,
+      "storage": "wallet",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 0,
+      "currency": {
+        "symbol": "Cr",
+        "startingAmount": 40
+      }
+    },
+    {
+      "id": "MAT_T0",
+      "type": "resource",
+      "name": "Scrap Metal",
+      "description": "Structural Alloys & Ores, tier 0.",
+      "tier": 0,
+      "basePrice": 10,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "MAT",
+        "minTechnology": 1,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "MAT_T1",
+      "type": "resource",
+      "name": "Refined Alloy Plate",
+      "description": "Structural Alloys & Ores, tier 1.",
+      "tier": 1,
+      "basePrice": 38,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "MAT",
+        "minTechnology": 2,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "MAT_T2",
+      "type": "resource",
+      "name": "Titanium Composite",
+      "description": "Structural Alloys & Ores, tier 2.",
+      "tier": 2,
+      "basePrice": 115,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "MAT",
+        "minTechnology": 4,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "MAT_T3",
+      "type": "resource",
+      "name": "Void-Forged Latticite",
+      "description": "Structural Alloys & Ores, tier 3.",
+      "tier": 3,
+      "basePrice": 340,
+      "storage": "cargo",
+      "cargoUnits": 2,
+      "massT": 10,
+      "maxStack": 0,
+      "resource": {
+        "family": "MAT",
+        "minTechnology": 7,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "GAS_T0",
+      "type": "resource",
+      "name": "Compressed Cryo-Gas",
+      "description": "Gas & Fuel Isotopes, tier 0.",
+      "tier": 0,
+      "basePrice": 16,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "GAS",
+        "minTechnology": 1,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "GAS_T1",
+      "type": "resource",
+      "name": "Stabilized Warp Cells",
+      "description": "Gas & Fuel Isotopes, tier 1.",
+      "tier": 1,
+      "basePrice": 48,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "GAS",
+        "minTechnology": 2,
+        "canRefinePurity": true
+      },
+      "use": {
+        "effect": "refuelWarp",
+        "amount": 100
+      }
+    },
+    {
+      "id": "GAS_T2",
+      "type": "resource",
+      "name": "Deuterium-3 Plasma",
+      "description": "Gas & Fuel Isotopes, tier 2.",
+      "tier": 2,
+      "basePrice": 145,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "GAS",
+        "minTechnology": 4,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "GAS_T3",
+      "type": "resource",
+      "name": "Aether-Helium Condensate",
+      "description": "Gas & Fuel Isotopes, tier 3.",
+      "tier": 3,
+      "basePrice": 420,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "GAS",
+        "minTechnology": 6,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "ELC_T0",
+      "type": "resource",
+      "name": "Sensor Core",
+      "description": "Sensor & Quantum Electronics, tier 0.",
+      "tier": 0,
+      "basePrice": 40,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "ELC",
+        "minTechnology": 1,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "ELC_T1",
+      "type": "resource",
+      "name": "Nav-Logic Circuit",
+      "description": "Sensor & Quantum Electronics, tier 1.",
+      "tier": 1,
+      "basePrice": 95,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "ELC",
+        "minTechnology": 3,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "ELC_T2",
+      "type": "resource",
+      "name": "Quantum Transceiver",
+      "description": "Sensor & Quantum Electronics, tier 2.",
+      "tier": 2,
+      "basePrice": 260,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "ELC",
+        "minTechnology": 5,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "ELC_T3",
+      "type": "resource",
+      "name": "Entangled Relay Matrix",
+      "description": "Sensor & Quantum Electronics, tier 3.",
+      "tier": 3,
+      "basePrice": 720,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "ELC",
+        "minTechnology": 7,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "BIO_T0",
+      "type": "resource",
+      "name": "Hydro-Ration Pack",
+      "description": "Bio-Life & Colony Supplies, tier 0.",
+      "tier": 0,
+      "basePrice": 18,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "BIO",
+        "minTechnology": 1,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "BIO_T1",
+      "type": "resource",
+      "name": "Cryo-Med Gel",
+      "description": "Bio-Life & Colony Supplies, tier 1.",
+      "tier": 1,
+      "basePrice": 55,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "BIO",
+        "minTechnology": 2,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "BIO_T2",
+      "type": "resource",
+      "name": "Bio-Dome Catalyst",
+      "description": "Bio-Life & Colony Supplies, tier 2.",
+      "tier": 2,
+      "basePrice": 165,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "BIO",
+        "minTechnology": 4,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "BIO_T3",
+      "type": "resource",
+      "name": "Xenobiotic Serum",
+      "description": "Bio-Life & Colony Supplies, tier 3.",
+      "tier": 3,
+      "basePrice": 480,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "BIO",
+        "minTechnology": 6,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "ANO_T0",
+      "type": "resource",
+      "name": "Signal Report",
+      "description": "Anomaly & Relay Artifacts, tier 0.",
+      "tier": 0,
+      "basePrice": 45,
+      "storage": "data",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 0,
+      "resource": {
+        "family": "ANO",
+        "minTechnology": 1,
+        "canRefinePurity": false
+      }
+    },
+    {
+      "id": "ANO_T1",
+      "type": "resource",
+      "name": "Encrypted Blackbox",
+      "description": "Anomaly & Relay Artifacts, tier 1.",
+      "tier": 1,
+      "basePrice": 120,
+      "storage": "data",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 0,
+      "resource": {
+        "family": "ANO",
+        "minTechnology": 2,
+        "canRefinePurity": false
+      }
+    },
+    {
+      "id": "ANO_T2",
+      "type": "resource",
+      "name": "Resonant Shard",
+      "description": "Anomaly & Relay Artifacts, tier 2.",
+      "tier": 2,
+      "basePrice": 310,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 0,
+      "resource": {
+        "family": "ANO",
+        "minTechnology": 5,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "ANO_T3",
+      "type": "resource",
+      "name": "Precursor Relay Core",
+      "description": "Anomaly & Relay Artifacts, tier 3.",
+      "tier": 3,
+      "basePrice": 880,
+      "storage": "cargo",
+      "cargoUnits": 2,
+      "massT": 10,
+      "maxStack": 0,
+      "resource": {
+        "family": "ANO",
+        "minTechnology": 8,
+        "canRefinePurity": true
+      }
+    },
+    {
+      "id": "CON_COOLANT",
+      "type": "consumable",
+      "name": "Coolant Charge",
+      "description": "Dumps heat once instead of burning warp cells.",
+      "tier": 0,
+      "basePrice": 25,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 1,
+      "maxStack": 10,
+      "use": {
+        "effect": "ventHeat",
+        "amount": 50
+      },
+      "draft": true
+    },
+    {
+      "id": "CON_HULL_PATCH",
+      "type": "consumable",
+      "name": "Hull Patch Kit",
+      "description": "Field repair when no station is near.",
+      "tier": 0,
+      "basePrice": 60,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 2,
+      "maxStack": 5,
+      "use": {
+        "effect": "repairHull",
+        "amount": 25
+      },
+      "draft": true
+    },
+    {
+      "id": "CON_TOW_BEACON",
+      "type": "consumable",
+      "name": "Distress Beacon",
+      "description": "Calls a tow back to safe space.",
+      "tier": 0,
+      "basePrice": 80,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 1,
+      "maxStack": 1,
+      "use": {
+        "effect": "towToStation",
+        "amount": 1
+      },
+      "draft": true
+    },
+    {
+      "id": "MOD_SCANNER_MK1",
+      "type": "module",
+      "name": "Basic Scanner Mk.I",
+      "description": "Finds weak signals and reads them.",
+      "tier": 0,
+      "basePrice": 180,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 2,
+      "maxStack": 1,
+      "module": {
+        "slot": "sensor",
+        "effects": [
+          {
+            "stat": "sensorRange",
+            "mode": "set",
+            "value": 180
+          },
+          {
+            "stat": "scanBandwidth",
+            "mode": "set",
+            "value": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "MOD_SCANNER_MK2",
+      "type": "module",
+      "name": "Deep Scanner Mk.II",
+      "description": "A longer and faster scanner.",
+      "tier": 1,
+      "basePrice": 495,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 3,
+      "maxStack": 1,
+      "module": {
+        "slot": "sensor",
+        "effects": [
+          {
+            "stat": "sensorRange",
+            "mode": "set",
+            "value": 234
+          },
+          {
+            "stat": "scanBandwidth",
+            "mode": "set",
+            "value": 33
+          }
+        ]
+      },
+      "draft": true
+    },
+    {
+      "id": "MOD_CARGO_HOLD_MK0",
+      "type": "module",
+      "name": "Cargo Hold Mk.0",
+      "description": "The hold a courier is built with.",
+      "tier": 0,
+      "basePrice": 60,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 3,
+      "maxStack": 1,
+      "module": {
+        "slot": "cargo",
+        "effects": [
+          {
+            "stat": "cargoCap",
+            "mode": "set",
+            "value": 3
+          }
+        ]
+      },
+      "draft": true
+    },
+    {
+      "id": "MOD_CARGO_RACK_MK1",
+      "type": "module",
+      "name": "Cargo Rack Mk.I",
+      "description": "A hold for five cargo units.",
+      "tier": 0,
+      "basePrice": 181,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 5,
+      "maxStack": 1,
+      "module": {
+        "slot": "cargo",
+        "effects": [
+          {
+            "stat": "cargoCap",
+            "mode": "set",
+            "value": 5
+          }
+        ]
+      },
+      "draft": true
+    },
+    {
+      "id": "MOD_WARP_DRIVE_MK2",
+      "type": "module",
+      "name": "Warp Drive Mk.II",
+      "description": "Jumps farther.",
+      "tier": 1,
+      "basePrice": 900,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 6,
+      "maxStack": 1,
+      "module": {
+        "slot": "warpDrive",
+        "effects": [
+          {
+            "stat": "maxJumpRange",
+            "mode": "add",
+            "value": 15
+          }
+        ]
+      },
+      "draft": true
+    },
+    {
+      "id": "MOD_HEAT_SINK",
+      "type": "module",
+      "name": "Heat Sink",
+      "description": "Cools faster.",
+      "tier": 0,
+      "basePrice": 220,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 3,
+      "maxStack": 1,
+      "module": {
+        "slot": "cooling",
+        "effects": [
+          {
+            "stat": "coolingRate",
+            "mode": "add",
+            "value": 3
+          }
+        ]
+      },
+      "draft": true
+    },
+    {
+      "id": "MOD_THERMAL_BAFFLE",
+      "type": "module",
+      "name": "Thermal Baffle",
+      "description": "Harder to detect.",
+      "tier": 1,
+      "basePrice": 420,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 3,
+      "maxStack": 1,
+      "module": {
+        "slot": "utility",
+        "effects": [
+          {
+            "stat": "baseSignature",
+            "mode": "multiply",
+            "value": 0.85
+          }
+        ]
+      },
+      "draft": true
+    },
+    {
+      "id": "BP_SCANNER_MK1",
+      "type": "blueprint",
+      "name": "Basic Scanner Mk.I Blueprint",
+      "description": "Unlocks crafting: Basic Scanner Mk.I.",
+      "tier": 0,
+      "basePrice": 0,
+      "storage": "knowledge",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 1,
+      "blueprint": {
+        "recipe": "RCP_SCANNER_MK1",
+        "unlock": "start"
+      },
+      "draft": true
+    },
+    {
+      "id": "BP_CARGO_RACK_MK1",
+      "type": "blueprint",
+      "name": "Cargo Rack Mk.I Blueprint",
+      "description": "Unlocks crafting: Cargo Rack Mk.I.",
+      "tier": 0,
+      "basePrice": 120,
+      "storage": "knowledge",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 1,
+      "blueprint": {
+        "recipe": "RCP_CARGO_RACK_MK1",
+        "unlock": "shop"
+      },
+      "draft": true
+    },
+    {
+      "id": "BP_SCANNER_MK2",
+      "type": "blueprint",
+      "name": "Deep Scanner Mk.II Blueprint",
+      "description": "Unlocks crafting: Deep Scanner Mk.II.",
+      "tier": 1,
+      "basePrice": 400,
+      "storage": "knowledge",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 1,
+      "blueprint": {
+        "recipe": "RCP_SCANNER_MK2",
+        "unlock": "discovery"
+      },
+      "draft": true
+    },
+    {
+      "id": "COL_RELAY_LOG",
+      "type": "collectable",
+      "name": "Relay Log Fragment",
+      "description": "Part of the story of the silent relay.",
+      "tier": 0,
+      "basePrice": 0,
+      "storage": "data",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 1,
+      "collectable": {
+        "set": "ghost_relay",
+        "setSize": 5
+      },
+      "draft": true
+    },
+    {
+      "id": "COL_PRECURSOR_ETCHING",
+      "type": "collectable",
+      "name": "Precursor Etching",
+      "description": "A relic that collectors pay for.",
+      "tier": 2,
+      "basePrice": 150,
+      "storage": "cargo",
+      "cargoUnits": 1,
+      "massT": 1,
+      "maxStack": 1,
+      "collectable": {
+        "set": "precursor_relics",
+        "setSize": 3
+      },
+      "draft": true
+    },
+    {
+      "id": "QST_COURIER_PARCEL",
+      "type": "quest",
+      "name": "Courier Parcel",
+      "description": "Cargo of a delivery contract. It cannot be sold.",
+      "tier": 0,
+      "basePrice": 0,
+      "storage": "contract",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 1,
+      "quest": {
+        "contractReward": 70
+      },
+      "draft": true
+    },
+    {
+      "id": "SHIP_S01",
+      "type": "ship",
+      "name": "Lantern",
+      "description": "Utility Courier.",
+      "tier": 0,
+      "basePrice": 0,
+      "storage": "hangar",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 1,
+      "ship": {
+        "hull": "S01",
+        "role": "Utility Courier",
+        "lengthM": 16
+      }
+    },
+    {
+      "id": "SHIP_S02",
+      "type": "ship",
+      "name": "Mule-IV",
+      "description": "Salvage Skiff.",
+      "tier": 0,
+      "basePrice": 4000,
+      "storage": "hangar",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 1,
+      "ship": {
+        "hull": "S02",
+        "role": "Salvage Skiff",
+        "lengthM": 17
+      },
+      "draft": true
+    },
+    {
+      "id": "SHIP_S03",
+      "type": "ship",
+      "name": "Sparrow-7",
+      "description": "Survey Dart.",
+      "tier": 0,
+      "basePrice": 4500,
+      "storage": "hangar",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 1,
+      "ship": {
+        "hull": "S03",
+        "role": "Survey Dart",
+        "lengthM": 14
+      },
+      "draft": true
+    },
+    {
+      "id": "APP_S01_DEFAULT",
+      "type": "appearance",
+      "name": "Default",
+      "description": "",
+      "tier": 0,
+      "basePrice": 0,
+      "storage": "hangar",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 1,
+      "appearance": {
+        "kind": "base",
+        "ship": "S01",
+        "variant": "Default",
+        "tint": "#FFFFFF",
+        "files": [
+          "Base",
+          "Decoration"
+        ]
+      }
+    },
+    {
+      "id": "APP_S01_SAMPLE",
+      "type": "appearance",
+      "name": "Sample",
+      "description": "",
+      "tier": 0,
+      "basePrice": 0,
+      "storage": "hangar",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 1,
+      "appearance": {
+        "kind": "skin",
+        "ship": "S01",
+        "variant": "Sample",
+        "tint": "#33FFFF",
+        "files": [
+          "Decoration"
+        ]
+      }
+    },
+    {
+      "id": "APP_S02_DEFAULT",
+      "type": "appearance",
+      "name": "Default",
+      "description": "",
+      "tier": 0,
+      "basePrice": 0,
+      "storage": "hangar",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 1,
+      "appearance": {
+        "kind": "base",
+        "ship": "S02",
+        "variant": "Default",
+        "tint": "#FFFFFF",
+        "files": [
+          "Base",
+          "Decoration"
+        ]
+      }
+    },
+    {
+      "id": "APP_S03_DEFAULT",
+      "type": "appearance",
+      "name": "Default",
+      "description": "",
+      "tier": 0,
+      "basePrice": 0,
+      "storage": "hangar",
+      "cargoUnits": 0,
+      "massT": 0,
+      "maxStack": 1,
+      "appearance": {
+        "kind": "base",
+        "ship": "S03",
+        "variant": "Default",
+        "tint": "#FFFFFF",
+        "files": [
+          "Base",
+          "Decoration"
+        ]
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "RCP_ALLOY_PLATE",
+      "output": "MAT_T1",
+      "quantity": 1,
+      "fee": 9.5,
+      "inputs": [
+        {
+          "item": "MAT_T0",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "RCP_WARP_CELLS",
+      "output": "GAS_T1",
+      "quantity": 1,
+      "fee": 12,
+      "inputs": [
+        {
+          "item": "GAS_T0",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "RCP_CRYO_MED",
+      "output": "BIO_T1",
+      "quantity": 1,
+      "fee": 13.75,
+      "inputs": [
+        {
+          "item": "BIO_T0",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "id": "RCP_TITANIUM",
+      "output": "MAT_T2",
+      "quantity": 1,
+      "fee": 28.75,
+      "inputs": [
+        {
+          "item": "MAT_T1",
+          "quantity": 2
+        },
+        {
+          "item": "GAS_T0",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "RCP_SCANNER_MK1",
+      "output": "MOD_SCANNER_MK1",
+      "quantity": 1,
+      "fee": 100,
+      "inputs": [
+        {
+          "item": "MAT_T0",
+          "quantity": 2
+        },
+        {
+          "item": "ELC_T0",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "RCP_CARGO_RACK_MK1",
+      "output": "MOD_CARGO_RACK_MK1",
+      "quantity": 1,
+      "fee": 65,
+      "inputs": [
+        {
+          "item": "MAT_T1",
+          "quantity": 2
+        },
+        {
+          "item": "ELC_T0",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "RCP_SCANNER_MK2",
+      "output": "MOD_SCANNER_MK2",
+      "quantity": 1,
+      "fee": 140,
+      "inputs": [
+        {
+          "item": "ELC_T1",
+          "quantity": 2
+        },
+        {
+          "item": "MAT_T1",
+          "quantity": 1
+        },
+        {
+          "item": "ANO_T1",
+          "quantity": 1
+        }
+      ]
+    }
+  ]
+}

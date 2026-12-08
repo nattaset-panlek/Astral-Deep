@@ -1,0 +1,12 @@
+Generate one 4096 × 4096 square base-color texture atlas for the S-01 Lantern-Class Utility Courier.
+
+Inputs
+• S-01 UV Guide.png gives part names, surface angles and ship direction arrows.
+• S-01 UV Layout.png is the exact UV mask. Keep every island in its original location, scale and orientation.
+• Use the ship’s 4-view turnaround for paint placement and reference. TL  FRONT 3/4     TR  FRONT     BL  STARBOARD PROFILE     BR  REAR.
+
+Use matte charcoal-slate and gunmetal titanium, with muted warm ochre-amber identification stripes. Paint industrial chamfered armor panels, consistent fine fasteners and restrained edge wear. Continue the amber treatment coherently across the hull and paired nacelle islands. Use darker machined alloy for the drives and the vent surfaces. Keep the cockpit recess and upper module aligned to their marked islands.
+
+Paint each UV island as its labeled surface. NOSE points toward the prow; UP indicates the model's dorsal direction, and TOP on a thruster wrap points toward its upper edge. PORT means the ship's left side when looking forward, and STBD is the ship's right side. Use arrows as local directions on this sheet. Carry panel lines and paint across seams where the surfaces meet. Match the contour and visible surfaces of the current model.
+
+Output the flat base-color atlas. Keep color clean of guide labels, arrows, outlines, test colors, perspective views, shadows, highlights and emission. Continue edge color at least 12 pixels past each island for mipmap padding. Keep surrounding empty space neutral and use the same square framing as the UV layout.

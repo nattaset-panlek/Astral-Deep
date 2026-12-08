@@ -1,0 +1,35 @@
+{
+    "name": "AstralDeep.Tests.EditMode",
+    "rootNamespace": "AstralDeep.Tests",
+    "references": [
+        "AstralDeep.UI",
+        "AstralDeep.MainMenu",
+        "AstralDeep.GalaxyMap",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "AstralDeep.Core",
+        "AstralDeep.Data",
+        "AstralDeep.Ships",
+        "AstralDeep.SystemView",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Unity.Mathematics"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

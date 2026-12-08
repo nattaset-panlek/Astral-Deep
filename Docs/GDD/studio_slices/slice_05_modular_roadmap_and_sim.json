@@ -1,0 +1,167 @@
+[
+  {
+    "id": "mod_runtime_roadmap",
+    "title": "Core Runtime World Simulation, Pluggable Architecture & Master Task Plan",
+    "category": "Architecture & Roadmap",
+    "fields": [
+      {
+        "id": "f_pull_arch",
+        "type": "textarea",
+        "label": "Pull-Based Unidirectional Data Flow & 3-Tier World Simulation",
+        "value": "สถาปัตยกรรม Pull-Based Core Data + 3-Tier Background World Simulation แยกข้อมูลออกจากฉาก 3D และห้าม Script A แก้ Script B/C ตรงๆ เพื่อรักษา .asmdef DAG ของ Architecture.md:\n• Unidirectional Data Flow: Core RuntimeWorldData + PlayerRuntimeData -> SystemView/GalaxyMap Presenters (Pull Read-Only) -> ผู้เล่นสั่งงาน -> Presenters -> Core Commands (Validate & Mutate State ที่จุดเดียว) [ออกแบบไว้ ยังไม่ทำ] • ปัจจุบัน GameModeManager แยก GalaxyMap และ SystemView ผ่าน Core โดยไม่เรียกกันตรงๆ [มีในเกมแล้ว]\n• PlayerRuntimeData (AstralDeep.Data / Core): PilotProfile, PlayerWallet (Credits + ledger), CargoHoldState, ShipLoadoutData, NavRouteState, ActiveContracts, CharterProgress, DiscoveryRegistry [ออกแบบไว้ ยังไม่ทำ]\n• RuntimeWorldData (1,000 Systems, 2,358 Stations): WorldClock + Dictionary<int, RuntimeSystemState> โดยแต่ละระบบแบ่ง 4 Sections: StationMarketSection, NpcAndEnemySection (มี Seed เฉพาะระบบ), AnomalyAndSalvageSection, MiningSection [ออกแบบไว้ ยังไม่ทำ]\n• 3-Tier Simulation Scheduler (WorldSimulationScheduler): Tier 1 Active Foreground (1 ระบบที่ผู้เล่นอยู่ จำลองทุกเฟรม, SystemView Pull มาสร้างฉาก 3D และลบ GameObject ทิ้งตอน Exit) -> Tier 2 Warm Background (ระบบที่เพิ่งจากมา + ระบบบน Active Auto-Route จำลองแบบ Data-Only 0.5–1.0 Hz Staggered ไม่มี GameObject ให้ NPC/ตลาดดำเนินต่อ) -> Tier 3 Cold Dormant (~980+ ระบบที่เหลือ 0 Hz ใช้ Deterministic Seed + Lazy Timestamp Catch-Up Δt = WorldTime - LastSimulatedTime ตอนเปิด Tooltip หรือ Jump เข้า) [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": "อธิบายสถาปัตยกรรม Pull-Based Core Data และ 3-Tier Sim"
+      },
+      {
+        "id": "f_build_order",
+        "type": "key_value",
+        "label": "ลำดับการพัฒนาแบบแยกส่วน (SYS-M -> SYS-0 -> SYS-A..F Build-Order Independence)",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          {
+            "key": "Priority #1: SYS-M (Movement, Orbit & Auto-Route)",
+            "value": "ทำเป็นอันดับแรกสุดผ่าน 4 ขั้น (M.1–M.4): [M.1] ขยาย ShipStats + Turn-Circle Auto-Braking และเพิ่ม Hook ShipFlightSnapshot (รับ μ, ThrustMod, RcsMod) เพื่อต่อ Overcap/AI ภายหลังโดยไม่ต้องรื้อ Ship.cs • [M.2] Targetable Approach + Gizmo Ticks/Compass • [M.3] Power Matrix + Thermal 85%/90% + Cold-Drift • [M.4] Warp Spool, Outgoing Vector Bracket & EVE Auto-Route ([J] Chain-Jump / [V] Autopilot) [ออกแบบไว้ ยังไม่ทำ] (ฐาน Ship/PlayerPilot/ArrivalMode [มีในเกมแล้ว])"
+          },
+          {
+            "key": "Data Spine: SYS-0 (Core Runtime + 3-Tier Sim + MockBootstrap)",
+            "value": "เส้นประสาทกลางใน AstralDeep.Data & Core: [0.1] PilotProfile / PlayerWallet / CargoHoldState / ShipLoadoutData • [0.2] Seeded RuntimeSystemState (Market / NPC-Enemy / Anomaly / Mining) • [0.3] 3-Tier WorldSimulationScheduler (Tier 1/2/3) • [0.4] Atomic .tmp Delta Save + MockSessionBootstrap สำหรับเสก State จำลองเพื่อรันทดสอบระบบ A, B, C แยกเดี่ยวใน Play Mode [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Pluggable Systems: SYS-A ถึง SYS-F (สลับลำดับได้)",
+            "value": "สร้างระบบไหนก่อน-หลังก็ได้หลัง SYS-0.1: [SYS-A] Station Docking & Floating Window Host • [SYS-B] Dynamic Market, Cargo & Arbitrage (A -> Z-10) • [SYS-C] Contracts, 4 Charters & Open Cap • [SYS-D] Outfitting, Crafting & Overcap (Ship + Purity π) • [SYS-E] Scanner, Salvage & 6 Untaught Discoveries • [SYS-F] Core-Driven NPC Traffic & Low/Null-Sec Pirates [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "ตัวอย่าง Data Bridge (Shop vs Quests)",
+            "value": "SYS-B (Shop/Market) และ SYS-C (Quests/Charters) ไม่รู้จักและไม่เรียกหากันตรงๆ แต่ทั้งคู่พึ่ง SYS-0.1 (PilotProfile + PlayerWallet + CargoHoldState) เท่านั้น จึงสร้าง B ก่อน C หรือ C ก่อน B ได้อย่างอิสระ [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "4-Step Delivery Cadence (ทุกหัวข้อย่อย)",
+            "value": "Step 1: Data Structs (AstralDeep.Data) -> Step 2: Core/Sim Logic + EditMode Tests -> Step 3: Scene/UI Presenter (SystemView/GalaxyMap) -> Step 4: Playable End-to-End DoD ใน Scenes/Main.unity [ออกแบบไว้ ยังไม่ทำ]"
+          }
+        ]
+      },
+      {
+        "id": "f_task_governance",
+        "type": "key_value",
+        "label": "กฎ Checklist 6 สถานะและ Agent Timestamp Audit Log (tasks.md + CLAUDE.md)",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          {
+            "key": "[ ] [TODO] & [-] [BLOCKED]",
+            "value": "- [ ] [TODO] คือยังไม่เริ่มทำ • - [-] [BLOCKED] คือติดรอ Data Prerequisite ตัวแม่ (เช่น รอ SYS-0.1 เสร็จก่อน) [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "[/] [IN_PROGRESS] (ก่อนแก้ไฟล์)",
+            "value": "Agent ทุกตัวต้องเปลี่ยนสถานะเป็น - [/] พร้อมลง StartedAt: YYYY-MM-DD HH:mm (UTC+7) และชื่อ Agent/Model ใน tasks.md ก่อนลงมือแก้ไขโค้ด/ไฟล์ทุกครั้ง [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "[?] [PENDING_REVIEW] (หลังแก้เสร็จ)",
+            "value": "เมื่อแก้เสร็จให้เปลี่ยนเป็น - [?] พร้อมลง CompletedAt: YYYY-MM-DD HH:mm (UTC+7) และระบุชัดเจนว่าเพิ่ม/แก้ระบบอะไร ไฟล์ไหนบ้าง [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "[x] [DONE / PASS] & [!] [FAIL / FIX_NEEDED]",
+            "value": "เปลี่ยนเป็น - [x] พร้อม VerifiedAt: YYYY-MM-DD HH:mm (UTC+7) เมื่อผ่าน unity command script recompile, unity command test run และ Play ใน Scenes/Main.unity ไม่มี Console error (ถ้าพังใช้ - [!] พร้อมอาการ) [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Agent Timestamp Audit Log",
+            "value": "ทุกการเปลี่ยนสถานะใน tasks.md ต้องบันทึกลงตาราง Agent Timestamp Audit Log ท้ายไฟล์ tasks.md ควบคู่กับข้อบังคับใน CLAUDE.md [ออกแบบไว้ ยังไม่ทำ]"
+          }
+        ]
+      },
+      {
+        "id": "f_roadmap_board",
+        "type": "task_board",
+        "label": "Master Roadmap Deliverables (SYS-M, SYS-0, SYS-A..F)",
+        "departments": {
+          "gameplayProgramming": [
+            {
+              "id": "rm_gp_1",
+              "priority": "P0",
+              "title": "SYS-M.1–M.4: ShipFlightSnapshot Hook, Target Approach, Power/Thermal & Auto-Route [J]/[V]",
+              "targetAsset": "Assets/AstralDeep/Ships/Scripts/ + Core/ + SystemView/ + GalaxyMap/",
+              "dod": "บิน Approach เป้าหมาย, ปรับ Throttle/Orbit Auto-Braking, Power Matrix 3 บัส, Heat 85%/90% และ Chain-Jump [J] / Autopilot [V] ทำงานครบโดยไม่ละเมิด .asmdef"
+            },
+            {
+              "id": "rm_gp_2",
+              "priority": "P0",
+              "title": "SYS-0.1–0.4: PlayerRuntimeData, 4-Section RuntimeSystemState, 3-Tier Scheduler & MockBootstrap",
+              "targetAsset": "Assets/AstralDeep/Data/Scripts/ + Core/Scripts/WorldSimulationScheduler.cs",
+              "dod": "Tier 1 Active, Tier 2 Warm 0.5–1.0 Hz Data-Only หลัง Destroy ฉาก, Tier 3 Lazy Δt, Delta Save (.tmp) และ MockSessionBootstrap ผ่าน EditMode & PlayMode Tests"
+            },
+            {
+              "id": "rm_gp_3",
+              "priority": "P1",
+              "title": "SYS-A..F: Pluggable Gameplay Modules via Core Commands",
+              "targetAsset": "Assets/AstralDeep/Data/Scripts/ + Core/ + SystemView/Scripts/",
+              "dod": "Docking, Market/Arbitrage, Charters/Open Cap, Outfitting/Overcap, 6 Discoveries และ Core-Driven NPCs ดึงข้อมูลและส่ง Command ผ่าน SYS-0 ได้แบบแยกทดสอบเดี่ยว"
+            }
+          ],
+          "levelDesign": [
+            {
+              "id": "rm_ld_1",
+              "priority": "P0",
+              "title": "จัดวางฉาก GBZB-575 (Station A/B + ซากแรก) และเส้นทาง Auto-Route Z-10 / FBQZ-441",
+              "targetAsset": "Assets/AstralDeep/SystemView/Scripts/SolarSystemBuilder.cs",
+              "dod": "Seeded GBZB-575 มี Lantern Dock, Rimside Dock, จุดซาก 2 Scrap + 1 Sensor Core และ Test Route 55.14 / 78.28 / 67.82 ตรง galaxies.json"
+            }
+          ],
+          "techArt3D": [
+            {
+              "id": "rm_ta_1",
+              "priority": "P1",
+              "title": "Visual Props สำหรับ Docking Beacon, Wreck, MiningSite และ NPC Ships",
+              "targetAsset": "Assets/AstralDeep/SystemView/Prefabs/ + Ships/Prefabs/",
+              "dod": "แยก Silhouette ชัดระหว่าง Station, Wreck, MiningSite, Patrol และ Trader ใน SystemView ที่ 60 FPS"
+            }
+          ],
+          "animation": [
+            {
+              "id": "rm_an_1",
+              "priority": "P2",
+              "title": "Bank/Roll Interpolation, Docking Clamp & Warp Spool Stretching",
+              "targetAsset": "Assets/AstralDeep/Ships/Scripts/",
+              "dod": "ยานเอียงตัวตาม TurnRate และแสดง Warp Spool charge ก่อน Chain-Jump [J]"
+            }
+          ],
+          "vfxShaders": [
+            {
+              "id": "rm_vf_1",
+              "priority": "P1",
+              "title": "Thruster Overburn, Heat Distortion, Corona Glow & Warp Tunnel Flash",
+              "targetAsset": "Assets/AstralDeep/Shared/Materials/",
+              "dod": "สะท้อนสถานะ Overcap ρ > 1.0, Cold-Drift (ดับไอพ่น) และ Warp Exit ที่ 10 km (Autopilot) vs Direct"
+            }
+          ],
+          "audioSound": [
+            {
+              "id": "rm_au_1",
+              "priority": "P1",
+              "title": "Autopilot Disengage Alarm, Chain-Jump Chime & Payout Stingers",
+              "targetAsset": "Assets/AstralDeep/SystemView/Audio/",
+              "dod": "เสียงแยกชัดเจนสำหรับ Warp Lock 85%, Thermal Crisis 90%, Discovery Log Toast และ Trade Payout"
+            }
+          ],
+          "uiUx": [
+            {
+              "id": "rm_ui_1",
+              "priority": "P0",
+              "title": "Contextual Route Strip, Outgoing Bracket (#8B6CFF), Floating Station Windows & Mockup Views",
+              "targetAsset": "Assets/AstralDeep/SystemView/UI/ + GalaxyMap/UI/",
+              "dod": "ตรง Design/UI/DESIGN.md 100% (Overlay 1920×1080, Accent #8B6CFF, Coral #E07A6A) และไม่ส่งคลิกทะลุฉาก 3D"
+            }
+          ],
+          "qaTesting": [
+            {
+              "id": "rm_qa_1",
+              "priority": "P0",
+              "title": "บังคับใช้ Checklist [ ]/[/]/[?]/[x]/[!]/[-], Timestamp Audit & Standalone System Gates",
+              "targetAsset": "tasks.md + Assets/AstralDeep/Tests/EditMode/",
+              "dod": "ทุก Task ผ่าน unity command script recompile, EditMode tests, PlayMode Test ของ SYS-A..F ผ่าน MockSessionBootstrap และ Play Scenes/Main.unity ไร้ Console error"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

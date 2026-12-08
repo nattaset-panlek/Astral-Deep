@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38c9eb29c265dd94f907b002070a5d62, type: 3}
+  m_Name: UIPalette_Default
+  m_EditorClassIdentifier: AstralDeep.UI::AstralDeep.UI.UIPalette
+  _win: {r: 0.078431375, g: 0.078431375, b: 0.09019608, a: 1}
+  _head: {r: 0.101960786, g: 0.101960786, b: 0.11764706, a: 1}
+  _side: {r: 0.06666667, g: 0.06666667, b: 0.078431375, a: 1}
+  _field: {r: 0.047058824, g: 0.047058824, b: 0.05490196, a: 1}
+  _row: {r: 0.09411765, g: 0.09411765, b: 0.10980392, a: 1}
+  _slot: {r: 0.11372549, g: 0.11372549, b: 0.13333334, a: 1}
+  _btn: {r: 0.14901961, g: 0.14901961, b: 0.17254902, a: 1}
+  _ink: {r: 0.9137255, g: 0.9137255, b: 0.9254902, a: 1}
+  _mute: {r: 0.6039216, g: 0.6039216, b: 0.6431373, a: 1}
+  _dim: {r: 0.36862746, g: 0.36862746, b: 0.40784314, a: 1}
+  _accent: {r: 0.54509807, g: 0.42352942, b: 1, a: 1}
+  _coral: {r: 0.8784314, g: 0.47843137, b: 0.41568628, a: 1}
+  _selectionAlpha: 0.22

@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Station_Trim
+  m_Shader: {fileID: 4800000, guid: d8cf9ceba3f21d7489cab4cbe5c1c9cc, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 132fb4e74c7d93d45bae924c16a16e3d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Skin1Map:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Skin2Map:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WearMask:
+        m_Texture: {fileID: 2800000, guid: e98113d7d7dc3f7459b5abff501636d2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Fill: 0.07
+    - _Metallic: 0.32
+    - _Skin1Strength: 0
+    - _Skin1Wear: 0
+    - _Skin2Strength: 0
+    - _Skin2Wear: 0
+    - _Smoothness: 0.38
+    - _WearAmount: 0.555
+    - _WearDepth: 0.08
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _Skin1Tint: {r: 1, g: 1, b: 1, a: 1}
+    - _Skin2Tint: {r: 1, g: 1, b: 1, a: 1}
+    - _WearColor: {r: 0.4699999, g: 0.5, b: 0.53, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

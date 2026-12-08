@@ -1,0 +1,12 @@
+Generate one 4096 × 4096 square base-color texture atlas for the S-02 Mule-IV Salvage Skiff.
+
+Inputs
+• S-02 UV Guide.png gives part names, surface angles and ship direction arrows.
+• S-02 UV Layout.png is the exact UV mask. Keep every island in its original location, scale and orientation.
+• Use the ship’s 4-view turnaround for paint placement and reference. TL  FRONT 3/4     TR  REAR 3/4     BL  TOP PLAN     BR  SIDE PROFILE.
+
+Use weathered matte steel and dark gunmetal with muted rust-orange industrial striping. Keep the pilot pod on the ship’s starboard side as marked by STBD PILOT POD. Give the grapple arms and cargo rails abrasion and rubbed edges. Keep grime and heat discoloration controlled around each rear nozzle, and follow the NOSE and TOP arrows on the drive wraps. Preserve the asymmetric layout.
+
+Paint each UV island as its labeled surface. NOSE points toward the prow; UP indicates the model's dorsal direction, and TOP on a thruster wrap points toward its upper edge. PORT means the ship's left side when looking forward, and STBD is the ship's right side. Use arrows as local directions on this sheet. Carry panel lines and paint across seams where the surfaces meet. Match the contour and visible surfaces of the current model.
+
+Output the flat base-color atlas. Keep color clean of guide labels, arrows, outlines, test colors, perspective views, shadows, highlights and emission. Continue edge color at least 12 pixels past each island for mipmap padding. Keep surrounding empty space neutral and use the same square framing as the UV layout.

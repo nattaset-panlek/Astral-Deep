@@ -1,0 +1,515 @@
+[
+  {
+    "id": "mod_world",
+    "title": "Galactic Topology & Star System Architecture (1,000 Systems)",
+    "category": "World",
+    "fields": [
+      {
+        "id": "f_world_type",
+        "type": "text",
+        "label": "World Topology Model (Dual-Mode Seeded Universe)",
+        "value": "กาแล็กซี 3 มิติขนาด 1,000 ระบบดาวและ 2,358 สถานีจาก galaxies.json [มีในเกมแล้ว] • แยกเป็น 2 โหมดอิสระผ่าน GameModeManager ใน AstralDeep.Core [มีในเกมแล้ว]: GalaxyMap (พิกัด X ∈ [-504.58, 499.19], Y ∈ [-499.99, 503.74], ความสูง Z ∈ [-29.95, 29.99], 1 map unit สำหรับระยะวาร์ป D_AB = √((X_B−X_A)^2 + (Y_B−Y_A)^2 + (Z_B−Z_A)^2)) และ SystemView (สร้างดาวฤกษ์ ดาวเคราะห์ ดวงจันทร์ สถานี และ MiningSites ด้วย System.Random จาก seed ของระบบนั้น; 1 Unity unit = 1 เมตร) [มีในเกมแล้ว]",
+        "placeholder": ""
+      },
+      {
+        "id": "f_streaming",
+        "type": "text",
+        "label": "System Transition & Procedural Generation",
+        "value": "GalaxyMap กด F เลือกระบบ -> GameModeManager.EnterSystem(index) ปิด GalaxyMap -> SystemViewMode.Enter() สร้างระบบดาวจาก SolarSystemBuilder [มีในเกมแล้ว] • EVE-Style Auto-Route & Zero-Map-Toggle: ตั้งปลายทาง/Multi-Waypoint Queue ใน GalaxyMap ครั้งเดียว -> กลับเข้า SystemView แล้วใช้ Route Strip HUD + Outgoing Warp Vector Bracket กด [J] Chain-Jump ข้ามระบบถัดไปตรงๆ ผ่าน GameModeManager.AdvanceRouteHop() หรือเปิด [V] Autopilot (Cruise 80%, Spool +2.5s, ระยะออก 10 km, ล็อก Overcap ρ_r ≤ 1.0) โดยไม่ต้องเปิด Map ซ้ำทุกก้าว [ออกแบบไว้ ยังไม่ทำ] • ตลาดสถานี 2,358 แห่งคำนวณแบบ Procedural ณ เวลาเทียบท่า (เก็บเฉพาะ StationDeltas ในเซฟ) [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": ""
+      },
+      {
+        "id": "f_weather",
+        "type": "text",
+        "label": "Space Hazards & Security Tiers [-1.0, +1.0]",
+        "value": "แบ่งเขตตาม GalaxyData.SecurityLevel (S_g ∈ [-1.0, +1.0]) [มีในเกมแล้ว]: High-Sec [+0.5, +1.0] (ปลอดภัย, R_sec = 1.00 เมื่อ S_g ≥ 0.8) • Mid-Sec (0.0, +0.5) (ตรวจจับปานกลาง) • Low-Sec [-0.5, 0.0] (โจรสลัดชายขอบ, R_sec พุ่งสูง) • Null-Sec [-1.0, -0.5) (ไร้อำนาจรัฐ, Stealth & Overcap คุ้มค่าสูงสุด) • รอบดาวฤกษ์มีโซน Star-Corona (Heat สูง 75%–95% ThermalCap สำหรับ Corona Skimming) และ World Event E_event(g, t) ∈ [0.75, 1.50] เช่น Solar Storm หรือ Bio-Shortage [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": ""
+      },
+      {
+        "id": "f_day_night",
+        "type": "text",
+        "label": "Market Cycle & Mean Reversion per Jump",
+        "value": "เศรษฐกิจเดินหน้าด้วย GlobalJumpTick (ΔJ) และเวลาในเกม (Δt_hr) [ออกแบบไว้ ยังไม่ทำ]: เมื่อผู้เล่นขายของล้นตลาด (S_supply > 1.35 × S_0) ตลาดจะอิ่มตัวและค่อยๆ ฟื้นตัวกลับสู่สมดุลตามสูตร S_supply(t+ΔJ) = S_0 + (S_supply(t) − S_0) × e^(−λ_jump × ΔJ) โดย λ_jump = 0.12 × Z_s + 0.04 × F_s และ λ_hr = 0.25 × λ_jump • ท่าใหญ่ GBZB-575 (Z_s=3, F_s=4) ฟื้นตัว ~40.5%/Jump ส่วนท่าเล็ก Z-10 (Z_s=1, F_s=2) ฟื้นเพียง ~18.1%/Jump เพื่อผลักดันให้ผู้เล่นหมุนเวียนเส้นทาง",
+        "placeholder": ""
+      },
+      {
+        "id": "f_zones_matrix",
+        "type": "zone_repeater",
+        "label": "Registered Star Systems & Reference Trade Zones",
+        "items": [
+          {
+            "id": "zone_gbzb_575",
+            "name": "GBZB-575 (Index 0 — Origin High-Sec Hub)",
+            "type": "High-Sec Hub (S_g = +0.8, 6 MiningSites, Gas Giant P3 LifeRate=0.9)",
+            "targetLevel": "Tier 0 Prologue — Early Trade",
+            "hazards": "ปลอดภัยสูง (High-Sec +0.8) • ภาษีต่ำที่ Lantern Dock (τ_A = 3.4%) • ขาดแคลนเทคโนโลยีสูง (Tech=1–2) จึงรับซื้อ ELC ราคาสูง • จุดเริ่มต้น 40 Cr และสัญญา A <-> B (+70 Cr) [ต้นแบบ]",
+            "connection": "พิกัด (8.83, -4.69, 20.88) -> วาร์ปไป TNWZ-441 (D = 53.27 map units) • วาร์ปไป FBQZ-441 (D = 14.56 map units) [มีในเกมแล้ว]",
+            "pois": [
+              {
+                "id": "poi_station_a",
+                "name": "Station A — Lantern Dock (P3 S0: Size=3, Fac=4, Tech=1)",
+                "type": "Trade Hub / Prologue Start",
+                "threat": "ปลอดภัย (τ_A = 3.4%, ขาย GAS/BIO ถูก)"
+              },
+              {
+                "id": "poi_station_b",
+                "name": "Station B — Rimside Dock (P3 S1: Size=3, Fac=1, Tech=2)",
+                "type": "Industrial Dock / Contract Target",
+                "threat": "ปลอดภัย (τ_B = 6.4%, สัญญา A <-> B +70 Cr)"
+              },
+              {
+                "id": "poi_wreck_zone",
+                "name": "Prologue Wreck Field & Weak Signal",
+                "type": "Salvage & Scan Site",
+                "threat": "ต่ำ (2 Scrap Metal + 1 Sensor Core + เบาะแส Relay)"
+              }
+            ]
+          },
+          {
+            "id": "zone_tnwz_441",
+            "name": "TNWZ-441 (Index 10, Sector Z-10 — Low-Sec Frontier)",
+            "type": "Low-Sec Outpost (S_g = -0.4, 4 MiningSites, P3 None/OnGround LifeRate=0.4)",
+            "targetLevel": "Early-Mid Out-of-Box Discovery",
+            "hazards": "เขต Low-Sec (-0.4) มีโจรสลัดชายขอบตรวจจับยานที่ Signature สูง • ปั๊มเชื้อเพลิงแพงมาก (1.5463 Cr/Cell, แพงกว่า A 5.08×) • ตลาดเล็กฟื้นตัวช้า (~18.1%/Jump) [ออกแบบไว้ ยังไม่ทำ]",
+            "connection": "พิกัด (-4.50, 14.31, -27.07) -> ห่างจาก GBZB-575 D = 53.27 map units • ห่างจาก FBQZ-441 D = 48.60 map units [มีในเกมแล้ว]",
+            "pois": [
+              {
+                "id": "poi_outpost_z10",
+                "name": "Outpost Z-10 (P3 S1: Size=1, Fac=2, Tech=3, OnGround)",
+                "type": "Frontier Arbitrage Target",
+                "threat": "ปานกลาง (τ_Z10 = 8.0%, รับซื้อ GAS/BIO แพง 2.24×–4.33×)"
+              },
+              {
+                "id": "poi_z10_mining",
+                "name": "Z-10 Belt Mining Sites (4 Sites)",
+                "type": "Mining & Low-Sec Salvage",
+                "threat": "ปานกลาง (แหล่ง Scrap Metal & Blackbox)"
+              }
+            ]
+          },
+          {
+            "id": "zone_fbqz_441",
+            "name": "FBQZ-441 (Index 2 — Null-Sec High-Tech)",
+            "type": "Null-Sec High-Tech (S_g = -0.6, 1 MiningSite ขาดแคลนแร่!, P4 None/OnGround Life=0.8)",
+            "targetLevel": "Mid-Late Risk-Reward Apex",
+            "hazards": "เขต Null-Sec (-0.6) Patrol ลาดตระเวนถี่ • ยานที่ Cargo Overcap (Spool ×1.72) เสี่ยงถูกดักปล้น • ขาดแคลนแร่ดิบขั้นวิกฤต (1 MiningSite) และเชื้อเพลิงแพง 1.7216 Cr/Cell [ออกแบบไว้ ยังไม่ทำ]",
+            "connection": "พิกัด (4.16, 9.09, 20.47) -> ห่างจาก GBZB-575 D = 14.56 map units • ห่างจาก TNWZ-441 D = 48.60 map units [มีในเกมแล้ว]",
+            "pois": [
+              {
+                "id": "poi_fbqz_p4s0",
+                "name": "FBQZ-441 P4 S0 (Size=3, Fac=3, Tech=7, OnGround)",
+                "type": "High-Tech Exporter / Ore Importer",
+                "threat": "สูง (τ_FBQZ = 5.9%, ซื้อ MAT แพง 2.62×–4.78×, ขาย ELC ถูก)"
+              },
+              {
+                "id": "poi_fbqz_ghost",
+                "name": "Null-Sec Ghost Relay Node",
+                "type": "Hidden Discovery / Triangulation",
+                "threat": "สูงมาก (ต้องใช้ Cold-Drift Stealth ผ่าน Patrol)"
+              }
+            ]
+          },
+          {
+            "id": "zone_deep_rim",
+            "name": "Deep-Rim Uncharted Sectors (Systems 100–999)",
+            "type": "Open Cap Deep-Space (X, Y ∈ [-500, +500], ระยะไกล D > 100–700+)",
+            "targetLevel": "Open Cap Endgame (Overcap 250%+)",
+            "hazards": "ระยะวาร์ปไกลกว่า WarpFuelCap ต้องวางแผน Multi-Hop Refueling, Fuel Arbitrage และ Star-Corona Skimming • อันตรายจากความร้อนและ Anomaly ระดับสูง [ออกแบบไว้ ยังไม่ทำ]",
+            "connection": "เปิดเส้นทางหลังจบ Ambition Charter หรือ Early Open Cap Unlock ผ่าน Ancient Relay Gate [ออกแบบไว้ ยังไม่ทำ]",
+            "pois": [
+              {
+                "id": "poi_ancient_relay",
+                "name": "Precursor Relay Gate",
+                "type": "Endgame Relay Network",
+                "threat": "สูง (ใช้ Precursor Relay Core & Entangled Relay Matrix)"
+              },
+              {
+                "id": "poi_deep_outpost",
+                "name": "Dormant Outposts (Size=1)",
+                "type": "Supply-Chain Awakening Target",
+                "threat": "แปรผันตาม S_g (ปลุกเป็น Forward Base)"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mod_resources_catalog",
+    "title": "Multi-Path Resource Ecosystem (5 Families × 4 Tiers)",
+    "category": "Economy & Crafting",
+    "fields": [
+      {
+        "id": "f_resource_rules",
+        "type": "textarea",
+        "label": "Multi-Path Design Rule & Anti-Exploit Overcap Refining",
+        "value": "กฎบังคับ: ทรัพยากรทุกชิ้นจากทั้ง 20 ชนิดต้องมีทางเลือกการใช้งานอย่างน้อย 4 ทาง (ขายสด / ขนข้ามระบบ Arbitrage / แปรรูป-กลั่น Purity π ∈ [1.0, 2.0] / คราฟต์โมดูลหรือใช้ฉุกเฉินกลางอวกาศ / ส่งสัญญา Faction หรือ Supply-Chain Awakening) [ออกแบบไว้ ยังไม่ทำ]\n• กฎพื้นที่บรรทุก: สินค้ากายภาพปกติ 1 CargoUnit = 5 t (MAT_T3 และ ANO_T3 ใช้ 2 CargoUnits = 10 t), ข้อมูลดิจิทัล (ANO_T0, ANO_T1) เก็บใน Data Buffer Slots (0 CargoUnit, 0 t)\n• สมการแปรรูปมาตรฐาน (π = 1.00): ใช้วัตถุดิบขั้นก่อนหน้า 2 หน่วย + Fee_std = 0.25 × P_base(Output)\n• สมการกลั่น Purity Overcap (π ∈ (1.0, 2.0]): InputQty(π) = ⌈2 × π⌉ และ CraftFee(π) = Fee_std × π^2 (สำหรับ π = 1.50 ใช้ 3 หน่วย + 2.25 × Fee_std)\n• ผลตอบแทน Purity π: SaleValue(π) = SellPrice × π^1.35 (ที่ π=1.50 ได้ ×1.7287), CraftedStat(π) = Stat_base × (1 + 0.6 × (π − 1)) (ที่ π=1.50 ได้ ×1.30)\n• Anti-Exploit Proof: กลั่น GAS_T1 (π=1.50) ที่ Station A ต้นทุน 3×10.15 + 27.00 = 57.45 Cr ขายคืนที่ A ได้แค่ 28.44 × 1.7287 = 49.16 Cr (ขาดทุน −8.29 Cr/u) ป้องกันการปั๊มเงินในท่าเดียว กำไรจะเกิดเฉพาะเมื่อจับคู่กับ Arbitrage (ขาย Z-10 ได้ 227.71 Cr = +170.26 Cr/u) หรือใช้คราฟต์โมดูล",
+        "placeholder": ""
+      },
+      {
+        "id": "f_res_mat",
+        "type": "key_value",
+        "label": "Family 1: Structural Alloys & Ores (MAT — γ = 0.60, α = 0.15)",
+        "pairs": [
+          {
+            "key": "MAT_T0 • Scrap Metal (เศษโลหะ)",
+            "value": "P_base: 10 Cr | 1 u (5 t) | T_req: 1 [มีในเกมแล้ว/ต้นแบบ] • 1) ขายสด (10 Cr Prologue / ตลาดเปิด) • 2) คราฟต์ Basic Scanner Mk.I (×2) • 3) ถลุงเป็น Refined Alloy Plate (2:1 หรือ 3:1 เพื่อ π=1.5) • 4) Field Hull Patch กลางอวกาศ (HullIntegrity +10%)"
+          },
+          {
+            "key": "MAT_T1 • Refined Alloy Plate (แผ่นอัลลอยบริสุทธิ์)",
+            "value": "P_base: 38 Cr | 1 u (5 t) | T_req: 2 [ออกแบบไว้ ยังไม่ทำ] • 1) Arbitrage จาก Z-10 (45.10 Cr) ขาย FBQZ-441 (117.94 Cr = 2.62×) • 2) คราฟต์ Cargo Rack Mk.I (+2 CargoCap) • 3) บีบอัดเป็น Titanium Composite / อัด π ∈ [1.0, 2.0] • 4) ส่งโครงการ Supply-Chain Awakening ที่ Outpost Z-10"
+          },
+          {
+            "key": "MAT_T2 • Titanium Composite (ไทเทเนียมคอมโพสิต)",
+            "value": "P_base: 115 Cr | 1 u (5 t) | T_req: 4 [ออกแบบไว้ ยังไม่ทำ] • 1) Arbitrage ขายระบบขาดแคลนแร่ (FBQZ-441 จ่าย 356.92 Cr) • 2) คราฟต์ Thermal Heat Sink Mk.II & Heavy Cargo Bay • 3) อัด π เพิ่มค่า HullIntegrity ของโมดูลรับ High-G Overcap • 4) สัญญาซ่อม Relay Station"
+          },
+          {
+            "key": "MAT_T3 • Void-Forged Latticite (แลตติไซต์หลอมสุญญากาศ)",
+            "value": "P_base: 340 Cr | 2 u (10 t) | T_req: 7 [ออกแบบไว้ ยังไม่ทำ] • 1) ขายตลาด Core Hubs (Size=3, Fac=4) • 2) ปลดล็อก Open Cap Hull Reinforcement (รับ Cargo Overcap 250%+) • 3) Prototype Catalyst ลด M_modules −25% • 4) สัญญาลับก่อสร้าง Ancient Relay Gate"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "id": "f_res_gas",
+        "type": "key_value",
+        "label": "Family 2: Gas & Fuel Isotopes (GAS — γ = 0.55, α = 0.25)",
+        "pairs": [
+          {
+            "key": "GAS_T0 • Compressed Cryo-Gas (ก๊าซความเย็นอัดแรงดัน)",
+            "value": "P_base: 16 Cr | 1 u (5 t) | T_req: 1 [ออกแบบไว้ ยังไม่ทำ] • 1) Arbitrage จาก Gas Giant GBZB-575 (10.15 Cr) ไป Z-10 (43.91 Cr = 4.33×) • 2) กลั่นเป็น Stabilized Warp Cells (2:1) • 3) Emergency Coolant Burst ลด CurrentHeat −35 HU กลางอวกาศ • 4) สัญญาหล่อเย็นสถานี OnGround"
+          },
+          {
+            "key": "GAS_T1 • Stabilized Warp Cells (เซลล์วาร์ปเสถียร)",
+            "value": "P_base: 48 Cr | 1 u (5 t) | T_req: 2 [ออกแบบไว้ ยังไม่ทำ] • 1) Arbitrage A (30.44 Cr) -> Z-10 (131.72 Cr = 4.33×) / FBQZ (152.98 Cr = 5.03×) • 2) Fuel Arbitrage: กดเติมถังยาน +100 Warp Cells เลี่ยงปั๊มแพง • 3) กลั่น π เพิ่มมูลค่าขาย ×π^1.35 • 4) คราฟต์ Warp Drive Mk.II"
+          },
+          {
+            "key": "GAS_T2 • Deuterium-3 Plasma (พลาสมาดิวเทอเรียม-3)",
+            "value": "P_base: 145 Cr | 1 u (5 t) | T_req: 4 [ออกแบบไว้ ยังไม่ทำ] • 1) ขายระบบ Tech ≥ 5 • 2) Overburn Booster เพิ่ม ReactorOutput +25% 1 รอบบินโดยลด Heat Spike • 3) คราฟต์ High-Output Reactor Mk.II • 4) สัญญาเติมเชื้อเพลิง Shadow Broker ใน Null-Sec"
+          },
+          {
+            "key": "GAS_T3 • Aether-Helium Condensate (อีเทอร์-ฮีเลียมควบแน่น)",
+            "value": "P_base: 420 Cr | 1 u (5 t) | T_req: 6 [ออกแบบไว้ ยังไม่ทำ] • 1) ขายตลาด Core High-Sec • 2) Open Cap Catalyst ปลดล็อก Reactor Overclock 150% -> 250%+ • 3) Super-Warp Injection ลด F_warp −40% สำหรับกระโดดไกล D > 100 • 4) บรรณาการปลดล็อก Shipyard ลับ"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "id": "f_res_elc",
+        "type": "key_value",
+        "label": "Family 3: Sensor & Quantum Electronics (ELC — γ = 0.45, α = 0.30)",
+        "pairs": [
+          {
+            "key": "ELC_T0 • Sensor Core (แกนเซนเซอร์)",
+            "value": "P_base: 40 Cr | 1 u (5 t) | T_req: 1 [มีในเกมแล้ว/ต้นแบบ] • 1) ขายสด (40 Cr Prologue / 64.22 Cr ที่ A) • 2) คราฟต์ Basic Scanner Mk.I (×1) • 3) อัปเกรดเป็น Nav-Logic Circuit • 4) Field Boost เพิ่ม ScanBandwidth +30% ชั่วคราว"
+          },
+          {
+            "key": "ELC_T1 • Nav-Logic Circuit (วงจรนำร่องตรรกะ)",
+            "value": "P_base: 95 Cr | 1 u (5 t) | T_req: 3 [ออกแบบไว้ ยังไม่ทำ] • 1) Reverse Arbitrage ซื้อ FBQZ-441 (108.40 Cr) ขาย GBZB-575 (227.76 Cr = 2.10×) • 2) คราฟต์ Deep Scanner Mk.II & Warp Spool Stabilizer • 3) กลั่น π เพิ่ม SensorRange • 4) สัญญาอัปเกรดระบบนำร่องท่า Tech 1–2"
+          },
+          {
+            "key": "ELC_T2 • Quantum Transceiver (เครื่องรับส่งควอนตัม)",
+            "value": "P_base: 260 Cr | 1 u (5 t) | T_req: 5 [ออกแบบไว้ ยังไม่ทำ] • 1) High-Margin Arbitrage จาก Tech 7 (423.81 Cr) สู่ Tech 1 (753.65 Cr, +329.84 Cr/u) • 2) คราฟต์ Signature Dampener ลด Signature ใน Null-Sec • 3) ถอดรหัสซาก ANO_T1/T2 • 4) สัญญาโครงข่ายสื่อสารเอกชน"
+          },
+          {
+            "key": "ELC_T3 • Entangled Relay Matrix (เมทริกซ์ถ่ายทอดพัวพันควอนตัม)",
+            "value": "P_base: 720 Cr | 1 u (5 t) | T_req: 7 [ออกแบบไว้ ยังไม่ทำ] • 1) ขายตลาด Tech ต่ำด้วยกำไรสูงสุด • 2) ชิ้นส่วนบังคับภารกิจซ่อมสถานีถ่ายทอดหลัก • 3) คราฟต์ Quantum Overclock Bus ระดับ Open Cap • 4) มอบให้ Faction เปลี่ยนสมดุลทั้ง Sector"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "id": "f_res_bio",
+        "type": "key_value",
+        "label": "Family 4: Bio-Life & Colony Supplies (BIO — γ = 0.50, α = 0.20)",
+        "pairs": [
+          {
+            "key": "BIO_T0 • Hydro-Ration Pack (เสบียงน้ำและโภชนาการ)",
+            "value": "P_base: 18 Cr | 1 u (5 t) | T_req: 1 [ออกแบบไว้ ยังไม่ทำ] • 1) Arbitrage จาก LifeRate 0.9 (14.78 Cr) ไป LifeRate 0.4 (33.05 Cr = 2.24×) • 2) สกัดเป็น Cryo-Med Gel (2:1) • 3) Crew Sustenance ลด Penalty เดินทางไกล • 4) สัญญาบรรเทาทุกข์เพิ่มชื่อเสียง Faction เร็ว 1.5×"
+          },
+          {
+            "key": "BIO_T1 • Cryo-Med Gel (เจลการแพทย์แช่แข็ง)",
+            "value": "P_base: 55 Cr | 1 u (5 t) | T_req: 2 [ออกแบบไว้ ยังไม่ทำ] • 1) Early Arbitrage A (45.15 Cr) -> Z-10 (100.97 Cr = 2.24×) • 2) คราฟต์ Pilot Thermal Buffer เพิ่ม ThermalTolerance • 3) กลั่น π เพิ่มมูลค่าขาย • 4) สัญญา Emergency Med-Run โบนัสเวลา"
+          },
+          {
+            "key": "BIO_T2 • Bio-Dome Catalyst (ตัวเร่งชีวภาพโดมอาณานิคม)",
+            "value": "P_base: 165 Cr | 1 u (5 t) | T_req: 4 [ออกแบบไว้ ยังไม่ทำ] • 1) ขายสถานี OnGround ที่ LifeRate < 0.5 • 2) ใช้ใน Supply-Chain Awakening กระตุ้นเศรษฐกิจ Outpost • 3) กลั่นเป็น Xenobiotic Serum • 4) สัญญาวิจัยแลก Blueprint"
+          },
+          {
+            "key": "BIO_T3 • Xenobiotic Serum (เซรั่มซีโนไบโอติก)",
+            "value": "P_base: 480 Cr | 1 u (5 t) | T_req: 6 [ออกแบบไว้ ยังไม่ทำ] • 1) ขายระบบ Core ประชากรหนาแน่น (Size=3, Fac=4) • 2) เพิ่ม Pilot Soft-Parameters ถาวร (ThermalTolerance & PilotTuning) • 3) แลก Blueprint Prototype จาก Shadow Broker • 4) เก็งกำไรช่วง Bio-Shortage Event"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "id": "f_res_ano",
+        "type": "key_value",
+        "label": "Family 5: Anomaly & Relay Artifacts (ANO — γ = 0.50, α = 0.10)",
+        "pairs": [
+          {
+            "key": "ANO_T0 • Signal Report (รายงานสัญญาณ)",
+            "value": "P_base: 45 Cr | 0 u (0 t Data Buffer) | T_req: 1 [มีในเกมแล้ว/ต้นแบบ] • 1) ขายท่ารับซื้อ (45 Cr Prologue / 92.70 Cr ที่ FBQZ-441) • 2) ส่งผู้ว่าจ้างเปิดเควสต์สำรวจ • 3) รวม 3 รายงานถอดรหัสพิกัดซาก Purity สูง • 4) อัปเกรด RouteMemory ลด Warp Spool −5% ในระบบนั้น"
+          },
+          {
+            "key": "ANO_T1 • Encrypted Blackbox (กล่องดำเข้ารหัส)",
+            "value": "P_base: 120 Cr | 0 u (0 t Data Buffer) | T_req: 2 [ออกแบบไว้ ยังไม่ทำ] • 1) Zero-Mass Arbitrage ขายศูนย์วิจัย FBQZ (247.21 Cr โดยไม่กินพื้นที่บรรทุก!) • 2) เลือกส่งเจ้าหน้าที่ (เงินเยอะ) vs ญาติลูกเรือ/Shadow Broker (เปิดผู้ว่าจ้างลับ) • 3) ถอดรหัสเป็น Blueprint Fragment • 4) สัญญานอกทะเบียน Null-Sec"
+          },
+          {
+            "key": "ANO_T2 • Resonant Shard (ผลึกเรโซแนนซ์ความถี่)",
+            "value": "P_base: 310 Cr | 1 u (5 t) | T_req: 5 [ออกแบบไว้ ยังไม่ทำ] • 1) ขายศูนย์วิจัย Tech ≥ 6 • 2) Catalyst ลับดัน Purity Overcap π จาก 1.5 -> 2.0 • 3) ปรับจูน Ghost Relay Resonance Scan • 4) แลกเปลี่ยนอุปกรณ์เถื่อนในตลาดมืด"
+          },
+          {
+            "key": "ANO_T3 • Precursor Relay Core (แกนถ่ายทอดโบราณ)",
+            "value": "P_base: 880 Cr | 2 u (10 t) | T_req: 8 [ออกแบบไว้ ยังไม่ทำ] • 1) ประมูล Faction ทำทุน End-game • 2) ปลุก Ancient Relay Gate ในเนื้อเรื่องหลัก • 3) คราฟต์ Open Cap Stabilizer ระดับ 250%+ • 4) เปิดพิกัด Deep-Rim Systems 500–999"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "id": "f_crafting_table",
+        "type": "key_value",
+        "label": "Key Crafting & Overcap Refining Margins",
+        "pairs": [
+          {
+            "key": "Basic Scanner Mk.I (Tier 0)",
+            "value": "Input: 2× MAT_T0 + 1× ELC_T0 + 100 Cr -> Output: Basic Scanner Mk.I (1 Slot) [ต้นแบบ] • ต้นทุนรวม 160 Cr (หรือจ่ายเงินสด 100 Cr ถ้าเก็บซากเอง) vs ซื้อขาด 180 Cr • ปลดล็อกรายได้ Signal Report +45 Cr/เที่ยว"
+          },
+          {
+            "key": "Refined Alloy Plate (π=1.0 vs π=1.5)",
+            "value": "π=1.0: 2× Scrap + 9.50 Cr (ทุนที่ Z-10 = 33.24 Cr -> ขาย FBQZ ได้ 117.94 Cr, Net +84.70) • π=1.5: 3× Scrap + 21.38 Cr (ทุนที่ Z-10 = 56.99 Cr -> ขาย FBQZ ได้ 203.88 Cr, Net +146.89 Cr/u)"
+          },
+          {
+            "key": "Stabilized Warp Cells (π=1.0 vs π=1.5)",
+            "value": "π=1.0: 2× Cryo-Gas + 12.00 Cr (ทุนที่ A = 32.30 Cr -> ใช้เติมเองประหยัด 122.33 Cr เทียบปั๊ม Z-10) • π=1.5: 3× Cryo-Gas + 27.00 Cr (ทุนที่ A = 57.45 Cr -> ขาย Z-10 ได้ 227.71 Cr, Net +170.26 Cr/u)"
+          },
+          {
+            "key": "Cargo Rack Mk.I (+2 CargoCap, +5 t)",
+            "value": "Input: 2× MAT_T1 + 1× ELC_T0 + 65 Cr (ฐาน 181 Cr) -> ขยายระวาง 3 -> 5 ช่อง (+66.7% กำไร/เที่ยว, คืนทุนใน 1 เที่ยว A -> Z-10)"
+          },
+          {
+            "key": "Deep Scanner Mk.II (π=1.5 Masterwork)",
+            "value": "Input: 2× ELC_T1 (π=1.5) + 1× MAT_T1 + 1× ANO_T1 + 140 Cr (ฐาน ~495 Cr) -> Stat เพิ่ม 1 + 0.6×(1.5−1) = 1.30× โดยไม่กินสล็อตเพิ่ม"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      }
+    ]
+  },
+  {
+    "id": "mod_economy",
+    "title": "Procedural Pricing Engine, Arbitrage A -> Z-10 & Feel-Good Money Flow",
+    "category": "Math & Systems",
+    "fields": [
+      {
+        "id": "f_pricing_engine",
+        "type": "textarea",
+        "label": "Procedural Pricing Engine (จาก galaxies.json สู่ตลาด 2,358 สถานี)",
+        "value": "สมการราคาหลัก: P(i, s, t) = P_base(i) × A_prod(i, s) × R_sec(i, S_g) × (D_demand(i, s, t) / S_supply(i, s, t))^γ_i × E_event(g, t) [ออกแบบไว้ ยังไม่ทำ]\n• ค่าความเสี่ยงพื้นที่: R_sec(i, S_g) = 1 + α_i × max(0, 0.8 − S_g) (High-Sec +0.8 ได้ 1.00; Low-Sec -0.4 และ Null-Sec -0.6 ราคาดีดตัว)\n• ราคาซื้อ-ขายจริง: BuyPrice = P × (1 + τ_s), SellPrice = P × (1 − τ_s) โดย τ_s = clamp(0.08 − 0.010×(F_s−1) − 0.008×(Z_s−1) + 0.025×max(0, −S_g), 0.03, 0.12) → τ_A = 3.4%, τ_B = 6.4%, τ_Z10 = 8.0%, τ_FBQZ = 5.9%\n• การแปลงฟิลด์ galaxies.json -> (A_prod, S_0, D_0): MAT อิง MiningSites (M_g) + Ring; GAS อิง PlanetType=='Gas' (IsGas_p); ELC อิง Technology (T_s − T_req); BIO อิง LifeRate (L_p) + StationOnGround; ANO อิง 1 − S_g + T_s\n• กฎ Batch Slippage: ขาย Q > 3 ชิ้นในครั้งเดียวคำนวณด้วย S_eff = S_supply + 0.5×Q และอัปเดต S_supply(t+) = S_supply + Q\n• Route Saturation & Mean Reversion: ขายสินค้าเดิมซ้ำ ≥ 3 เที่ยวติดที่ท่าเดียวลด D_demand −10%/รอบ (ต่ำสุด 0.60×D_0); ตลาดฟื้นสู่สมดุลด้วย λ_jump = 0.12×Z_s + 0.04×F_s (A ฟื้น ~40.5%/Jump vs Z-10 ฟื้น ~18.1%/Jump)",
+        "placeholder": ""
+      },
+      {
+        "id": "f_arbitrage_cases",
+        "type": "key_value",
+        "label": "Worked Case Study: Station A (GBZB-575) -> Outpost Z-10 (TNWZ-441) -> FBQZ-441",
+        "pairs": [
+          {
+            "key": "(ก) เล่นตามกรอบปกติ: A <-> B ใน GBZB-575 (3 เที่ยว)",
+            "value": "ยาน StandardShip (M_dry=100t, Cap=3, μ=1.0000) • ส่งพัสดุ A <-> B เที่ยวละ +70.00 Cr (รวม 3 เที่ยว +210.00 Cr, Fuel 0 Cells) • ปลอดภัย 100% (S_g=+0.8) แต่โตช้า [ต้นแบบ]"
+          },
+          {
+            "key": "(ข-เบื้องต้น) ก้าวแรกนอกกรอบ: 3× Cryo-Med Gel (A -> Z-10)",
+            "value": "Cap=3 (M_total=115t, μ=0.8696) • ซื้อ BIO_T1 ที่ A 3×45.15 = 135.45 Cr • วาร์ป D=53.27 ใช้ F_warp = 58.34 Cells (ค่าไฟที่ A 17.76 Cr) • ขายที่ Z-10 3×100.97 = 302.91 Cr -> กำไรสุทธิ +149.70 Cr ใน 1 Jump (2.14× ของ A <-> B) [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "(ข) สามเหลี่ยม Arbitrage โหลดปกติ (Cap=5, ρ=1.00, π=1.00)",
+            "value": "M_total=130t, μ=0.7692, Spool 1.00× • Leg 1 (A->Z-10, D=53.27): 5× GAS_T1 (152.20 Cr, Fuel 63.18 Cells = 19.23 Cr) ขาย 658.60 Cr = +487.17 Cr • Leg 2 (Z-10->FBQZ, D=48.60): 5× MAT_T1 (225.50 Cr, Fuel 57.64 Cells = 89.13 Cr) ขาย 589.70 Cr = +275.07 Cr • Leg 3 (FBQZ->A, D=14.56): 5× ELC_T1 (542.00 Cr, Fuel 17.27 Cells = 29.73 Cr) ขาย 1,138.80 Cr = +567.07 Cr • รวมสุทธิ +1,329.31 Cr (เฉลี่ย +443.10 Cr/Jump = 6.33×)"
+          },
+          {
+            "key": "(ค) Overcap Triangle (Cap=5, บรรทุก 7/5 ρ=1.40, Purity π=1.50)",
+            "value": "Δρ=0.40, มวลบรรทุกถ่วง 5×5 + 2×5×1.6 = 41 t -> M_total=146t, μ=0.6849, Spool ×1.72, Purity Sale ×1.7287 • Leg 1: กลั่น 7× GAS_T1 (π=1.5, 402.15 Cr, Fuel 68.13 Cells=20.74 Cr) ขาย 1,593.97 Cr = +1,171.08 Cr • Leg 2: กลั่น 7× MAT_T1 (π=1.5, 398.93 Cr, Fuel 62.15 Cells=96.10 Cr) ขาย 1,427.16 Cr = +932.13 Cr • Leg 3: 7× ELC_T1 (758.80 Cr, Fuel 18.62 Cells=32.06 Cr) ขาย 1,594.32 Cr = +803.46 Cr • รวมสุทธิ +2,906.67 Cr (เฉลี่ย +968.89 Cr/Jump = 13.84×)"
+          },
+          {
+            "key": "Pro Tip: Fuel Arbitrage บน Leg 2 (Z-10 -> FBQZ)",
+            "value": "ซื้อ 1× Stabilized Warp Cells (100 Cells) จาก Station A ราคา 30.44 Cr พกไปเติมเองแทนการจ่ายปั๊ม Z-10 (89.13–96.10 Cr) ประหยัดทันที 58.69–65.66 Cr"
+          },
+          {
+            "key": "Auto-Route: Shortest (R_jump=35, λ_safe=0 -> 2 Hops 55.14 u)",
+            "value": "GBZB-575[0, +0.8] -> LPJZ-330[4, -0.8] -> TNWZ-441[10, -0.4] (31.07 + 24.07 = 55.14 u, Fuel 65.39 Cells = 19.91 Cr @ A) [ออกแบบไว้ ยังไม่ทำ] • ตัดผ่าน Null-Sec LPJZ-330 เสี่ยงสูง (ไม่ควรเปิด [V] Autopilot) แต่เพิ่มระยะฐานจาก Direct แค่ +1.87 u • หากโหลด Cargo Overcap ρ_c=1.50 (S3: R_jump,eff=31.06 < 31.07) ระบบ re-plot เป็น 3 Hops 67.82 u (0 -> FBQZ-441[2] -> 4 -> 10, ใช้ 79.22 Cells)"
+          },
+          {
+            "key": "Auto-Route: Prefer Safe (R_jump=35, λ_safe=8.0 -> 4 Hops 78.28 u)",
+            "value": "GBZB-575[0, +0.8] -> TIQX-101[17, +0.6] -> VQCU-140[19, +0.3] -> YJCT-632[9, +0.1] -> TNWZ-441[10, -0.4] (15.39 + 30.16 + 15.67 + 17.06 = 78.28 u, Fuel 92.84 Cells = 28.26 Cr @ A, +47% เทียบ Direct) [ออกแบบไว้ ยังไม่ทำ] • เลี่ยง Null-Sec -0.8 ทั้งหมด ปลอดภัยสำหรับ [V] Autopilot • หมายเหตุ: VQCU-140 และ YJCT-632 มี 0 Stations จึงต้องเติมที่ GBZB-575 หรือ TIQX-101 (4 Stations) และพก GAS_T1 สำรอง"
+          },
+          {
+            "key": "Auto-Route: Long-Range Direct & Multi-Waypoint Loop",
+            "value": "Long-Range Direct (R_jump ≥ 55 จาก Warp Drive Mk.II / Nav-Logic): กระโดดตรง 1 Hop 53.27 u (Fuel 63.18 Cells, ตรงตัวเลข (ข)/(ค)) [ออกแบบไว้ ยังไม่ทำ] • Multi-Waypoint Queue & Loop Route: Shift+Click เพิ่ม Waypoint ตามลำดับ A -> Z-10 -> FBQZ-441 -> A (บันทึก 5 Saved Route Slots) แล้วกด [J] Chain-Jump ต่อเนื่องใน SystemView เพิ่ม Cr/min สูงสุด"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "id": "f_soft_faucets",
+        "type": "textarea",
+        "label": "Currency Faucets (แหล่งผลิตเงินเข้ากระเป๋า)",
+        "value": "• Tier 0 Prologue [ต้นแบบ]: เริ่ม 40 Cr, สัญญา A <-> B (+70 Cr), กู้ซากเริ่มต้น (60 Cr), Signal Report (+45 Cr)\n• Early–Mid Game [ออกแบบไว้ ยังไม่ทำ]: Cross-System Arbitrage (+150–1,329 Cr/รอบ), Zero-Mass Data Sales (ANO_T0/T1), Off-Ledger Blackbox Contracts, MiningSites Extraction\n• Endgame & Open Cap [ออกแบบไว้ ยังไม่ทำ]: Cargo Overcap (ρ > 1.50) + Purity Overcap (π -> 2.0) Triangle Runs (+2,900+ Cr/รอบ), Deep-Rim Expeditions, Precursor Relay Auctions",
+        "placeholder": ""
+      },
+      {
+        "id": "f_soft_sinks",
+        "type": "textarea",
+        "label": "Primary Currency Sinks (แหล่งดูดเงินกันเงินเฟ้อ)",
+        "value": "• Tier 0: Basic Scanner Mk.I (ซื้อ 180 Cr / คราฟต์ 100 Cr), เติมถัง Warp Fuel เตรียมข้ามระบบ [ต้นแบบ]\n• Mid Game: ซื้อ/คราฟต์โมดูล (Cargo Rack, Deep Scanner, Heat Sink), ค่ากลั่น Overcap Crafting Fee (∝ π^2), ภาษีท่า τ_s (3%–12%), ค่าน้ำมันปลายทางแพงในเขต S_g < 0 (1.55–1.72 Cr/Cell) และ Penalty มวลบรรทุก μ^(-0.65), ค่าซ่อม Hull Stress จาก Overcap [ออกแบบไว้ ยังไม่ทำ]\n• Open Cap: ตัวยานระดับสูง, Open Cap Stabilizer (250%+), ค่าเสื่อมสภาพโมดูล (Wear & Tear), โครงการ Supply-Chain Awakening พัฒนา Outpost เล็กๆ [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": ""
+      },
+      {
+        "id": "f_feel_good_ux",
+        "type": "textarea",
+        "label": "Feel-Good Money Flow (จิตวิทยาความฟิน 5 เสาหลัก)",
+        "value": "1. Payout Breakdown Ticker (0.6s) [ออกแบบไว้ ยังไม่ทำ]: แจกแจง Base Market Value + Arbitrage Spread + Purity Bonus (π^1.35) + Security Risk Premium − Dock Tariff (τ_s) = NET PROFIT\n2. Profit Margin Highlight: เทียบ Avg Cost Basis กับราคาท่าเป็นแถบสี (<15% เทา, 15%–75% Emerald, >100% Accent #8B6CFF เช่น +333% ROI)\n3. Arbitrage Multiplier Callouts: แจ้งเตือน ARBITRAGE ×4.33 • SELF-DISCOVERED ROUTE เมื่อขายข้ามระบบได้ส่วนต่าง ≥ 2.0× และบันทึกเข้า Trade Ledger\n4. Transaction Ledger & Recipe Impact Preview [ต้นแบบ/ออกแบบไว้ ยังไม่ทำ]: แสดงคำเตือนก่อนขาย (เช่น «ขาย 2 ชิ้น • +201.94 Cr • สูตร Cargo Rack Mk.I จะขาด Refined Alloy 1 ชิ้น») พร้อมเสียง Confirm Chord ที่ใสขึ้นตามระดับกำไร\n5. Risk-Reward Relief: หลังทนแรงกดดัน Spool ×1.72 และความร้อน Overcap ใน Null-Sec เมื่อเทียบท่าสำเร็จจะมีเสียง Docking Clamps Engaged — Cargo Secured ก่อนเปิดหน้าขายทำกำไร",
+        "placeholder": ""
+      }
+    ]
+  },
+  {
+    "id": "mod_entities",
+    "title": "Space Wrecks, Patrols, Anomalies & Encounter Roster",
+    "category": "AI & Hazards",
+    "fields": [
+      {
+        "id": "f_ai_detect_sensor",
+        "type": "text",
+        "label": "Detection Sensor & Signature Threshold Model",
+        "value": "ศัตรูใน Low/Null-Sec ตรวจจับยานผู้เล่นจาก Effective Signature σ_eff = BaseSignature (25 m) × Thermal_Factor × Throttle_Factor × SigMult [ออกแบบไว้ ยังไม่ทำ] • ตัวอย่าง: ทำ Cold-Drift Stealth (Throttle ≤ 0.1, Heat ≤ 20%, ปิด Active Scan) ได้ σ_eff = 25 m รอดพ้นระยะตรวจจับ AI; แต่ถ้าเปิด Reactor Overcap ρ=1.50 (SigMult = 1 + 2.5×(0.5)^2 = 1.625) และบินเต็มกำลังขณะ Heat 80% จะได้ σ_eff = 106.5 m (สว่างกว่าปกติ 4.26×)",
+        "placeholder": ""
+      },
+      {
+        "id": "f_ai_state_machine",
+        "type": "text",
+        "label": "Patrol & Hazard Encounter Flow",
+        "value": "Patrol Orbit / Drift -> Detect Signature Spike (d < R_sensor,AI) -> Hail / Spool Interdiction Scan -> Pursuit & Intercept -> Counterplay (Cold-Drift Stealth / Overburn Escape / Docking Clamps Relief) [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": ""
+      },
+      {
+        "id": "f_roster_matrix",
+        "type": "entity_repeater",
+        "label": "Space Encounters, Wrecks & Hazards Roster",
+        "items": [
+          {
+            "id": "ent_derelict_wreck",
+            "name": "Derelict Wreck (ซากยานอับปาง)",
+            "tier": "Neutral",
+            "hp": "Static Node (เข้าใกล้ระยะกู้ซากเพื่อเก็บของตาม CargoCap)",
+            "weakpoints": "ตรวจสอบด้วย Basic Scanner Mk.I ก่อนเพื่อเผยช่องซ่อน Data Buffer และ Purity Bonus",
+            "behaviors": "ลอยนิ่งหรือหมุนช้าๆ ในระบบดาว • เก็บได้ทีละชิ้นเท่าพื้นที่ว่าง ของที่เหลือค้างที่ซากเดิม [ต้นแบบ]",
+            "drops": "MAT_T0 Scrap Metal • ELC_T0 Sensor Core • ANO_T1 Encrypted Blackbox (ใน Low/Null-Sec)",
+            "attackMoves": [
+              {
+                "id": "atk_wreck_leak",
+                "name": "Unstable Reactor Leak (ซากระดับ Mid/Null-Sec)",
+                "hitboxType": "Proximity Sphere (20 m)",
+                "startup": "2.0 s (สัญญาณเตือน HUD)",
+                "active": "ต่อเนื่องเมื่อเข้าใกล้เกิน 20 m",
+                "recovery": "หยุดเมื่อถอยนอกระยะ",
+                "damage": "+6 HU/s Thermal Spike (ไม่ทำลายทันที)",
+                "counterplay": "ใช้ Orbit (Tab) ที่ R_orbit = 1000 m หรือสแกนจากระยะปลอดภัยก่อนเทียบกู้ซาก"
+              }
+            ]
+          },
+          {
+            "id": "ent_ghost_relay",
+            "name": "Ghost Relay Beacon (สถานี/ทุ่นถ่ายทอดร้าง)",
+            "tier": "Neutral",
+            "hp": "Static Hidden Node (ตรวจไม่พบด้วยสแกนปกติ จนกว่าจะทำ Triangulation)",
+            "weakpoints": "ต้องบิน Orbit ด้วยความเร็วและมุมที่สอดคล้องกับความถี่ (Silent Frequency Triangulation)",
+            "behaviors": "ปล่อยคลื่นอ่อนที่ซ้อนทับความถี่สถานี/ดาวเคราะห์ใน Low-Sec และ Null-Sec [ออกแบบไว้ ยังไม่ทำ]",
+            "drops": "ANO_T0 Signal Report • ANO_T2 Resonant Shard • พิกัด Ghost Relay & Prototype Blueprints",
+            "attackMoves": [
+              {
+                "id": "atk_relay_jam",
+                "name": "EMP Harmonic Interference",
+                "hitboxType": "Pulse Wave (45 m)",
+                "startup": "1.5 s (เสียงคลื่นความถี่เพี้ยน)",
+                "active": "0.5 s",
+                "recovery": "6.0 s",
+                "damage": "รบกวน ScanBandwidth −30% ชั่วคราว 5 s",
+                "counterplay": "ติดตั้ง Deep Scanner Mk.II หรือใช้ ELC_T0 Field Boost เพื่อเจาะสัญญาณ"
+              }
+            ]
+          },
+          {
+            "id": "ent_pirate_interceptor",
+            "name": "Low-Sec Pirate Interceptor (โจรสลัดชายขอบ TNWZ-441)",
+            "tier": "Minion",
+            "hp": "60 HP / Fast Pursuit Scout",
+            "weakpoints": "Sensor Lock ขึ้นกับ Signature σ_eff ของผู้เล่น; ตาบอดถ้าผู้เล่นเข้าสู่ Cold-Drift Stealth (σ_eff ≤ 25 m)",
+            "behaviors": "ลาดตระเวนเส้นทางเข้า-ออก Outpost Z-10 ในเขต S_g ∈ [-0.5, 0.0] • จ้องจับยานที่บรรทุก Cargo Overcap ซึ่งกำลังชาร์จ Warp Spool ช้า [ออกแบบไว้ ยังไม่ทำ]",
+            "drops": "MAT_T0 Scrap Metal • ELC_T0 Sensor Core • เงินค่าหัว/ข้อมูล Pirate Supply Cache",
+            "attackMoves": [
+              {
+                "id": "atk_pirate_interdict",
+                "name": "Warp Spool Scrambler Pulse",
+                "hitboxType": "Beam Lock (ระยะ 70 m)",
+                "startup": "2.5 s (Warning Lock-On Audio)",
+                "active": "3.0 s",
+                "recovery": "4.0 s",
+                "damage": "ยืดเวลา Warp Spool +50% และยิงทำความเสียหายเบา 8 Hull/นัด",
+                "counterplay": "ตัด Thruster เข้า Cold-Drift (Throttle ≤ 0.1, Heat ≤ 20%) ก่อนเข้าใกล้ หรือกด Engine Overburn หนีเข้าเขตสถานี"
+              }
+            ]
+          },
+          {
+            "id": "ent_syndicate_cruiser",
+            "name": "Null-Sec Syndicate Cruiser (ลาดตระเวนหนัก FBQZ-441)",
+            "tier": "Elite",
+            "hp": "180 HP + 60 SP / Heavy Interdictor",
+            "weakpoints": "ความเร็วเลี้ยวช้า (R_orbit,min กว้างกว่ายานเล็ก); หลบได้ด้วย High-G Orbit หรือ Stealth Signature < 30 m",
+            "behaviors": "คุมเส้นทาง Null-Sec (S_g ≤ -0.5) รอบ FBQZ-441 • ตรวจจับแรงขึ้นเมื่อผู้เล่นเปิด Overcap [ออกแบบไว้ ยังไม่ทำ]",
+            "drops": "MAT_T2 Titanium Composite • ELC_T1 Nav-Logic Circuit • ANO_T1 Encrypted Blackbox",
+            "attackMoves": [
+              {
+                "id": "atk_cruiser_sweep",
+                "name": "High-Power Active Radar Sweep + Disabler Salvo",
+                "hitboxType": "Conical Sweep (120 m, กว้าง 45°)",
+                "startup": "3.0 s (สัญญาณเรดาร์กวาด)",
+                "active": "2.0 s",
+                "recovery": "5.0 s",
+                "damage": "เปิดเผยตำแหน่งและยิงทำความเสียหาย 18 Hull + Heat +15 HU",
+                "counterplay": "ติดตั้ง Signature Dampener, สลับ Power Matrix ไป Cooling/Stealth (0.10/0.35/0.55) แล้วลอบอ้อมด้านหลังแนว Sweep"
+              }
+            ]
+          },
+          {
+            "id": "ent_corona_anomaly",
+            "name": "Star-Corona Thermal Anomaly (พายุโคโรนาใกล้ดาวฤกษ์)",
+            "tier": "Mini-Boss",
+            "hp": "Environmental Hazard Zone (แกนกลางทุก SystemView)",
+            "weakpoints": "โซนขอบ Corona (Heat 75%–95%) เป็นจุดเก็บเกี่ยว Corona Thermal Charge ลด F_warp −15% ถ้าประคอง ≥ 6 วินาที [ออกแบบไว้ ยังไม่ทำ]",
+            "behaviors": "ปล่อย Thermal Flux และ Solar Plasma ตามระยะห่างผกผันกำลังสองจากดาวฤกษ์กลางระบบ",
+            "drops": "Emergency Capacitor Charge (100% Free Micro-Jump Anti-Softlock) • Corona Thermal Charge Buff (-15% F_warp)",
+            "attackMoves": [
+              {
+                "id": "atk_corona_flare",
+                "name": "Solar Plasma Flare Surge",
+                "hitboxType": "Radial Ring around Star",
+                "startup": "2.2 s (พื้นผิวโคโรนาสว่างจ้า)",
+                "active": "1.8 s",
+                "recovery": "6.0 s",
+                "damage": "+22 HU/s ความร้อนฉับพลัน (เสี่ยง Thermal Shutdown เกิน 100 HU)",
+                "counterplay": "ตั้งคำสั่ง FlyThrough (Tab) เฉียดขอบโซนด้วยความเร็วสูง, เตรียม GAS_T0 Emergency Coolant (-35 HU), และห้ามค้าง Orbit ในเขตชั้นใน"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

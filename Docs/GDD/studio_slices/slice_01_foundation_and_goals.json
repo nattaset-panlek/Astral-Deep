@@ -1,0 +1,286 @@
+[
+  {
+    "id": "mod_concept",
+    "title": "High Concept & Design Pillars",
+    "category": "Foundation",
+    "fields": [
+      {
+        "id": "f_title",
+        "type": "text",
+        "label": "Working Title",
+        "value": "Astral Deep RENEW",
+        "placeholder": "e.g. Project Odyssey"
+      },
+      {
+        "id": "f_engine",
+        "type": "text",
+        "label": "Target Engine & Version",
+        "value": "Unity 6000.4 (URP) • C# Modular .asmdef Architecture • Input System • Deterministic Seeded JSON (1,000 Galaxies, 2,358 Stations)",
+        "placeholder": "e.g. Unity 6 (URP)"
+      },
+      {
+        "id": "f_genre",
+        "type": "text",
+        "label": "Genre & Subgenre",
+        "value": "Single-Player Space Freelancer, Systemic Arbitrage Trader & Deep-Space Explorer Simulation",
+        "placeholder": "e.g. Space Simulation / Trading"
+      },
+      {
+        "id": "f_platform",
+        "type": "text",
+        "label": "Target Platforms",
+        "value": "PC (1920×1080, 16:9, Mouse & Keyboard, Offline Single-Player)",
+        "placeholder": "e.g. PC"
+      },
+      {
+        "id": "f_pitch",
+        "type": "textarea",
+        "label": "Elevator Pitch (Core Hook)",
+        "value": "ผู้เล่นรับบทนักบินรับจ้างเริ่มต้นกับยานมือสอง StandardShip (CargoCap 3 หน่วย, MaxJumpRange 35.0 map units, 40 Cr) ที่ Station A — Lantern Dock ในระบบ High-Sec GBZB-575 (S_g = +0.8) หลังค้นพบสัญญาณอ่อนปริศนาและประกอบ Basic Scanner Mk.I (180 Cr หรือ 100 Cr + 2 Scrap Metal + 1 Sensor Core) เพื่อถอดเบาะแสสถานีถ่ายทอดสัญญาณที่เงียบหาย ผู้เล่นสามารถก้าวออกจากสัญญาปลอดภัย 70 Cr ไปสู่การเล่นนอกกรอบด้วย EVE-Style Auto-Route (เปิด GalaxyMap ครั้งเดียว -> มาร์กเส้นทาง/พิมพ์พิกัด (X, Y, Z) -> กด [J] Chain-Jump ต่อเนื่องใน SystemView หรือเสี่ยงเปิด [V] Autopilot) เพื่อบุก Low-Sec TNWZ-441 (Outpost Z-10, D = 53.27) และ Null-Sec FBQZ-441 (Tech = 7, 1 MiningSite, D = 14.56) ด้วยฟิสิกส์มวล-ความร้อน (μ, R_orbit,min, R_jump,eff, SigMult), ระบบ Overcap (ρ 100%–150% และ Purity π ∈ [1.0, 2.0]), และ 6 ระบบค้นพบลับที่ไม่มีสอนใน Tutorial เพื่อพิชิต 1 ใน 4 Ambition Charters จนขึ้น End Credits แล้วเล่นต่อแบบไร้ขีดจำกัดในโหมด Open Cap (250%+) ทั่ว 1,000 ระบบดาว",
+        "placeholder": "อธิบายจุดขายหลักของเกม"
+      },
+      {
+        "id": "f_p1",
+        "type": "text",
+        "label": "Design Pillar 1 (Flight & Bidirectional Physics)",
+        "value": "Risk-Calculated Agency: การสั่งบิน Approach (A + Mouse), Throttle (W/S), Orbit/FlyThrough (Tab) [มีในเกมแล้ว] ผสานสมการมวล-ความร้อน-สัญญาณ (μ, a_eff, ω_eff, R_jump,eff, SigMult), Zero-Map-Toggle Chain-Jump [J] / Autopilot [V] และ Power Matrix [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": "Design Pillar 1"
+      },
+      {
+        "id": "f_p2",
+        "type": "text",
+        "label": "Design Pillar 2 (Systemic Discovery & Living Economy)",
+        "value": "Untaught Simulation World: ตลาด 2,358 สถานีคำนวณจากข้อมูลจริงใน galaxies.json พร้อม 6 ความลับเชิงระบบที่เกิดจากกฎฟิสิกส์และเศรษฐกิจจริงโดยไม่สปอยล์ด้วย Tutorial [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": "Design Pillar 2"
+      },
+      {
+        "id": "f_p3",
+        "type": "text",
+        "label": "Design Pillar 3 (Clearable Charters & Open Cap)",
+        "value": "Structured Freedom: เลือก 1 ใน 4 Ambition Charters ที่จบได้จริง (Act 1 -> Act 2 -> Act 3 -> Finale & Credits) แล้วเล่นต่อในเซฟเดิมแบบ Open Cap (ρ 250%+) ครอบคลุม 1,000 ระบบดาว [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": "Design Pillar 3"
+      },
+      {
+        "id": "f_pillars_kv",
+        "type": "key_value",
+        "label": "8 เสาหลักการออกแบบและสถานะการพัฒนา (8 Design Pillars)",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          {
+            "key": "1. พารามิเตอร์ลึกและแปลงค่าไปมาได้",
+            "value": "โครงสร้างแยก GalaxyMap / SystemView / Ships (ShipStats.cs: MaxSpeed=300, Acceleration=30, TurnRate=20, MaxOrderRadius=10000, OrbitRadius=1000 หลัง rebalance สเกลจริง) [มีในเกมแล้ว] • เพิ่ม MaxJumpRange = 35.0 map units และสมการมวล μ = M_dry / M_total คุม a_eff, ω_eff, R_orbit,min, R_jump,eff = R_jump,base × μ^0.50 × (1 + β_nav), Warp Spool, F_route และ Power Allocation Matrix 3 บัส [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "2. Feel-Good Money Flow",
+            "value": "แยก Payout Breakdown แบบ Tabular (Base + Arbitrage + Purity − Tax = Net), Badge ARBITRAGE ×4.33, เตือน Recipe Impact ก่อนขาย และจังหวะ Tension -> Relief -> Euphoria เมื่อเทียบท่าสำเร็จ [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "3. ท้าทายเมื่อเริ่มเล่นนอกกรอบ",
+            "value": "ทิ้งสัญญา 70 Cr ไปวิ่ง Arbitrage ข้ามระบบ, อัด Cargo Overcap 140% (น้ำหนักส่วนเกิน ×1.6, Spool ×1.72, High-G Stress) หรือ Cold-Drift เข้า Low/Null-Sec พร้อมตาข่าย Anti-Softlock 4 ชั้น [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "4. รางวัลจากการค้นพบเอง (ไร้ Tutorial)",
+            "value": "6 Untaught Systemic Discoveries (Shadow Broker, Cold-Drift Stealth, Ghost Relay Orbit Resonance, Purity Reverse-Engineering, Star-Corona Skimming, Supply-Chain Awakening) ทำงานจากกฎ Simulation จริง ไม่มีป้ายสอนล่วงหน้า [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "5. ทรัพยากรทางเลือกเยอะ (Multi-Path)",
+            "value": "ทรัพยากร 5 ตระกูล × 4 Tier (20 ชนิด) ทุกชิ้นใช้ได้ 4+ ทาง (ขายสด / Arbitrage / กลั่น Purity π / คราฟต์โมดูล / เติม Outpost หรือฉีดบัฟ) พร้อม Tier 0 Scrap Metal & Sensor Core [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "6. เป้าหมายชัดเจน จบได้ แต่เล่นต่อแบบ Open Cap",
+            "value": "4 Selectable Ambition Charters (The Relay Architect, The Meridian Mogul, The Abyssal Cartographer, The Sovereign Outfitter) มี Act 1 -> Act 3 Finale จบได้จริง แล้วเข้า Open Cap ต่อในเซฟเดิม [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "7. ระบบ Overcap ทั้งยานและทรัพยากร",
+            "value": "Unified Overcap Curve: Ship Overcap ช่วง Mid-game ρ ∈ (1.0, 1.50] และ Open Cap 2.50+ (G_overcap = 1 + 0.75×Δρ^0.80) คู่กับ Resource Purity Overcap π ∈ [1.0, 2.0] (Stat ×(1 + 0.6×(π-1)), Sale ×π^1.35) [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "8. Compulsion Loop ที่ติดและไม่ซ้ำซาก",
+            "value": "ระบบบินวนรอบ/บินผ่านและการเปลี่ยนโหมด GalaxyMap <-> SystemView ทำงานแล้ว [มีในเกมแล้ว] • Zero-Map-Toggle Navigation ([J] Chain-Jump / [V] Autopilot / Route Strip), Compulsion Loop 3 ระดับ (Micro/Meso/Macro), Sawtooth Tension Curve และ Anti-Boredom Valves [ออกแบบไว้ ยังไม่ทำ]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mod_loops",
+    "title": "Core Compulsion Loops (Micro, Meso, Macro & Tension Curve)",
+    "category": "Foundation",
+    "fields": [
+      {
+        "id": "f_loop_s",
+        "type": "textarea",
+        "label": "Micro Loop (30 วินาที – 3 นาที: SystemView Flight & Tension)",
+        "value": "เห็น Contextual Route Strip (Hop pips สีตาม Security) และ Outgoing Warp Vector Bracket (#8B6CFF) ใน SystemView -> กด A วางจุด Approach (≤ MaxOrderRadius 10 km) และยืนยัน -> ปรับ Throttle ด้วย W/S และสลับ Tab (FlyThrough / Orbit ที่ R_orbit,min) -> คุม CurrentHeat (ThermalCap 100 HU, CoolingRate 6 HU/s) และ Signature (25m × SigMult) -> ชั่งใจแวะเก็บซาก/สแกน (45 Cr) หรือกด [J] Direct Chain-Jump ข้าม Hop ทันทีโดยไม่ต้องเปิด Map ซ้ำ -> เข้าเทียบท่าอัตโนมัติที่ปลายทาง (Dock Relief & Payout)\n• สถานะโค้ด: การสั่งบิน Approach (A), W/S Throttle, Tab FlyThrough/Orbit และกล้องตามยานใน SystemView [มีในเกมแล้ว] • Contextual Route Strip, Outgoing Bracket, [J] Chain-Jump, [V] Autopilot, Dock, Salvage, Scan, Heat และ Signature [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": "Micro gameplay loop flow"
+      },
+      {
+        "id": "f_loop_m",
+        "type": "textarea",
+        "label": "Meso Loop (10 – 25 นาที: Route, Arbitrage & Build Upgrade)",
+        "value": "เทียบท่าอ่าน Ledger P(i,s,t) และจัด Cargo/Overcap (ρ ≤ 1.50)/Power -> เปิด GalaxyMap ครั้งเดียวเห็น \"You Are Here\" Beacon -> มาร์กปลายทาง / Shift+Click Add Waypoint / พิมพ์รหัสระบบ, ชื่อท่า, หรือพิกัด (X, Y, Z) พร้อมเลือกโปรไฟล์ (Shortest / Prefer Safe / Prefer Less Secure) แล้วปิด Map -> บินใน SystemView ตาม Route Strip + กด [J] Chain-Jump ต่อเนื่องผ่าน GameModeManager.AdvanceRouteHop() จ่าย F_route โดยไม่ต้องเปิด-ปิด Map บ่อยๆ จนถึงปลายทางและสลับเป้าไปหาสถานีอัตโนมัติ (หรือกด [V] Autopilot ในเขตปลอดภัย) -> กลับเข้าท่าขายของ (รับ Arbitrage Breakdown) / กลั่น Purity π / คราฟต์โมดูล (เช่น Nav Rig เพิ่ม R_jump,eff) -> เปิดเส้นทาง 1-Hop Direct และ Discovery ใหม่\n• สถานะโค้ด: การสลับโหมด GalaxyMap <-> SystemView ผ่าน GameModeManager [มีในเกมแล้ว] • You Are Here Beacon, Coordinate Search, Multi-Waypoint Queue, AdvanceRouteHop(), Market Ledger, Crafting และ Purity Refining [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": "Meso gameplay loop flow"
+      },
+      {
+        "id": "f_loop_session",
+        "type": "textarea",
+        "label": "Macro Loop (2 – 12 ชั่วโมง: Frontier Expansion & Charter Finale)",
+        "value": "High-Sec Cradle GBZB-575 (S_g = +0.8, 40 -> 180 Cr, สัญญา A <-> B +70 Cr, ติด Basic Scanner Mk.I พบเบาะแส Relay) -> เลือก Ambition Charter 1 ใน 4 สาย -> ข้ามระยะ D = 53.27 สู่ Low-Sec TNWZ-441 Outpost Z-10 (S_g = -0.4, Size=1, Tech=3) ทำ Arbitrage และ Supply-Chain Awakening -> บุก Null-Sec FBQZ-441 (S_g = -0.6, Tech=7, 1 MiningSite, D = 14.56) ด้วย Cold-Drift Stealth, Purity Overcap และ Overcap ρ = 1.50 -> เคลียร์ Act 1 -> Act 2 -> Act 3 Finale รับ End Credits -> เล่นต่อในเซฟเดิมโหมด Open Cap (ρ 250%+, Deep-Rim 1,000 ระบบดาว)\n• สถานะโค้ด: อ่าน galaxies.json 1,000 ระบบดาวและสร้างระบบดาวตาม Seed [มีในเกมแล้ว] • Progression 3 ระยะ, Ambition Charters และ Open Cap [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": "Macro gameplay loop flow"
+      },
+      {
+        "id": "f_loop_analysis",
+        "type": "key_value",
+        "label": "การวิเคราะห์จิตวิทยาความสนุกและ Anti-Boredom Valves",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          {
+            "key": "Sawtooth Tension Curve (Pacing)",
+            "value": "ระยะบินตรงใน SystemView สั้นเพียง 20–40 วินาที แต่คั่นด้วยจุดแวะ, การจัดโค้งด้วย MoveOrderGizmo แบบ Real-time และแรงกดดันจาก Heat/Signature ทำให้เกิดจุดพีคเล็กๆ ทุก 1–2 นาที และจุดพีคใหญ่ทุก 15–20 นาทีเมื่อปิดดีล Arbitrage หรือประกอบ Prototype สำเร็จ [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Dopamine Payout Moments",
+            "value": "ทุกการเทียบท่าเปลี่ยนแรงกดดันระหว่างบินเป็น Relief + Euphoria ผ่านหน้าต่าง Floating Ledger ที่แยกให้เห็นกำไรจากการตัดสินใจเอง (Base + Arbitrage + Purity − Tax) พร้อม Badge ARBITRAGE ×4.33 และ Recipe Impact Preview [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Friction vs Flow (Contextual Agency)",
+            "value": "HUD ระหว่างบินโล่งสะอาดตาม DESIGN.md (แสดงเฉพาะ 1 Tracked Marker และข้อมูลบริบทเมื่อเลือกเป้า) แล้วย้าย Friction ไปไว้ในฟิสิกส์การตัดสินใจ (μ, R_orbit,min, F_warp, H_dot_overcap) ที่ผู้เล่นแก้ทางได้ด้วยฝีมือ [ต้นแบบ]"
+          },
+          {
+            "key": "Market Saturation & Batch Slippage",
+            "value": "ป้องกันการวิ่งลูปเดียวซ้ำ 100 รอบด้วย Batch Slippage เมื่อซื้อขายเกิน Q > 3 ชิ้น และ Saturation เมื่อ S_supply > 1.35 × S_0 บังคับให้ผู้เล่นหมุนเวียนเส้นทางหรือหา Arbitrage Pair ใหม่ [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Mean Reversion & Cycle Recovery",
+            "value": "ตลาดฟื้นตัวกลับสมดุลต่อ Jump ตาม λ_jump(Z_s, F_s): ท่าใหญ่ Station A (Size=3, Factions=4) ฟื้นตัวเร็ว 40.5%/Jump ส่วนสถานีเล็ก Outpost Z-10 (Size=1, Factions=2) ฟื้นตัวช้า 18.1%/Jump ทำให้ผู้เล่นวางแผนจังหวะหมุนรอบได้ [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Role Fluidity (Anti-Boredom)",
+            "value": "ผู้เล่นเปลี่ยนบทบาทระหว่าง Courier -> Arbitrageur -> Salvager -> Explorer ได้บนยานลำเดิมเพียงสลับ Loadout โมดูลที่สถานี (เช่น ถอด Cargo Rack ออกแล้วติด Scanner + Thermal Baffle ไปล่า Ghost Relay) [ออกแบบไว้ ยังไม่ทำ]"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mod_discovery_challenge",
+    "title": "Out-of-the-Box Challenge & 6 Untaught Discovery Rewards",
+    "category": "Progression & Secrets",
+    "fields": [
+      {
+        "id": "f_out_of_box",
+        "type": "textarea",
+        "label": "ความท้าทายนอกกรอบ (Out-of-the-Box Challenge) & Anti-Softlock 4 ชั้น",
+        "value": "เกมวางเส้นทางปลอดภัยไว้ให้เปรียบเทียบ (สัญญา A <-> B ใน GBZB-575 ได้ +70 Cr, ความเสี่ยง 0) เพื่อให้ผู้เล่นที่กล้าเล่นนอกกรอบสัมผัส Risk vs Reward จริงจากสมการ Simulation:\n• 1. Cross-System Gamble & Route Profiles: ที่ MaxJumpRange = 35.0 map units การวิ่ง GBZB-575[0] -> TNWZ-441[10] (D = 53.27) มี 2 ทางเลือกหลัก: Prefer Safe (4 Hops = 78.28 via TIQX-101 -> VQCU-140 -> YJCT-632 เลี่ยง Null-Sec แต่กินเชื้อเพลิงเพิ่ม ~47%) vs Shortest (2 Hops = 55.14 via Null-Sec LPJZ-330 S_g = -0.8)\n• 2. Cargo Overcap 140%–150% & Dynamic Re-plot: ที่ ρ_cargo = 1.40 (Δρ = 0.40) บน StandardShip + Cargo Rack (CargoCap = 5, 7/5 หน่วย) น้ำหนักส่วนเกิน ×1.6 รวม M_total = 146 t, μ = 0.6849 -> a_eff 72.49%, ω_eff 76.73%, Spool ×1.72, F_warp ×1.2789 และ High-G Hull Stress • หากอัดถึง ρ_cargo = 1.50 (μ = 0.7874) R_jump,eff จะหดจาก 35.0 เหลือ 31.06 map units บังคับให้ Route Re-plot เป็น 3 Hops = 67.82 (0 -> FBQZ-441[2] -> LPJZ-330[4] -> 10) แต่ได้กำไรสูงสุดถึง 13.84×\n• 3. Reactor / Engine Overcap (ρ = 1.40, Δρ = 0.40): ได้กำลัง G_overcap = 1.3603× (+36.03%) แต่แลกด้วยความร้อน H_dot_overcap = 1.6117 × H_base และ SigMult = 1.400× (25m -> 35m)\n• 4. Autopilot [V] vs Manual Chain-Jump [J] Tension (EVE Gate-Camp Risk): กด Autopilot [V] สบายใจได้ใน High/Mid-Sec (Prefer Safe 4 Hops 78.28) แต่หากฝืนใช้ [V] บนทางลัด Null-Sec (Shortest 2 Hops 55.14 ผ่าน LPJZ-330 S_g = -0.8) ยานจะโดนจำกัด Cruise 80% MaxSpeed, Spool Buffer +2.5s ต่อ Hop, ออกจาก Warp ห่าง Vector 10 km, ล็อก Reactor Overcap (ρ_reactor ≤ 1.0) และ Auto-Disengage เมื่อ ThermalCrisis ≥ 90% หรือถูก Scramble ทำให้เสี่ยงโดนดักซุ่มโจมตีเหมือน Gate Camp ใน EVE Online! นักบินที่กด Manual [J] Chain-Jump + Cold-Drift (Throttle = 0 ใน FlyThrough) จะรอดและเร็วกว่า\n• ตาข่าย Anti-Softlock 4 ชั้น [ออกแบบไว้ ยังไม่ทำ]: (1) Emergency Solar Trickle / Corona Skim ชาร์จไฟทำ Micro-Jump กลับ High-Sec ได้เสมอ • (2) Distress Tow-Back Beacon ลากกลับ High-Sec ล่าสุดพร้อม Debt Tab ไม่เกิน 2 เที่ยว + Own Wreck กู้คืนได้ • (3) Immutable Tier-0 Contract Floor (A <-> B +70 Cr) • (4) Post-Incident Lesson Log แสดงตัวเลขสาเหตุความพังจริง",
+        "placeholder": "อธิบายความท้าทายนอกกรอบและระบบกัน Soft-lock"
+      },
+      {
+        "id": "f_untaught_discoveries",
+        "type": "key_value",
+        "label": "6 ระบบรางวัลจากการค้นพบด้วยตนเอง (ไม่มีสอนใน Tutorial)",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          {
+            "key": "1. Cross-System Price Arbitrage & Shadow Brokerage (A -> Z-10)",
+            "value": "[ออกแบบไว้ ยังไม่ทำ] • สิ่งที่สังเกตเอง: เทียบตัวเลข galaxies.json (GBZB-575 มี Gas/LifeRate=0.9/6 MiningSites ขาย BIO/GAS ถูก ส่วน Z-10 S_g=-0.4, Size=1 ขาดแคลน และ FBQZ-441 Tech=7, 1 MiningSite ขาดแคลนแร่) • เงื่อนไข: ทำกำไร Arbitrage ข้ามระบบนอกสัญญาบอร์ดสะสม ≥ 1,500 Cr หรือกำไร > +80%/เที่ยว ติดต่อกัน ≥ 3 เที่ยว • รางวัล 3 ชั้น: (1) กำไร 2.5×–4.5×, (2) ปลดล็อก Shadow Broker Off-Ledger Market ใน Log, (3) ลดค่าธรรมเนียมท่า τ_s เครือข่าย Shadow Broker ลง 50%"
+          },
+          {
+            "key": "2. Cold-Drift Stealth & Overcap Ambush Avoidance",
+            "value": "[ออกแบบไว้ ยังไม่ทำ] • สิ่งที่สังเกตเอง: เห็นแถบ Signature และ CurrentHeat พุ่งตาม Throttle/Overcap แล้วลองลด Throttle ≤ 0.10 ในโหมด FlyThrough เพื่อลอยผ่านเรดาร์ศัตรู • เงื่อนไข: ลอยผ่านระยะตรวจจับปกติของศัตรูโดยไม่ถูกพบ ≥ 15 วินาที ด้วย CurrentHeat/ThermalCap ≤ 0.20 และ Δρ = 0 • รางวัล 3 ชั้น: (1) รอดด่านซุ่มโจมตีฟรี, (2) ดักฟังได้ Encrypted Transponder Ping เผยพิกัด Pirate Supply Cache, (3) ปลดล็อก Blueprint Thermal Baffle (ลด BaseSignature 15%–25%)"
+          },
+          {
+            "key": "3. Ghost Relay Resonance & Raw Coordinate Lock (X, Y, Z)",
+            "value": "[ออกแบบไว้ ยังไม่ทำ] • สิ่งที่สังเกตเอง: คลื่นบน Scanner กระเพื่อมเป็นจังหวะเมื่อบิน Orbit รอบดาวมีวงแหวน/ดวงจันทร์ที่ Seed กำหนดโดยไม่มีเควสต์ชี้ • เงื่อนไข: ใช้ Basic Scanner Mk.I+ บิน ArrivalMode.Orbit ที่ PhaseMatch ≥ 0.85 นาน ≥ 12 วินาที โดยคุม SigMult ≤ 1.15 (ไม่เปิด Overcap รบกวนคลื่น) • รางวัล 3 ชั้น: (1) เปิดพิกัด Ghost Relay / Derelict Beacon พร้อมถอดรหัสพิกัด Raw 3D Coordinates (X, Y, Z) ที่ไม่แสดงเป็นดาวบน GalaxyMap สำหรับนำไปพิมพ์ใส่ Coordinate Search Bar เพื่อ Lock Vector วาร์ปลับสู่ Uncharted Deep-Space Node, (2) ได้ Deep-Band Signal Report (ขายได้ 3×–5× ของ 45 Cr), (3) ดรอป Resonance Blueprint / Nav Rig หายาก"
+          },
+          {
+            "key": "4. Workstation Reverse-Engineering & Purity Refining (π > 1.0)",
+            "value": "[ออกแบบไว้ ยังไม่ทำ] • สิ่งที่สังเกตเอง: ทดลองนำวัตถุดิบ Purity π > 1.0 หลายตระกูลมาผสมหรือ Over-Refine ในช่อง Experimental Blend โดยไม่มีป้ายบอกสูตรล่วงหน้า • เงื่อนไข: สังเคราะห์หรือ Over-Refine จนได้ Purity π ≥ 1.50 (Stat ×1.30, ราคาขาย ×1.7287 ตาม π^1.35) หรือเข้าคู่สูตรลับสำเร็จ • รางวัล 3 ชั้น: (1) กำไรขายทวีคูณตาม π^1.35, (2) ปลดล็อก Prototype Blueprint นอกร้าน (เช่น Phase-Tuned Scanner, Zero-Loss Heat Sink), (3) บันทึกสูตรเข้า Personal Fabrication Catalog ถาวร"
+          },
+          {
+            "key": "5. Thermal Slingshot / Star-Corona Skimming",
+            "value": "[ออกแบบไว้ ยังไม่ทำ] • สิ่งที่สังเกตเอง: สังเกต Thermal Flux และ Solar Plasma Density พุ่งสูงเมื่อบินเฉียดดาวฤกษ์ตรงกลาง SystemView • เงื่อนไข: บิน FlyThrough หรือ Orbit เฉียด Corona Zone จน CurrentHeat ∈ [0.75, 0.95] × ThermalCap นาน ≥ 6 วินาที แล้วถอยออกโดยไม่ Meltdown • รางวัล 3 ชั้น: (1) เติม WarpFuel ฟรีกลางอวกาศ, (2) ควบแน่นได้ Solar-Tempered Isotope (π ∈ [1.35, 1.75]), (3) ได้บัฟ Corona Thermal Charge ลดค่า F_warp ของ Jump ถัดไปลง 15%"
+          },
+          {
+            "key": "6. Supply-Chain Awakening (Economic Terraforming)",
+            "value": "[ออกแบบไว้ ยังไม่ทำ] • สิ่งที่สังเกตเอง: เห็นป้ายสถานะสถานีขนาดเล็ก (Size=1 เช่น Outpost Z-10) เปลี่ยนจาก Critical Shortage เป็น Stabilizing เมื่อนำสินค้าที่ขาดไปเติม • เงื่อนไข: เติมสินค้าจำเป็นให้สถานี Size=1 จนค่าเฉลี่ย SupplyHealth ≥ 1.35 ต่อเนื่อง ≥ 3 รอบ Jump • รางวัล 3 ชั้น: (1) สถานะ Founding Supplier ลดภาษี τ_s ถาวร, (2) สถานีอัปเกรดโครงสร้างใน Runtime Delta (Effective Size +1, Effective Tech +1 เช่น Z-10 ขยับ Tech 3 -> 4 เปิด Workshop ขั้นสูงกลาง Low-Sec), (3) เปลี่ยนเป็น Forward Operating Base สู่ Null-Sec"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mod_charters_opencap",
+    "title": "Selectable Ambition Charters (Clearable Endings) & Open Cap Mode",
+    "category": "Progression & Endgame",
+    "fields": [
+      {
+        "id": "f_charters_kv",
+        "type": "key_value",
+        "label": "4 Ambition Charters (เลือกหลังจบ Tier 0, สลับได้ไม่เสียความคืบหน้า, จบได้จริง)",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          {
+            "key": "กฎการเลือกและสลับ Charter",
+            "value": "ปลดล็อกหลังสแกนสัญญาณอ่อนครั้งแรกใน GBZB-575 และพบเบาะแสสถานีถ่ายทอด • ตั้ง Primary Charter ได้ทีละ 1 สายเพื่อแสดงใน Station Terminal (ไม่รก Flight HUD) และสลับสายได้ตลอดที่สถานีโดยเก็บความคืบหน้าของทุกสายไว้ 100% [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "1. The Relay Architect (เรื่องหลัก)",
+            "value": "[ออกแบบไว้ ยังไม่ทำ] • Act 1: ติด Basic Scanner Mk.I ส่ง Signal Report (45 Cr) และตามคลื่น Node ชายขอบ High-Sec -> Act 2: ข้ามระยะ 53.27 สู่ TNWZ-441 (Outpost Z-10) และ FBQZ-441 กู้ Black-Box สร้าง Subspace Relay Transponder -> Act 3: ติดตั้งและจูน Relay Hub ครบ 3 ระดับความมั่นคง (High/Low/Null-Sec) -> Finale & Credits: เลือกฝ่ายครองเส้นทาง (Free Frontier Pact / Core Syndicate Grid / Black-Sky Autonomy) เปลี่ยนสมดุลภาคส่วนถาวร + รับ Legacy Blueprint Architect's Quantum Relay + เปิด Open Cap"
+          },
+          {
+            "key": "2. The Meridian Mogul (เจ้าสัวการค้า)",
+            "value": "[ออกแบบไว้ ยังไม่ทำ] • Act 1: ก้าวพ้นสัญญา 70 Cr ทำกำไร Uncontracted Arbitrage สะสม 2,500 Cr -> Act 2: ทำ Supply-Chain Awakening สำเร็จ ≥ 2 สถานี (SupplyHealth ≥ 1.35) และปลดล็อก Shadow Brokerage -> Act 3: ปั่นวงจร Trade Triangle (GBZB-575 <-> Z-10 <-> FBQZ-441) ด้วยสินค้า Purity π ≥ 1.40 หรือ Cargo Overcap ρ_cargo ≥ 1.30 -> Finale & Credits: Net Worth ≥ 50,000 Cr + เส้นทางเสถียร (The Golden Ledger Clear) + รับ Legacy Blueprint Mogul's Sovereign Tariff Seal + เปิด Open Cap"
+          },
+          {
+            "key": "3. The Abyssal Cartographer (นักสำรวจ)",
+            "value": "[ออกแบบไว้ ยังไม่ทำ] • Act 1: สแกนนอกเส้นทาง ≥ 10 จุด และทำ Cold-Drift Stealth ผ่านด่านตรวจจับ -> Act 2: ค้นพบ Ghost Relay ด้วย Silent Orbit Resonance ครบ 3 ระบบดาว -> Act 3: บุกสแกน Anomaly ครบ 4 ระดับความเสี่ยงใน Null-Sec (S_g ≤ -0.6) และโซน Star-Corona -> Finale & Credits: ส่งมอบ Abyssal Anomaly Atlas (The Uncharted Starlight Clear) เปิดทางลัดบน GalaxyMap + รับ Legacy Blueprint Cartographer's Phase Lens + เปิด Open Cap"
+          },
+          {
+            "key": "4. The Sovereign Outfitter (ช่างใหญ่)",
+            "value": "[ออกแบบไว้ ยังไม่ทำ] • Act 1: คราฟต์โมดูลเอง ≥ 4 ชิ้น และรอด Star-Corona Skimming -> Act 2: ค้นพบ Prototype Blueprint ด้วย Reverse-Engineering ≥ 2 แบบ และกลั่นวัตถุดิบถึง π ≥ 1.75 -> Act 3: รอดชีวิตจาก Sustained Overcap Trial (ρ = 1.50) ใน Null-Sec (FBQZ-441 หรือเทียบเท่า) -> Finale & Credits: ประกอบ Limit-Breaker Reactor Core (π ≥ 1.85) สำเร็จ (The Unbound Frame Clear) ปลดล็อก Safety Governor + รับ Legacy Blueprint Sovereign Prototype License + เปิด Open Cap"
+          }
+        ]
+      },
+      {
+        "id": "f_open_cap_rules",
+        "type": "textarea",
+        "label": "เส้นทางปลดล็อก Open Cap (Standard Victory & Early Override)",
+        "value": "โหมด Open Cap คือเฟส Post-Victory Sandbox & Limit-Break ที่ให้ผู้เล่นเล่นต่อในเซฟเดิมได้ไม่รู้จบหลังจากจบเกมแล้ว [ออกแบบไว้ ยังไม่ทำ]:\n• 1. Standard Victory Unlock: เคลียร์ Ambition Charter สายใดก็ได้ครบ 1 สาย -> ชมฉากจบ World Impact และ End Credits -> กด Continue in Open Cap เพื่อเล่นต่อในจักรวาลเดิมพร้อมทำ Charter ที่เหลืออีก 3 สายได้ทั้งหมด\n• 2. Early Open Cap Unlock (ทางลัดสายนอกกรอบ): ผู้เล่นที่ยังไม่จบเนื้อเรื่องสามารถกด [OVERRIDE SAFETY GOVERNOR -> ENTER OPEN CAP] ที่เวิร์กช็อปได้ทันทีเมื่อผ่าน 3 เงื่อนไขพร้อมกัน: (ก) ถือครอง/กลั่นชิ้นส่วน Purity π ≥ 1.85, (ข) ติดตั้ง Prototype Blueprint จาก Reverse-Engineering ≥ 1 ชิ้น, และ (ค) รอดชีวิตจาก Thermal & Cargo Overcap ρ = 1.50 ในเขต Null-Sec (S_g ≤ -0.5) แล้วเทียบท่าสำเร็จ",
+        "placeholder": "อธิบายเงื่อนไขเข้าสู่ Open Cap"
+      },
+      {
+        "id": "f_open_cap_kv",
+        "type": "key_value",
+        "label": "กติกาที่เปลี่ยนในโหมด Open Cap (Post-Victory Rules)",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          {
+            "key": "Overcap Ceiling (150% -> 250%+) & Jump Range",
+            "value": "ปลดล็อกเพดานจาก Mid-game ρ ≤ 1.50 (G_overcap สูงสุด 1.4308×, R_jump,base = 35.0) เป็น ρ ∈ (1.0, 2.50+] • ที่ ρ = 2.00 (Δρ = 1.00): G_overcap = 1.7500×, H_dot_overcap = 10.0232 × H_base, SigMult = 3.5000× • ที่ ρ = 2.50 (Δρ = 1.50): G_overcap = 2.0374×, H_dot_overcap = 35.5982 × H_base, SigMult = 6.6250× • เมื่อผสาน High-Tier Nav Rig ดัน R_jump,eff ≥ 65.0 (68.90+ map units) เชื่อมถึง 1,000/1,000 ระบบ (100%) และกระโดดตรง 1 Hop (53.27) ไป Z-10 ได้ทันที [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Deep-Rim 1,000 Systems",
+            "value": "ขยายขอบเขตการเดินทางครอบคลุมทั้ง 1,000 ระบบดาวใน galaxies.json (X, Y ∈ [-500, +500], ระยะ D สูงถึง ~700+ map units เทียบกับ 53.27 ของ Z-10) บังคับให้วางแผน Multi-Hop Refueling, Corona Skimming และสร้าง Forward Outposts [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Prestige & Legacy Blueprints",
+            "value": "Charter ที่จบแล้วมอบ Legacy Blueprint ระดับสูงสุดที่ผสานกับ Purity π → 2.0 เพื่อผลิตโมดูลระบายความร้อนและขับเคลื่อนระดับคุมยานที่ ρ > 2.0 ได้ [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Apex Threats & Sector Shocks",
+            "value": "เปิด Sector-Wide Market Shocks (E_event ผันผวนแรงทำ Arbitrage ระดับหมื่น/แสนเครดิต), สัญญา Tier 3+ และ Apex Null-Sec Interceptors ที่จับคลื่น SigMult ≥ 3.50× ข้ามโซนได้ [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Infinite Mastery Milestones",
+            "value": "เป้าหมายระยะยาวไร้ทางตัน เช่น ปลุก Supply-Chain Awakening ครบ 10 สถานีใน 4 มุมกาแล็กซี, ทำลายสถิติความเร็วเหนือ Soft-Cap โดยไม่ Meltdown และเก็บ Atlas ครบทุก Region [ออกแบบไว้ ยังไม่ทำ]"
+          }
+        ]
+      }
+    ]
+  }
+]

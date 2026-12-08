@@ -1,0 +1,1249 @@
+{
+ "version": 1,
+ "unit": "metre",
+ "_doc": "Unity coordinates (+X right, +Y up, +Z forward). Hand-edited; StationForge validates it on load. pos/normal are part-local. center = bounding box center relative to pivot. gen.weight 0 = generator never picks it. attach = sockets the generator/menu may attach by.",
+ "socketTypes": {
+  "SOCK_CORE_24": {
+   "mates": [
+    "SOCK_CORE_24"
+   ],
+   "adapters": [
+    "SOCK_ARM_12",
+    "SOCK_CAP_12"
+   ]
+  },
+  "SOCK_ARM_12": {
+   "mates": [
+    "SOCK_ARM_12",
+    "SOCK_CAP_12"
+   ],
+   "adapters": [
+    "SOCK_CORE_24"
+   ]
+  },
+  "SOCK_CAP_12": {
+   "mates": [
+    "SOCK_ARM_12",
+    "SOCK_CAP_12"
+   ],
+   "adapters": [
+    "SOCK_CORE_24"
+   ]
+  }
+ },
+ "themes": {"mixed": {"ring": 0.3, "weights": {}}, "mining": {"ring": 0, "weights": {"PART_UTIL_REFINERY": 5, "PART_UTIL_CARGO_VAULT": 3, "PART_UTIL_RADIATOR": 2, "PART_ORB_NADIR_PYLON": 3, "PART_UTIL_SPIRE_COMMS": 0.5}}, "habitat": {"ring": 1, "weights": {"PART_UTIL_CARGO_VAULT": 3, "PART_UTIL_RADIATOR": 2, "PART_UTIL_REFINERY": 0, "PART_DOCK_HANGAR_L": 0.3}}, "tourism": {"ring": 0.8, "weights": {"PART_DOCK_PAD_M": 3, "PART_DOCK_PAD_S": 2, "PART_UTIL_SPIRE_COMMS": 2, "PART_UTIL_REFINERY": 0, "PART_UTIL_CARGO_VAULT": 0.5}}},
+  "parts": {
+  "PART_CORE_HUB_S": {
+   "mesh": "PART_CORE_HUB_S.fbx",
+   "size": [
+    40,
+    40,
+    40
+   ],
+   "center": [
+    0,
+    0,
+    0
+   ],
+   "category": "core",
+   "gen": {
+    "weight": 1,
+    "rootWeight": 4,
+    "maxCount": 2,
+    "attach": [
+     "South",
+     "Top"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "Top",
+     "type": "SOCK_CORE_24",
+     "pos": [
+      0,
+      20,
+      0
+     ],
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "Bottom",
+     "type": "SOCK_CORE_24",
+     "pos": [
+      0,
+      -20,
+      0
+     ],
+     "normal": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "name": "North",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      0,
+      20
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "South",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      0,
+      -20
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "name": "East",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      20,
+      0,
+      0
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "West",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      -20,
+      0,
+      0
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    }
+   ],
+   "anchors": []
+  },
+  "PART_CORE_SPINE": {
+   "mesh": "PART_CORE_SPINE.fbx",
+   "size": [
+    24,
+    60,
+    24
+   ],
+   "center": [
+    0,
+    30,
+    0
+   ],
+   "category": "core",
+   "gen": {
+    "weight": 2,
+    "rootWeight": 1,
+    "maxCount": 3,
+    "attach": [
+     "Base",
+     "Top"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "Base",
+     "type": "SOCK_CORE_24",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "name": "Top",
+     "type": "SOCK_CORE_24",
+     "pos": [
+      0,
+      60,
+      0
+     ],
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "Mid_N",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      30,
+      12
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Mid_S",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      30,
+      -12
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "name": "Mid_E",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      12,
+      30,
+      0
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "Mid_W",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      -12,
+      30,
+      0
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    }
+   ],
+   "anchors": []
+  },
+  "PART_CORE_RING_SEG": {
+   "mesh": "PART_CORE_RING_SEG.fbx",
+   "size": [
+    132,
+    24,
+    132
+   ],
+   "center": [
+    66,
+    0,
+    66
+   ],
+   "category": "core",
+   "gen": {
+    "weight": 0,
+    "attach": [
+     "ArcStart"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "ArcStart",
+     "type": "SOCK_CORE_24",
+     "pos": [
+      120,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "name": "ArcEnd",
+     "type": "SOCK_CORE_24",
+     "pos": [
+      0,
+      0,
+      120
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "InnerSpoke",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      76.37,
+      0,
+      76.37
+     ],
+     "normal": [
+      -0.707,
+      0,
+      -0.707
+     ]
+    },
+    {
+     "name": "OuterMount",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      93.34,
+      0,
+      93.34
+     ],
+     "normal": [
+      0.707,
+      0,
+      0.707
+     ]
+    }
+   ],
+   "anchors": [],
+   "note": "Generator skips it (weight 0): a ring needs 4 closed segments; place by hand",
+   "collide": [
+    {
+     "center": [
+      115.91,
+      0,
+      31.06
+     ],
+     "size": [
+      24,
+      24,
+      64
+     ],
+     "yaw": -15
+    },
+    {
+     "center": [
+      84.85,
+      0,
+      84.85
+     ],
+     "size": [
+      24,
+      24,
+      64
+     ],
+     "yaw": -45
+    },
+    {
+     "center": [
+      31.06,
+      0,
+      115.91
+     ],
+     "size": [
+      24,
+      24,
+      64
+     ],
+     "yaw": -75
+    }
+   ]
+  },
+  "PART_ARM_TRUSS": {
+   "mesh": "PART_ARM_TRUSS.fbx",
+   "size": [
+    12,
+    12,
+    40
+   ],
+   "center": [
+    0,
+    0,
+    20
+   ],
+   "category": "connector",
+   "gen": {
+    "weight": 7,
+    "attach": [
+     "Root",
+     "Tip"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "Root",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "name": "Tip",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      0,
+      40
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Side_L",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      -6,
+      0,
+      20
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "Side_R",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      6,
+      0,
+      20
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    }
+   ],
+   "anchors": []
+  },
+  "PART_ARM_JUNCTION_T": {
+   "mesh": "PART_ARM_JUNCTION_T.fbx",
+   "size": [
+    20,
+    20,
+    20
+   ],
+   "center": [
+    0,
+    0,
+    0
+   ],
+   "category": "connector",
+   "gen": {
+    "weight": 3,
+    "maxCount": 4,
+    "attach": [
+     "NegZ"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "PosX",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      10,
+      0,
+      0
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "NegX",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      -10,
+      0,
+      0
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "PosY",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      10,
+      0
+     ],
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "NegY",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      -10,
+      0
+     ],
+     "normal": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "name": "PosZ",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      0,
+      10
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "NegZ",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      0,
+      -10
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    }
+   ],
+   "anchors": []
+  },
+  "PART_DOCK_PAD_S": {
+   "mesh": "PART_DOCK_PAD_S.fbx",
+   "size": [
+    40,
+    12,
+    40
+   ],
+   "center": [
+    0,
+    0,
+    20
+   ],
+   "category": "dock",
+   "gen": {
+    "weight": 4,
+    "attach": [
+     "Mount"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "Mount",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    }
+   ],
+   "anchors": [
+    {
+     "name": "DockPoint_ShipTouchdown_S",
+     "type": "PAD_S",
+     "pos": [
+      0,
+      6,
+      20
+     ],
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    }
+   ],
+   "landing": [
+    {
+     "center": [
+      0,
+      46,
+      20
+     ],
+     "size": [
+      40,
+      80,
+      40
+     ]
+    }
+   ]
+  },
+  "PART_DOCK_PAD_M": {
+   "mesh": "PART_DOCK_PAD_M.fbx",
+   "size": [
+    72,
+    16,
+    72
+   ],
+   "center": [
+    0,
+    0,
+    36
+   ],
+   "category": "dock",
+   "gen": {
+    "weight": 3,
+    "maxCount": 3,
+    "attach": [
+     "Mount"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "Mount",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    }
+   ],
+   "anchors": [
+    {
+     "name": "DockPoint_ShipTouchdown_M",
+     "type": "PAD_M",
+     "pos": [
+      0,
+      8,
+      36
+     ],
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    }
+   ],
+   "landing": [
+    {
+     "center": [
+      0,
+      68,
+      36
+     ],
+     "size": [
+      72,
+      120,
+      72
+     ]
+    }
+   ]
+  },
+  "PART_DOCK_CLAMP_L": {
+   "mesh": "PART_DOCK_CLAMP_L.fbx",
+   "size": [
+    32,
+    28,
+    90
+   ],
+   "center": [
+    0,
+    0,
+    45
+   ],
+   "category": "dock",
+   "gen": {
+    "weight": 2,
+    "maxCount": 2,
+    "attach": [
+     "Mount"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "Mount",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    }
+   ],
+   "anchors": [
+    {
+     "name": "DockPoint_ShipBerth_L",
+     "type": "BAY_L",
+     "pos": [
+      46,
+      0,
+      45
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    }
+   ],
+   "landing": [
+    {
+     "center": [
+      76,
+      0,
+      45
+     ],
+     "size": [
+      60,
+      50,
+      90
+     ]
+    }
+   ]
+  },
+  "PART_DOCK_HANGAR_L": {
+   "mesh": "PART_DOCK_HANGAR_L.fbx",
+   "size": [
+    120,
+    60,
+    140
+   ],
+   "center": [
+    0,
+    0,
+    70
+   ],
+   "category": "dock",
+   "gen": {
+    "weight": 1,
+    "maxCount": 2,
+    "tiers": [
+     "M",
+     "L"
+    ],
+    "attach": [
+     "Rear"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "Rear",
+     "type": "SOCK_CORE_24",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "name": "Top",
+     "type": "SOCK_CORE_24",
+     "pos": [
+      0,
+      30,
+      70
+     ],
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "Bottom",
+     "type": "SOCK_CORE_24",
+     "pos": [
+      0,
+      -30,
+      70
+     ],
+     "normal": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "name": "Left",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      -60,
+      0,
+      70
+     ],
+     "normal": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "Right",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      60,
+      0,
+      70
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ]
+    }
+   ],
+   "anchors": [
+    {
+     "name": "DockPoint_EntryGate",
+     "type": "APPROACH",
+     "pos": [
+      0,
+      0,
+      145
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "DockPoint_Touchdown_L",
+     "type": "BAY_L",
+     "pos": [
+      0,
+      -22,
+      70
+     ],
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    }
+   ],
+   "landing": [
+    {
+     "center": [
+      0,
+      0,
+      185
+     ],
+     "size": [
+      100,
+      56,
+      80
+     ]
+    }
+   ]
+  },
+  "PART_UTIL_FUEL_SILO": {
+   "mesh": "PART_UTIL_FUEL_SILO.fbx",
+   "size": [
+    32,
+    32,
+    36
+   ],
+   "center": [
+    0,
+    0,
+    18
+   ],
+   "category": "utility",
+   "gen": {
+    "weight": 2,
+    "attach": [
+     "Mount"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "Mount",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "name": "EndCap",
+     "type": "SOCK_CAP_12",
+     "pos": [
+      0,
+      0,
+      36
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "anchors": []
+  },
+  "PART_UTIL_REFINERY": {
+   "mesh": "PART_UTIL_REFINERY.fbx",
+   "size": [
+    36,
+    36,
+    50
+   ],
+   "center": [
+    0,
+    0,
+    25
+   ],
+   "category": "utility",
+   "gen": {
+    "weight": 2,
+    "tiers": [
+     "M",
+     "L"
+    ],
+    "attach": [
+     "Mount"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "Mount",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "name": "EndCap",
+     "type": "SOCK_CAP_12",
+     "pos": [
+      0,
+      0,
+      50
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "anchors": []
+  },
+  "PART_UTIL_CARGO_VAULT": {
+   "mesh": "PART_UTIL_CARGO_VAULT.fbx",
+   "size": [
+    40,
+    30,
+    50
+   ],
+   "center": [
+    0,
+    0,
+    25
+   ],
+   "category": "utility",
+   "gen": {
+    "weight": 2,
+    "attach": [
+     "Rear",
+     "Front"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "Rear",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "name": "Front",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      0,
+      50
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Top",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      15,
+      25
+     ],
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "name": "Bottom",
+     "type": "SOCK_ARM_12",
+     "pos": [
+      0,
+      -15,
+      25
+     ],
+     "normal": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ],
+   "anchors": []
+  },
+  "PART_UTIL_RADIATOR": {
+   "mesh": "PART_UTIL_RADIATOR.fbx",
+   "size": [
+    12,
+    24,
+    60
+   ],
+   "center": [
+    0,
+    0,
+    30
+   ],
+   "category": "utility",
+   "gen": {
+    "weight": 3,
+    "attach": [
+     "Mount"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "Mount",
+     "type": "SOCK_CAP_12",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      -1
+     ]
+    }
+   ],
+   "anchors": [],
+   "note": "Collar is 12 wide (SOCK_CAP_12); the wing itself is 4"
+  },
+  "PART_UTIL_SPIRE_COMMS": {
+   "mesh": "PART_UTIL_SPIRE_COMMS.fbx",
+   "size": [
+    20,
+    70,
+    20
+   ],
+   "center": [
+    0,
+    35,
+    0
+   ],
+   "category": "utility",
+   "gen": {
+    "weight": 2,
+    "maxCount": 2,
+    "attach": [
+     "Base"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "Base",
+     "type": "SOCK_CAP_12",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ],
+   "anchors": []
+  },
+  "PART_ORB_NADIR_PYLON": {
+   "mesh": "PART_ORB_NADIR_PYLON.fbx",
+   "size": [
+    28,
+    80,
+    28
+   ],
+   "center": [
+    0,
+    -40,
+    0
+   ],
+   "category": "utility",
+   "gen": {
+    "weight": 1,
+    "maxCount": 1,
+    "tiers": [
+     "M",
+     "L"
+    ],
+    "attach": [
+     "TopMount"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "TopMount",
+     "type": "SOCK_CORE_24",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      1,
+      0
+     ]
+    }
+   ],
+   "anchors": []
+  },
+  "PART_FLEET_DRIVE_BLOCK": {
+   "mesh": "PART_FLEET_DRIVE_BLOCK.fbx",
+   "size": [
+    80,
+    50,
+    60
+   ],
+   "center": [
+    0,
+    0,
+    -30
+   ],
+   "category": "core",
+   "gen": {
+    "weight": 0,
+    "attach": [
+     "FrontMount"
+    ]
+   },
+   "sockets": [
+    {
+     "name": "FrontMount",
+     "type": "SOCK_CORE_24",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "anchors": [],
+   "note": "Manual only (weight 0)"
+  }
+ }
+}

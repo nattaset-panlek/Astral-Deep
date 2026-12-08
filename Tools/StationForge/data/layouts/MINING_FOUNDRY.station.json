@@ -1,0 +1,153 @@
+{
+ "version": 1,
+ "name": "Deepcore Foundry",
+ "description": "สถานีขุดเหมือง: อู่เรือขนแร่ โรงหลอมคู่ คลังแร่ และเสาดูดก๊าซ",
+ "seed": 0,
+ "settings": {
+  "tier": "M",
+  "allowAdapters": true,
+  "theme": "mining"
+ },
+ "nodes": [
+  {
+   "id": "n0",
+   "part": "PART_CORE_HUB_S"
+  },
+  {
+   "id": "n1",
+   "part": "PART_DOCK_HANGAR_L",
+   "parent": "n0",
+   "parentSocket": "Bottom",
+   "socket": "Top",
+   "roll": 0
+  },
+  {
+   "id": "n2",
+   "part": "PART_ORB_NADIR_PYLON",
+   "parent": "n1",
+   "parentSocket": "Bottom",
+   "socket": "TopMount",
+   "roll": 0
+  },
+  {
+   "id": "n3",
+   "part": "PART_UTIL_SPIRE_COMMS",
+   "parent": "n0",
+   "parentSocket": "Top",
+   "socket": "Base",
+   "roll": 0
+  },
+  {
+   "id": "n4",
+   "part": "PART_ARM_TRUSS",
+   "parent": "n0",
+   "parentSocket": "East",
+   "socket": "Root",
+   "roll": 0
+  },
+  {
+   "id": "n5",
+   "part": "PART_UTIL_REFINERY",
+   "parent": "n4",
+   "parentSocket": "Tip",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n6",
+   "part": "PART_UTIL_RADIATOR",
+   "parent": "n5",
+   "parentSocket": "EndCap",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n7",
+   "part": "PART_ARM_TRUSS",
+   "parent": "n0",
+   "parentSocket": "West",
+   "socket": "Root",
+   "roll": 0
+  },
+  {
+   "id": "n8",
+   "part": "PART_UTIL_REFINERY",
+   "parent": "n7",
+   "parentSocket": "Tip",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n9",
+   "part": "PART_UTIL_RADIATOR",
+   "parent": "n8",
+   "parentSocket": "EndCap",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n10",
+   "part": "PART_UTIL_CARGO_VAULT",
+   "parent": "n0",
+   "parentSocket": "South",
+   "socket": "Rear",
+   "roll": 0
+  },
+  {
+   "id": "n11",
+   "part": "PART_UTIL_CARGO_VAULT",
+   "parent": "n10",
+   "parentSocket": "Front",
+   "socket": "Rear",
+   "roll": 0
+  },
+  {
+   "id": "n12",
+   "part": "PART_ARM_JUNCTION_T",
+   "parent": "n11",
+   "parentSocket": "Front",
+   "socket": "PosZ",
+   "roll": 0
+  },
+  {
+   "id": "n13",
+   "part": "PART_ARM_TRUSS",
+   "parent": "n12",
+   "parentSocket": "PosX",
+   "socket": "Root",
+   "roll": 0
+  },
+  {
+   "id": "n14",
+   "part": "PART_DOCK_CLAMP_L",
+   "parent": "n13",
+   "parentSocket": "Tip",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n15",
+   "part": "PART_ARM_TRUSS",
+   "parent": "n12",
+   "parentSocket": "NegX",
+   "socket": "Root",
+   "roll": 0
+  },
+  {
+   "id": "n16",
+   "part": "PART_DOCK_CLAMP_L",
+   "parent": "n15",
+   "parentSocket": "Tip",
+   "socket": "Mount",
+   "roll": 180
+  },
+  {
+   "id": "n17",
+   "part": "PART_DOCK_PAD_M",
+   "parent": "n12",
+   "parentSocket": "NegZ",
+   "socket": "Mount",
+   "roll": 0
+  }
+ ]
+}

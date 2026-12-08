@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "ships": [
+    {
+      "id": "SHIP_S01",
+      "mesh": "Models/SHIP_S01_Lantern.fbx",
+      "textures": {
+        "base": "Skins/S01/Default/Base.png",
+        "skin1": "Skins/S01/Default/Decoration.png",
+        "skin2": "Textures/S01/PanelSeams.png",
+        "glow": "Textures/S01/Glow.png"
+      },
+      "windowColor": "#FFFFFF",
+      "hullPoints": 100,
+      "flight": {
+        "maxSpeed": 300,
+        "acceleration": 30,
+        "turnRate": 20,
+        "maxOrderRadius": 10000,
+        "orbitRadius": 1000,
+        "cruiseSpeed": 20000,
+        "cruiseAcceleration": 2000,
+        "cruiseTurnRate": 5,
+        "cruiseChargeTime": 3,
+        "warpSpeed": 3,
+        "warpAcceleration": 4,
+        "warpDeceleration": 2
+      },
+      "slots": { "sensor": 1, "thruster": 1, "warpDrive": 1, "reactor": 1, "cooling": 1, "cargo": 1, "utility": 1, "weapon": 1 },
+      "starterModules": [ "MOD_CARGO_HOLD_MK0" ]
+    },
+    {
+      "id": "SHIP_S02",
+      "mesh": "Models/SHIP_S02_Mule.fbx",
+      "textures": {
+        "base": "Skins/S02/Default/Base.png",
+        "skin1": "Skins/S02/Default/Decoration.png",
+        "skin2": "Textures/S02/PanelSeams.png",
+        "glow": "Textures/S02/Glow.png"
+      },
+      "windowColor": "#FFD980",
+      "hullPoints": 100,
+      "flight": {
+        "maxSpeed": 240,
+        "acceleration": 20,
+        "turnRate": 14,
+        "maxOrderRadius": 10000,
+        "orbitRadius": 1200,
+        "cruiseSpeed": 16000,
+        "cruiseAcceleration": 1400,
+        "cruiseTurnRate": 3.5,
+        "cruiseChargeTime": 3,
+        "warpSpeed": 2.5,
+        "warpAcceleration": 3,
+        "warpDeceleration": 1.5
+      },
+      "slots": { "sensor": 1, "thruster": 1, "warpDrive": 1, "reactor": 1, "cooling": 1, "cargo": 1, "utility": 1, "weapon": 1 },
+      "starterModules": [ "MOD_CARGO_RACK_MK1" ],
+      "draft": true
+    },
+    {
+      "id": "SHIP_S03",
+      "mesh": "Models/SHIP_S03_Sparrow7.fbx",
+      "textures": {
+        "base": "Skins/S03/Default/Base.png",
+        "skin1": "Skins/S03/Default/Decoration.png",
+        "skin2": "Textures/S03/PanelSeams.png",
+        "glow": "Textures/S03/Glow.png"
+      },
+      "windowColor": "#FFD980",
+      "hullPoints": 100,
+      "flight": {
+        "maxSpeed": 360,
+        "acceleration": 44,
+        "turnRate": 30,
+        "maxOrderRadius": 10000,
+        "orbitRadius": 800,
+        "cruiseSpeed": 24000,
+        "cruiseAcceleration": 2800,
+        "cruiseTurnRate": 7,
+        "cruiseChargeTime": 3,
+        "warpSpeed": 3.5,
+        "warpAcceleration": 5,
+        "warpDeceleration": 2.5
+      },
+      "slots": { "sensor": 1, "thruster": 1, "warpDrive": 1, "reactor": 1, "cooling": 1, "cargo": 1, "utility": 1, "weapon": 1 },
+      "starterModules": [ "MOD_CARGO_HOLD_MK0", "MOD_SCANNER_MK1" ],
+      "draft": true
+    }
+  ]
+}

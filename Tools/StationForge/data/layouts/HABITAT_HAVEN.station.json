@@ -1,0 +1,297 @@
+{
+ "version": 1,
+ "name": "Haven Wheel",
+ "description": "สถานีที่พักอาศัย: วงแหวน 240 m อาคารพักสี่ทิศ",
+ "seed": 0,
+ "settings": {
+  "tier": "M",
+  "allowAdapters": true,
+  "theme": "habitat"
+ },
+ "nodes": [
+  {
+   "id": "n0",
+   "part": "PART_CORE_SPINE"
+  },
+  {
+   "id": "n1",
+   "part": "PART_ARM_TRUSS",
+   "parent": "n0",
+   "parentSocket": "Mid_E",
+   "socket": "Root",
+   "roll": 0
+  },
+  {
+   "id": "n2",
+   "part": "PART_ARM_JUNCTION_T",
+   "parent": "n1",
+   "parentSocket": "Tip",
+   "socket": "NegZ",
+   "roll": 0
+  },
+  {
+   "id": "n3",
+   "part": "PART_UTIL_FUEL_SILO",
+   "parent": "n2",
+   "parentSocket": "PosZ",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n4",
+   "part": "PART_ARM_TRUSS",
+   "parent": "n0",
+   "parentSocket": "Mid_N",
+   "socket": "Root",
+   "roll": 0
+  },
+  {
+   "id": "n5",
+   "part": "PART_ARM_JUNCTION_T",
+   "parent": "n4",
+   "parentSocket": "Tip",
+   "socket": "NegZ",
+   "roll": 0
+  },
+  {
+   "id": "n6",
+   "part": "PART_UTIL_FUEL_SILO",
+   "parent": "n5",
+   "parentSocket": "PosZ",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n7",
+   "part": "PART_ARM_TRUSS",
+   "parent": "n0",
+   "parentSocket": "Mid_W",
+   "socket": "Root",
+   "roll": 0
+  },
+  {
+   "id": "n8",
+   "part": "PART_ARM_JUNCTION_T",
+   "parent": "n7",
+   "parentSocket": "Tip",
+   "socket": "NegZ",
+   "roll": 0
+  },
+  {
+   "id": "n9",
+   "part": "PART_UTIL_FUEL_SILO",
+   "parent": "n8",
+   "parentSocket": "PosZ",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n10",
+   "part": "PART_ARM_TRUSS",
+   "parent": "n0",
+   "parentSocket": "Mid_S",
+   "socket": "Root",
+   "roll": 0
+  },
+  {
+   "id": "n11",
+   "part": "PART_ARM_JUNCTION_T",
+   "parent": "n10",
+   "parentSocket": "Tip",
+   "socket": "NegZ",
+   "roll": 0
+  },
+  {
+   "id": "n12",
+   "part": "PART_UTIL_FUEL_SILO",
+   "parent": "n11",
+   "parentSocket": "PosZ",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n13",
+   "part": "PART_CORE_RING_SEG",
+   "parent": "n3",
+   "parentSocket": "EndCap",
+   "socket": "InnerSpoke",
+   "roll": 0
+  },
+  {
+   "id": "n14",
+   "part": "PART_CORE_RING_SEG",
+   "parent": "n13",
+   "parentSocket": "ArcEnd",
+   "socket": "ArcStart",
+   "roll": 0
+  },
+  {
+   "id": "n15",
+   "part": "PART_CORE_RING_SEG",
+   "parent": "n14",
+   "parentSocket": "ArcEnd",
+   "socket": "ArcStart",
+   "roll": 0
+  },
+  {
+   "id": "n16",
+   "part": "PART_CORE_RING_SEG",
+   "parent": "n15",
+   "parentSocket": "ArcEnd",
+   "socket": "ArcStart",
+   "roll": 0
+  },
+  {
+   "id": "n17",
+   "part": "PART_ARM_JUNCTION_T",
+   "parent": "n2",
+   "parentSocket": "PosY",
+   "socket": "NegY",
+   "roll": 0
+  },
+  {
+   "id": "n18",
+   "part": "PART_UTIL_CARGO_VAULT",
+   "parent": "n17",
+   "parentSocket": "PosY",
+   "socket": "Rear",
+   "roll": 0
+  },
+  {
+   "id": "n19",
+   "part": "PART_ARM_JUNCTION_T",
+   "parent": "n5",
+   "parentSocket": "PosY",
+   "socket": "NegY",
+   "roll": 0
+  },
+  {
+   "id": "n20",
+   "part": "PART_UTIL_CARGO_VAULT",
+   "parent": "n19",
+   "parentSocket": "PosY",
+   "socket": "Rear",
+   "roll": 0
+  },
+  {
+   "id": "n21",
+   "part": "PART_ARM_JUNCTION_T",
+   "parent": "n8",
+   "parentSocket": "PosY",
+   "socket": "NegY",
+   "roll": 0
+  },
+  {
+   "id": "n22",
+   "part": "PART_UTIL_CARGO_VAULT",
+   "parent": "n21",
+   "parentSocket": "PosY",
+   "socket": "Rear",
+   "roll": 0
+  },
+  {
+   "id": "n23",
+   "part": "PART_ARM_JUNCTION_T",
+   "parent": "n11",
+   "parentSocket": "PosY",
+   "socket": "NegY",
+   "roll": 0
+  },
+  {
+   "id": "n24",
+   "part": "PART_UTIL_CARGO_VAULT",
+   "parent": "n23",
+   "parentSocket": "PosY",
+   "socket": "Rear",
+   "roll": 0
+  },
+  {
+   "id": "n25",
+   "part": "PART_CORE_HUB_S",
+   "parent": "n0",
+   "parentSocket": "Top",
+   "socket": "Bottom",
+   "roll": 0
+  },
+  {
+   "id": "n26",
+   "part": "PART_UTIL_SPIRE_COMMS",
+   "parent": "n25",
+   "parentSocket": "Top",
+   "socket": "Base",
+   "roll": 0
+  },
+  {
+   "id": "n27",
+   "part": "PART_CORE_HUB_S",
+   "parent": "n0",
+   "parentSocket": "Base",
+   "socket": "Top",
+   "roll": 0
+  },
+  {
+   "id": "n28",
+   "part": "PART_UTIL_RADIATOR",
+   "parent": "n27",
+   "parentSocket": "East",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n29",
+   "part": "PART_UTIL_RADIATOR",
+   "parent": "n27",
+   "parentSocket": "West",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n30",
+   "part": "PART_UTIL_RADIATOR",
+   "parent": "n27",
+   "parentSocket": "North",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n31",
+   "part": "PART_UTIL_RADIATOR",
+   "parent": "n27",
+   "parentSocket": "South",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n32",
+   "part": "PART_DOCK_PAD_M",
+   "parent": "n13",
+   "parentSocket": "OuterMount",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n33",
+   "part": "PART_DOCK_PAD_S",
+   "parent": "n14",
+   "parentSocket": "OuterMount",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n34",
+   "part": "PART_DOCK_PAD_M",
+   "parent": "n15",
+   "parentSocket": "OuterMount",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n35",
+   "part": "PART_DOCK_PAD_S",
+   "parent": "n16",
+   "parentSocket": "OuterMount",
+   "socket": "Mount",
+   "roll": 0
+  }
+ ]
+}

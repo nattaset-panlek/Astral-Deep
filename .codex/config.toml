@@ -1,0 +1,9 @@
+[mcp_servers.figcraft]
+command = 'D:\Program Files\ArtCraft\FigCraft\figcraft-cli.exe'
+args = [
+    "mcp",
+    "--automation-read-root",
+    'D:\Game Project\Astral Deep RENEW',
+    "--automation-write-root",
+    'D:\Game Project\Astral Deep RENEW\Design\UI',
+]

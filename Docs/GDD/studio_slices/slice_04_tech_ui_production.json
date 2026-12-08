@@ -1,0 +1,578 @@
+[
+  {
+    "id": "mod_spatial_metrics",
+    "title": "3D Space Metrics, Orbit Radii & Unity .asmdef Architecture",
+    "category": "Architecture",
+    "fields": [
+      {
+        "id": "f_unit_scale",
+        "type": "text",
+        "label": "Canonical Distance & Coordinate Standard",
+        "value": "1 Unity unit = 1 metre (DistanceUnits.cs) [มีในเกมแล้ว] • แสดงเป็น m เมื่อ < 1000 m และ km เมื่อ ≥ 1000 m ด้วย CultureInfo.InvariantCulture • GalaxyMap ใช้พิกัด 3D จาก galaxies.json (1,000 ระบบดาว, 2,358 สถานี; X ∈ [-504.58, 499.19], Y ∈ [-499.99, 503.74], Z ∈ [-29.95, 29.99] โดย GalaxyData.MapPosition แปลงเป็น (X, Z, Y)) [มีในเกมแล้ว]",
+        "placeholder": ""
+      },
+      {
+        "id": "f_flight_radii",
+        "type": "key_value",
+        "label": "SystemView Spatial Metrics & Interaction Radii",
+        "pairs": [
+          {
+            "key": "StandardShip Base Kinematics (ShipStats.cs)",
+            "value": "MaxSpeed = 300 m/s • Acceleration = 30 m/s^2 • TurnRate = 20 deg/s • MaxOrderRadius = 10 km • OrbitRadius = 1000 m (rebalance สเกลจริง) [มีในเกมแล้ว]"
+          },
+          {
+            "key": "Ship Arrival & Orbit Envelope (Ship.cs)",
+            "value": "ArriveDistance = 1 m • TurnRadius = CurrentSpeed / (TurnRate × π/180) • OrbitRadius = max(R_orbit,base, 1.2 × TurnRadius): TurnRadius ≈ 859.4 m ที่ 300 m/s, R_orbit,min = 1031.3 m [มีในเกมแล้ว] • ใส่ μ ลงใน ω_eff และ v_safe ≤ 290.9 m/s advisory เพื่อวนรอบที่ 1000 m [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Player Spawn Envelope (SystemViewMode.cs)",
+            "value": "SpawnMinDistance = 30 m • SpawnMaxDistance = 150 m รอบดาวฤกษ์ [มีในเกมแล้ว] • สำหรับ Jump ข้ามระบบ ใช้ Beacon Entry Offset ที่กำหนดจาก Entry Vector [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Solar System Orbit Layout (SolarSystemBuilder.cs)",
+            "value": "orbitSpacing = _orbitSpacing (10 m) × starGrowth (5..14) = 50..140 m per planet orbit index (orbitIndex + 0.5) [มีในเกมแล้ว]"
+          },
+          {
+            "key": "Contextual Interact Radii",
+            "value": "DockingBeacon = 35 m • SalvageWreckNode = 25 m • Basic Scanner Mk.I = 180 m (Passive Sensor = 80 m) • Star-Corona Skim Zone = StarRadius × 1.8 ถึง 2.6 [ออกแบบไว้ ยังไม่ทำ]"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "id": "f_asmdef_rules",
+        "type": "key_value",
+        "label": "Unity Assembly Definition (.asmdef) Isolation & Data Flow",
+        "pairs": [
+          {
+            "key": "AstralDeep.Data (Refs: none)",
+            "value": "GalaxyDatabase, GalaxyData, StarData, PlanetData, MoonData, StationData, MiningSiteData [มีในเกมแล้ว] • ขยายเพิ่ม: ResourceDefinition, ModuleDefinition, AmbitionCharterDefinition, DiscoveryRuleDefinition, StationMarketState, PlayerSaveState, NavRouteState, RouteWaypoint, RoutePreference, NavGraphPathfinder (Deterministic A* บน R_jump,eff), Pure Math (ShipPhysicsMath, StationPricingMath, WarpJumpMath, DeterministicSeed) [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "AstralDeep.Ships (Refs: none)",
+            "value": "Ship, StandardShip, ShipStats (เพิ่ม _maxJumpRange = 35f), ArrivalMode [มีในเกมแล้ว] • ขยายเพิ่ม: ShipRuntimeState (EffectiveJumpRange R_jump,eff = R_jump,base × μ^0.50 × (1 + β_nav)), OvercapState, ModuleSlot, PowerAllocationMatrix — ห้ามอ้างถึง Data/Core/Input/UI เพื่อให้ Physics Simulation บริสุทธิ์ [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "AstralDeep.Core (Refs: Data, InputSystem)",
+            "value": "GameModeManager, IGameMode, ModeContext, GameModeId, OrbitCamera, DistanceUnits [มีในเกมแล้ว] • ขยายเพิ่ม: GameSessionState (ถือ PlayerSaveState + NavRouteState), SavePersistenceService, JumpTransitionResult, GameModeManager.AdvanceRouteHop() (เปลี่ยนระบบใน SystemView ตรงๆ โดยไม่ต้องสลับกลับ GalaxyMap) [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "AstralDeep.GalaxyMap (Refs: Core, Data, InputSystem, UI)",
+            "value": "GalaxyMapMode, GalaxyMapSpawner, GalaxyMarker, GalaxySelector, GalaxyNameLabel [มีในเกมแล้ว] • ขยายเพิ่ม: CurrentLocationBeacon (You Are Here), RoutePolylineRenderer, CoordinateSearchBar, RoutePlannerPanel (3 Profiles + 5 Saved Slots), GalaxyTooltipPresenter, WarpRouteValidator, GalaxyDiscoveryOverlay [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "AstralDeep.SystemView (Refs: Core, Data, Ships, InputSystem, UI)",
+            "value": "SystemViewMode, SolarSystemBuilder, PlayerPilot, MoveOrderGizmo, MoveOrderHud [มีในเกมแล้ว] • ทำหน้าที่เป็น Bridge Mapper แปลง ShipLoadoutSnapshot <-> ShipRuntimeState และเพิ่ม RouteStripHud, OutgoingWarpBracket [J], AutopilotController [V] (สั่งผ่าน PlayerPilot/Ship.Move()), StationFloatingWindowController, ContextualTargetHud, OvercapContextGauge [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Coding Standards Enforcement",
+            "value": "1 file = 1 type • #region ordering • [SerializeField] private + read-only properties • ห้าม GameObject.Find/FindObjectOfType ใน Update • ห้าม mutable static singletons/events [มีในเกมแล้ว]"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "id": "f_mode_flow",
+        "type": "textarea",
+        "label": "Cross-Mode Transition Flow (No Direct GalaxyMap <-> SystemView Coupling)",
+        "value": "GalaxyMapMode (คลิก GalaxyMarker + กด F) -> WarpRouteValidator เช็ก WarpFuel ≥ F_warp และ Heat < 85% -> GameModeManager.EnterSystem(galaxyIndex, ModeContext) -> GalaxyMapMode.Exit() ปิด Content & Input -> SystemViewMode.Enter(ModeContext) สร้างระบบด้วย SolarSystemBuilder + Bridge ShipStateMapper -> PlayerPilot บิน/เทียบท่า -> กด Esc (ขณะ !IsOrdering) -> GameModeManager.ExitToMap()",
+        "placeholder": ""
+      }
+    ]
+  },
+  {
+    "id": "mod_combat_physics",
+    "title": "Flight Simulation, Collision, Thermal Crisis & Hull Stress Rules",
+    "category": "Flight & Feel",
+    "fields": [
+      {
+        "id": "f_ship_tick_flow",
+        "type": "textarea",
+        "label": "Ship.Tick() Simulation Pipeline & Determinism",
+        "value": "คำนวณ M_total = M_dry + M_modules + M_cargo_eff -> อัปเดต μ = M_dry / M_total, a_eff = a_base × μ^0.85 × (1 + β_thrust), ω_eff = ω_base × μ^0.70 × (1 + β_rcs) -> คำนวณ Overcap G_overcap = 1 + 0.75 × (Δρ)^0.80, H_dot_overcap = H_base × (e^(2.4 × Δρ) - 1), SigMult = 1 + 2.5 × (Δρ)^2 -> อัปเดต CurrentHeat และ DetectRange -> SteerOrbit / SteerToDestination และอัปเดตตำแหน่ง",
+        "placeholder": ""
+      },
+      {
+        "id": "f_thermal_thresholds",
+        "type": "key_value",
+        "label": "Thermal State Machine, Warp Safety Lock & Emergency Venting",
+        "pairs": [
+          {
+            "key": "Nominal Zone (0% - 69% ThermalCap)",
+            "value": "ทำงานปกติ ไม่มี Thermal Noise; Overcap Meter ซ่อนตัวเมื่อ ρ ≤ 1.0 และ Heat < 40% [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Thermal Caution (70% - 84%)",
+            "value": "แสดงป้ายเตือนสีอำพัน • SensorRange ลดลงสูงสุด 25% ตาม Thermal Noise เมื่อ θ > 0.75 [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Warp Safety Lock (≥ 85% ThermalCap)",
+            "value": "ล็อกคำสั่ง Jump ข้ามระบบใน GalaxyMap (แสดงเหตุผลสี Coral #E07A6A: \"Warp locked — heat ≥ 85%\") ต้องลดความร้อนหรือ Vent ก่อนเข้าวาร์ป [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Thermal Crisis / Critical Overheat (90% - 100%)",
+            "value": "เกิด Critical Burn Damage 2.0 × (θ - 0.90) × 10 = 0 ถึง 2.0 HP/s ต่อ HullIntegrity และอัตราเสื่อมโมดูล ×3 พร้อมป้าย Coral \"HEAT 92% · [X] Vent\" และตัด Autopilot [V] ทันที [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Thermal Trip Shutdown (> 100%)",
+            "value": "บังคับตัด Overcap ทันที 6.0 s • ล็อก Throttle สูงสุดที่ 0.25 • Shield ตก และปล่อยความร้อนฟุ้ง [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Emergency Venting [X]",
+            "value": "ลด CurrentHeat ทันที -50% ThermalCap (-50 HU บน StandardShip) ภายใน 1.5 s • แลกกับ Thermal Plume ดัน Signature ×3.0 นาน 5.0 s, ใช้ WarpFuel 3 Cells และหยุด Shield Regen 4.0 s [ออกแบบไว้ ยังไม่ทำ]"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "id": "f_hull_stress_determinism",
+        "type": "key_value",
+        "label": "Cargo Overcap Hull Stress & Seeded Determinism Rules",
+        "pairs": [
+          {
+            "key": "Cargo Overcap Mass & Spool Penalty",
+            "value": "ช่วง 1.0 < ρ_cargo ≤ 1.50 (Open Cap สูงสุด 2.50): น้ำหนักส่วนเกินถ่วง ×1.6 (8 t/unit แทน 5 t/unit) • Warp Spool Time × (1 + 1.8 × Δρ_cargo) [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "High-G Turn Hull Stress Check",
+            "value": "เมื่อ ρ_cargo > 1.0 และ G_turn = (v × ω_eff_rad) / 9.81 เกิน G_limit = G_hull / (1 + Δρ_cargo), G_hull = 9.33 G จะเกิดความเสียหาย Damage_stress = 2.5 × Δρ_cargo × max(0, G_turn/G_limit - 1) HP/s • ตัวอย่าง: ρ_cargo = 1.50 เลี้ยวที่ 300 m/s โดน 0.56 HP/s บังคับให้ลด Throttle ≤ 0.69 หรือตีวงกว้าง [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Deterministic Seeded Generation",
+            "value": "ห้ามใช้ UnityEngine.Random กับระบบดาว ตลาด หรือจุดลับ และห้ามใช้ string.GetHashCode() ให้ใช้ FNV-1a 32-bit Hash จาก GalaxyData.Seed + StationKey ร่วมกับ System.Random เพื่อให้ผลลัพธ์ตรงกันทุกแพลตฟอร์ม [ต้นแบบ/ออกแบบไว้]"
+          },
+          {
+            "key": "Anti-Softlock Recovery Fallback",
+            "value": "หาก HullIntegrity ≤ 0 หรือ WarpFuel หมดกลางอวกาศ: (1) Star-Corona Trickle ชาร์จ Micro-Jump กลับ High-Sec หรือ (2) Distress Tow-Back กลับสถานีใกล้สุดพร้อม Debt Tab ไม่เกิน 2 เที่ยว และทิ้งซาก Own Wreck ให้ตามเก็บคืนได้ [ออกแบบไว้ ยังไม่ทำ]"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      }
+    ]
+  },
+  {
+    "id": "mod_ui_ux",
+    "title": "Contextual Flight HUD & Floating Station Ledger UX",
+    "category": "UI & UX",
+    "fields": [
+      {
+        "id": "f_ui_tokens",
+        "type": "key_value",
+        "label": "Design System Tokens (Design/UI/DESIGN.md & BRIEF.md)",
+        "pairs": [
+          {
+            "key": "Color Palette",
+            "value": "Primary Accent = #8B6CFF (Selected Row = #8B6CFF29 @ 16% alpha) • Neutrals: panel #131316 (opaque), panel2/card #1C1C20, tile/rule #26262B, rule2 #34343A, ink #F4F4F5, mute #9C9CA6, dim #5C5C66 • Coral #E07A6A ใช้เฉพาะเหตุผล 1 บรรทัดที่คำสั่งถูกล็อก และคำเตือนวิกฤต [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Typography & Numerals",
+            "value": "Noto Sans Thai • ขนาด 13 (label), 16 (body), 20 (value), 26 (title), 34 (big), 56 (hero number) • บังคับ Tabular Figures ทุกตารางราคา ระยะทาง เครดิต และ % Overcap เพื่อไม่ให้ตัวเลขสั่น [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Shapes, Radii & Canvas",
+            "value": "1920×1080 Screen Space Overlay โปร่งใส 100% (ไม่มี background scrim หรือ starfield บังฉาก 3D) • Radii: Window 24 px, Card 16 px, Tile 10 px, Buttons/Chips/Tabs = Pill [ออกแบบไว้ ยังไม่ทำ]"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "id": "f_contextual_hud",
+        "type": "textarea",
+        "label": "Contextual Flight HUD & Overcap Meter Flow (Zero Clutter)",
+        "value": "Flight ปกติ (กลางจอ 60-70% ว่างเปล่า, แสดงเฉพาะ 1 Tracked Marker เพชร #8B6CFF + MoveOrderHud + Top-Left Route Strip เฉพาะเมื่อมี ActiveRoute) -> เข้าใกล้/เลือกเป้าหมาย (แสดงวงเล็บมุม [ ] + Tag + Pill คำสั่ง เช่น [E] เทียบท่า, [F] กู้ซาก, [R] สแกน, [J] Direct Chain-Jump หรือ Coral Reason ใต้ปุ่มถ้าล็อก) -> ρ > 1.0 หรือ Heat ≥ 40% (โผล่ Contextual Overcap Micro-Gauge ข้างยาน: 0-100% Neutral, 100-150% Accent #8B6CFF, 150-250%+ เมื่อปลด Open Cap) -> Heat ≥ 85% / 90% (Coral Alert \"HEAT 92% · [X] Vent\" + Tag \"Sig 62 m — Detected\" ข้างศัตรู และ Auto-Disengage Autopilot [V])",
+        "placeholder": ""
+      },
+      {
+        "id": "f_floating_windows",
+        "type": "key_value",
+        "label": "Station Floating Windows, Arbitrage Ledger & Feel-Good Money UX",
+        "pairs": [
+          {
+            "key": "Floating Window Anatomy",
+            "value": "Title bar (drag handle, ไม่มี header icon): Grip + Dock Name + Tabs (งาน | ร้าน/ช่าง | ห้องบรรทุก | บันทึก) + Cargo x/y & Credits + ปุ่ม 32 px pill [−] และ [×] (ไม่มี Maximise) • Minimised: Pill กว้าง 420 px \"dock · tab\" + [⧉] [×] จอดมุมซ้ายล่าง (24 px from edge) • Resize grip มุมขวาล่าง (min width 720 px) • Focused stroke rule2 + shadow 0/24/64 @ 70%; Unfocused 80% opacity [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Arbitrage & Price Delta (No Discovery Spoilers)",
+            "value": "Station Ledger แสดงราคาท้องถิ่น + % Delta เทียบ P_base(i) และ Tag 1 บรรทัด (Sec +0.8 · Tech 1 · Size 3 · Mining 6) • แสดงคอลัมน์เปรียบเทียบราคาเฉพาะสถานีที่เคยเทียบท่าแล้ว (Visited Ledger Memory + Timestamp) • GalaxyMap Tooltip แสดงเฉพาะข้อมูลดิบระบบ + ระยะ D_AB และ F_warp จริง (เช่น D = 53.27 · Fuel 58.3/100 Cells) ไม่ชี้นำ Discovery ลับ [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Feel-Good Money Breakdown Footer",
+            "value": "Footer Bar (#1C1C20) ด้านขวา: Secondary \"ออกบิน\", Primary #8B6CFF • ด้านซ้ายแจกแจง Tabular 0.6s Rolling Payout เช่น \"Base 40 Cr + Purity ×1.73 (+29 Cr) - Tax 5% (-3 Cr) -> +66 Cr (ยอดใหม่ 176 Cr)\" พร้อม Chip Accent \"ARBITRAGE ×4.33\" เมื่อส่วนต่าง ≥ 2.0× และ Impact Preview สี Coral ก่อนขาย เช่น \"ขายแกน 1 ชิ้น · สูตรเครื่องสแกนจะขาดแกน 1 ชิ้น\" [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Minimal Charter Tracker & Discovery Log",
+            "value": "ขณะบินใช้เพียง 1 Tracked Objective Pill + Progress Pips (● ● ○) • ใน Tab บันทึกแสดง 2 คอลัมน์: Ambition Charter (Act ปัจจุบัน + สวิตช์สลับสาย) และ Discovery Log (บันทึกเฉพาะสิ่งที่พบแล้วจริง ห้ามแสดงช่อง ??? ให้ผู้เล่นรู้จำนวนความลับ) [ออกแบบไว้ ยังไม่ทำ]"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      }
+    ]
+  },
+  {
+    "id": "mod_auto_route",
+    "title": "EVE-Style Auto-Route, Coordinate Plotter & In-Flight Waypoint Queue",
+    "category": "Navigation & UX",
+    "fields": [
+      {
+        "id": "f_galaxymap_plotter",
+        "type": "key_value",
+        "label": "GalaxyMap \"You Are Here\" Beacon, Coordinate Search & Multi-Waypoint Queue",
+        "pairs": [
+          {
+            "key": "You Are Here Beacon (CurrentLocationBeacon)",
+            "value": "วงแหวนและหมุดสี Accent #8B6CFF บน GalaxyMap ระบุระบบที่ผู้เล่นอยู่ปัจจุบันชัดเจนแม้หมุนกล้องดูภาคส่วนไกล [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Coordinate & Alias Search Bar",
+            "value": "ค้นหาได้ 3 รูปแบบในช่องเดียว: (1) System Code เช่น TNWZ-441, (2) Station Alias เช่น Outpost Z-10 / Lantern Dock, (3) Raw 3D Coordinates (X, Y, Z) เช่น (-4.50, 14.31, -27.07) เพื่อ Lock Vector สู่จุด Ghost Relay ลับที่ไม่มีหมุดบนแผนที่ [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Multi-Waypoint Queue & Saved Slots",
+            "value": "คลิกซ้าย Set Destination • Shift+Click Add Waypoint • กด Loop Route (เช่น Triangle A -> Z-10 -> FBQZ-441 -> A) • บันทึกเก็บได้ 5 Saved Route Slots ใน PlayerSaveState [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Effective Jump Range & A* Pathfinder",
+            "value": "NavGraphPathfinder (AstralDeep.Data) คำนวณเส้นทาง Deterministic A* จาก R_jump,eff = R_jump,base × μ^0.50 × (1 + β_nav) โดย R_jump,base = 35.0 map units • S1 (μ=1.00) = 35.00 • S2 (μ=0.8696) = 32.64 • S3 Cargo Overcap (ρ_c=1.50, μ=0.7874) = 31.06 (Dynamic Re-plot อัตโนมัติ) • S5 Open Cap ≥ 65.0 เชื่อม 1,000/1,000 ระบบแบบ 1-Hop [ออกแบบไว้ ยังไม่ทำ]"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "id": "f_routing_profiles",
+        "type": "key_value",
+        "label": "3 Routing Profiles & Reference Paths (GBZB-575 [0] -> TNWZ-441 [10])",
+        "pairs": [
+          {
+            "key": "Shortest (W_uv = D_uv)",
+            "value": "ที่ R_jump = 35.0 ได้ 2 Hops (55.14 map units): GBZB-575 [0, S=+0.8] -> LPJZ-330 [4, S=-0.8] -> TNWZ-441 [10, S=-0.4] (ตัดผ่าน Null-Sec เร็วสุด; หากโหลด Cargo Overcap ρ_c=1.50 จน R_jump,eff = 31.06 ระบบ Re-plot เป็น 3 Hops = 67.82: 0 -> FBQZ-441 [2] -> LPJZ-330 [4] -> 10) [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Prefer Safe (W_uv = D_uv × (1 + 8.0 × max(0, 0.5 - S_v)^2))",
+            "value": "ที่ R_jump = 35.0 ได้ 4 Hops (78.28 map units): GBZB-575 [0, +0.8] -> TIQX-101 [17, +0.6] -> VQCU-140 [19, +0.3] -> YJCT-632 [9, +0.1] -> TNWZ-441 [10, -0.4] (เลี่ยง Null-Sec -0.8 ทั้งหมด เหมาะเปิด Autopilot) [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Prefer Less Secure (W_uv = D_uv × (1 + 6.0 × max(0, S_v - 0.2)^2))",
+            "value": "เลือกผ่านระบบ Low/Null-Sec เพื่อล่าซาก Blackbox และเลี่ยงด่านตรวจ High-Sec [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Long-Range / Open Cap Direct (R_jump ≥ 55 / ≥ 65)",
+            "value": "กระโดดตรง 1 Hop (53.27 map units) จาก A -> Z-10 ทันที [ออกแบบไว้ ยังไม่ทำ]"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "id": "f_zero_map_hud",
+        "type": "textarea",
+        "label": "Zero-Map-Toggle SystemView HUD & Autopilot [V] Flow (DESIGN.md)",
+        "value": "วางแผนบน GalaxyMap ครั้งเดียว -> เข้า SystemView แสดง Top-Left Contextual Route Strip + Security-Colored Hop Pips (High/Mid/Low/Null/Dest) + Outgoing Warp Vector Bracket (#8B6CFF) -> กด [J] Direct Chain-Jump เรียก GameModeManager.AdvanceRouteHop() ข้าม Hop ถัดไปโดยไม่ต้องเปิด GalaxyMap (ถึงปลายทางสุดท้ายสลับเป้าเข้าสถานีอัตโนมัติ) • หรือกด [V] Autopilot Toggle: บิน Cruise 80% MaxSpeed, Spool Buffer +2.5s ต่อ hop, ออก Warp ห่าง Vector 10 km (เสี่ยง gate camp ใน Null-Sec), ล็อก Reactor Overcap (ρ_reactor ≤ 1.0), และ Auto-Disengage ทันทีเมื่อเกิด Thermal Crisis ≥ 90% หรือ Warp Scramble",
+        "placeholder": ""
+      }
+    ]
+  },
+  {
+    "id": "mod_save_system",
+    "title": "Save System, Seeded Universe & Delta-Only Persistence",
+    "category": "Production",
+    "fields": [
+      {
+        "id": "f_save_schema",
+        "type": "key_value",
+        "label": "PlayerSaveState Schema & Delta-Only Station Storage",
+        "pairs": [
+          {
+            "key": "Core Header & Pilot Identity",
+            "value": "SaveVersion (int) • LastSavedUtcIso (CultureInfo.InvariantCulture, แสดงเวลาเซฟล่าสุดที่หน้าสถานี) • PilotName, ShipName • CurrentGalaxyIndex, CurrentStationKey (เริ่มต้น 0 / \"0:3:0\" = Lantern Dock A) • Credits (float, เริ่ม 40) [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "ShipLoadoutSnapshot (Data DTO)",
+            "value": "ShipPrefabId • WarpFuelCells • HullIntegrity • InstalledModules[] (ModuleId, SlotIndex, CraftedPurity π) • CargoStacks[] (ResourceId, Qty, Purity π, AvgCostBasis) • DataReports[] (0 t) [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Delta-Only StationDeltas (2,358 Stations Compression)",
+            "value": "ไม่เก็บข้อมูลทั้ง 2,358 สถานีลงเซฟ! ใช้ FNV-1a Seed คำนวณ StationMarketState baseline ณ JumpTick = 0 แบบ On-Demand และเก็บ Dictionary<string, StationDeltaRecord> เฉพาะสถานีที่ผู้เล่นเคยซื้อ-ขายหรือทำ Supply-Chain Awakening (ขนาดเซฟ < 30 KB) [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Lazy Mean Reversion & Auto-Prune",
+            "value": "เมื่อเปิดดูหรือเข้าเทียบสถานี: Δt = GlobalJumpTick - LastUpdatedJumpTick -> Delta_now = Delta_old × e^(-λ_jump × Δt) • หาก |Delta_now| < 0.01 ลบ StationDeltaRecord ออกอัตโนมัติ [ออกแบบไว้ ยังไม่ทำ]"
+          },
+          {
+            "key": "Progression & Open Cap State",
+            "value": "ActiveContract • ActiveCharterId, CharterStages, CompletedChartersMask • IsOpenCapUnlocked (bool), MaxAllowedOvercapRatio (1.50f -> 2.50f+) • VisitedGalaxyIndices, DiscoveredNodeIds, UnlockedBlueprints • ActiveRoute (NavRouteState: Waypoints, CurrentHopIndex, Preference, IsLoopRoute) & SavedRoutes (สูงสุด 5 Saved Route Slots) [ออกแบบไว้ ยังไม่ทำ]"
+          }
+        ],
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "id": "f_autosave_triggers",
+        "type": "textarea",
+        "label": "Atomic Auto-Save Trigger Flow",
+        "value": "เทียบท่าสำเร็จ (DockedAtStation) หรือ ยืนยันธุรกรรมร้าน/ช่าง (TransactionConfirm) หรือ สำเร็จการวาร์ป (GalaxyJumpExecute) หรือ ปลดล็อก Charter/Discovery -> GameSessionState สร้าง JSON Snapshot -> เขียนลงไฟล์ save_slot_X.json.tmp -> Flush และ Atomic File.Replace ทับ save_slot_X.json (กันไฟล์พังหากไฟดับกลางทาง)",
+        "placeholder": ""
+      },
+      {
+        "id": "f_anti_scum",
+        "type": "text",
+        "label": "Transaction Idempotency & Anti-Duplication Rules",
+        "value": "ทุกการเก็บซากบันทึกใน LootedSalvageNodeIds และทุกสัญญา/รายงานใช้ ID เฉพาะบันทึกใน CompletedTxIds; กดปุ่มซ้ำ, เปลี่ยนโหมด GalaxyMap <-> SystemView, หรือสร้างระบบซ้ำด้วย SolarSystemBuilder จะไม่เกิดการจ่ายเงินหรือ Spawn ซากเดิมซ้ำ [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": ""
+      },
+      {
+        "id": "f_cloud_conflicts",
+        "type": "text",
+        "label": "Offline Save Slot & Migration Policy",
+        "value": "เกมเล่นคนเดียวออฟไลน์บน PC (Local Save Slots ใน Application.persistentDataPath) • รองรับ Version Migrator แบบ Forward-Compatible โดยใช้ SaveVersion และค่า Default สำหรับ Field ที่เพิ่มใหม่ [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": ""
+      }
+    ]
+  },
+  {
+    "id": "mod_audio_hierarchy",
+    "title": "Space Audio, Cockpit Alerts & Tactile Money Chimes",
+    "category": "Audio",
+    "fields": [
+      {
+        "id": "f_bark_cooldown",
+        "type": "text",
+        "label": "Alert Cooldown Timers & Anti-Fatigue",
+        "value": "Thermal Caution Chime (70%): คูลดาวน์ขั้นต่ำ 8.0 s • Detection Ping (Signature Alert): คูลดาวน์ 5.0 s • Scanner Resonance Pulse (Ghost Relay): ซิงก์ตามคาบมุมวงโคจรไม่เกิน 2 Hz • Transaction Chime: เล่น 1 ครั้งต่อการกด Confirm และหยุด Rolling Counter ทันทีเมื่อคลิกข้าม [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": ""
+      },
+      {
+        "id": "f_ducking_rules",
+        "type": "text",
+        "label": "Audio Priority & Frequency Ducking Hierarchy",
+        "value": "Priority 1: Thermal Crisis Klaxon (90%+) / Hull Stress Crack (กดเสียง Engine & Space Ambience ลง -10 dB) • Priority 2: Docking Clamps Engaged / Warp Spool & Jump Boom (-6 dB duck) • Priority 3: Feel-Good Money Chime & Recipe Unlock • Priority 4: Thruster Hum & Deep-Space Drone Ambience [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": ""
+      },
+      {
+        "id": "f_footstep_surfaces",
+        "type": "text",
+        "label": "Ship Tactile, Scanner & Money Audio Cues",
+        "value": "Throttle W/S: โทนเครื่องยนต์ปรับ Pitch ตาม TargetSpeed และ Overcap G_overcap • Emergency Vent [X]: เสียงวาล์วแรงดันสูง + ฟู่ความร้อน 1.5 s • Autopilot [V] / Chain-Jump [J]: เสียงยืนยันล็อก Vector, Autopilot Disengage Alert เมื่อเจอ Heat ≥ 90% หรือ Scramble • Payout Chimes: แยก 3 ระดับโทนเสียง (Tier 0 Standard Chime, Profit +15%..75% Emerald Chord, Arbitrage ≥ 2.0× High-Margin Resonance) [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": ""
+      },
+      {
+        "id": "f_bgm_transitions",
+        "type": "text",
+        "label": "Dynamic Soundscape Transitions (Dock vs Flight vs Low/Null-Sec)",
+        "value": "Station Docked (High-Sec): Warm Ambient Pad + เสียงท่าจอดเรือเบาๆ -> Flight SystemView: Minimalist Space Ambience (เปลี่ยนโทนตาม SecurityLevel S_g) -> Low/Null-Sec Threat / Overcap: Low Sub-Bass Pulse เร่งจังหวะตาม θ = CurrentHeat/ThermalCap และคลายทันทีเมื่อเทียบท่าสำเร็จ [ออกแบบไว้ ยังไม่ทำ]",
+        "placeholder": ""
+      }
+    ]
+  },
+  {
+    "id": "mod_scope_governance",
+    "title": "Scope Governance, Tier 0 MVP & Pre-Mortem Risk Register",
+    "category": "Production",
+    "fields": [
+      {
+        "id": "f_mvp_def",
+        "type": "textarea",
+        "label": "Tier 0 Vertical Slice (MVP) Core Definition",
+        "value": "1 ระบบดาวเริ่มต้น (GBZB-575) • 2 สถานีใช้งานจริง (Station A ท่าโคมไฟ และ Station B ท่าริมวง) • 1 พื้นที่ซาก (2 Scrap Metal + 1 Sensor Core + Weak Signal) • ยาน 1 ลำ (StandardShip) • อุปกรณ์ 1 ชิ้น (Basic Scanner Mk.I: ซื้อ 180 Cr หรือประกอบ 100 Cr + 2 Scrap + 1 Sensor Core) • งานขนส่ง 2 ทิศ A <-> B (+70 Cr) และงานสแกน (Signal Report +45 Cr + Relay Clue) • เล่นจบภายในเซสชันเดียว 8–20 นาทีโดย Console ไม่มี Error [ต้นแบบกำลังพัฒนา]",
+        "placeholder": ""
+      },
+      {
+        "id": "f_kill_criteria",
+        "type": "textarea",
+        "label": "First-to-Cut Feature List (ตัดออกทันทีหากตารางหลุดโดยไม่กระทบแกนเกม)",
+        "value": "• ระบบเสียงพากย์ NPC เต็มรูปแบบ (ใช้ Text Log + Short Synth Cue แทน) • ฉากลงจอดบนผิวดาวแบบ 3D แยก (ใช้ StationOnGround เป็นข้อมูลตลาดใน SystemView แทน) • ยาน NPC วิ่งค้าขายแบบ Real-time ทั้ง 1,000 ระบบ (จำลองตลาดผ่าน Seed + Lazy Mean Reversion แทน) • อนิเมชันเปิดประตูอู่/หุ่นยนต์ประกอบโมดูลแบบ Cutscene (ใช้ Floating Ledger + Audio Tactile Feedback แทน)",
+        "placeholder": ""
+      },
+      {
+        "id": "f_premortem_risks",
+        "type": "textarea",
+        "label": "Pre-Mortem Risk Register (3 ความเสี่ยงหลักที่อาจทำเกมพัง และวิธีป้องกัน)",
+        "value": "1) ความเสี่ยง: GalaxyMap กับ SystemView ผูกโค้ดตรงกันจนพังกฎ .asmdef -> ป้องกัน: บังคับผ่าน GameModeManager, ModeContext, และ DTO ใน AstralDeep.Data เท่านั้น พร้อมตรวจ Compile ใน EditMode\n2) ความเสี่ยง: เกมกลายเป็น FedEx Simulator วิ่งวน A <-> B หรือขายจุดเดิมซ้ำจนเบื่อ -> ป้องกัน: ใช้ Market Saturation, Mean Reversion ช้าใน Outpost (λ=0.20 vs 0.52), Multi-Path 4+ ทางต่อทรัพยากร และรางวัล Arbitrage A -> Z-10\n3) ความเสี่ยง: HUD รกกลางจอหรือตัวเลข GDD ไม่ตรงกับโค้ด -> ป้องกัน: ยึด DESIGN.md (Overlay โล่ง, Contextual Brackets, Overcap Auto-Hide) และบังคับ Unit Tests คำนวณสูตรทั้งหมดใน AstralDeep.Tests.EditMode",
+        "placeholder": ""
+      },
+      {
+        "id": "f_perf_target",
+        "type": "text",
+        "label": "Performance Budget & Simulation Tick Rate",
+        "value": "PC 1920×1080 @ 60 FPS (≤ 16.6 ms/frame) • GalaxyMap Spawner สร้าง 1,000 Markers ด้วย Instancing/Single Pass (Init < 50 ms) • SystemView Physics/Thermal Update ทำงานใน Tick(deltaTime) ใช้ O(1) ต่อ Frame • Save Delta JSON < 50 KB และใช้เวลารวม Load/Save < 10 ms",
+        "placeholder": ""
+      }
+    ]
+  },
+  {
+    "id": "mod_dev",
+    "title": "Dev Discipline Hand-Off Matrix (8 Departments)",
+    "category": "Production",
+    "fields": [
+      {
+        "id": "f_task_board",
+        "type": "task_board",
+        "label": "Department Deliverables & Definition of Done",
+        "departments": {
+          "gameplayProgramming": [
+            {
+              "id": "gp_1",
+              "priority": "P0",
+              "title": "ขยาย ShipStats & สร้าง ShipRuntimeState / OvercapState",
+              "targetAsset": "Assets/AstralDeep/Ships/Scripts/ShipStats.cs + Ship.cs",
+              "dod": "คำนวณ μ, a_eff, ω_eff, R_orbit,min, G_overcap, H_dot_overcap, SigMult, WarpSpool, High-G Stress ตรงสมการ 01 100%; Ships.asmdef ยังมี references = []"
+            },
+            {
+              "id": "gp_2",
+              "priority": "P0",
+              "title": "สร้าง Pure Calculators & Delta-Only PlayerSaveState",
+              "targetAsset": "Assets/AstralDeep/Data/Scripts/ (PricingMath, WarpJumpMath, SaveState)",
+              "dod": "FNV-1a Seeded StationMarketState ทำงานครบ 2,358 สถานี, Lazy Mean Reversion และ Atomic .tmp Save ผ่าน EditMode Tests"
+            },
+            {
+              "id": "gp_3",
+              "priority": "P0",
+              "title": "Bridge Mapper & Interactables ใน SystemView",
+              "targetAsset": "Assets/AstralDeep/SystemView/Scripts/SystemViewMode.cs + DockingBeacon.cs",
+              "dod": "รองรับ Dock [E], Salvage [F], Scan [R] และซิงก์ ShipLoadoutSnapshot <-> Ship ผ่าน GameModeManager โดยไม่อ้าง GalaxyMap"
+            },
+            {
+              "id": "gp_4",
+              "priority": "P1",
+              "title": "6 Untaught Discovery Triggers & 4 Ambition Charters",
+              "targetAsset": "Assets/AstralDeep/Data/Scripts/ + SystemView/Scripts/",
+              "dod": "ทริกเกอร์ครบทั้ง Shadow Broker, Cold-Drift, Ghost Relay, Purity ≥ 1.50, Corona Skim, Awakening และปลดล็อก Open Cap (250%+)"
+            },
+            {
+              "id": "gp_5",
+              "priority": "P0",
+              "title": "EVE-Style Auto-Route: NavGraphPathfinder, AdvanceRouteHop() & Autopilot [V]",
+              "targetAsset": "Assets/AstralDeep/Data/Scripts/NavGraphPathfinder.cs + Core/GameModeManager.cs + SystemView/AutopilotController.cs",
+              "dod": "A* 3 โปรไฟล์ (Shortest 55.14, Prefer Safe 78.28, Overcap Re-plot 67.82), Direct Chain-Jump [J] โดยไม่สลับเข้า GalaxyMap, Autopilot [V] (80% speed, +2.5s spool, 10 km offset, lock ρ_r ≤ 1.0, disengage ≥ 90% Heat)"
+            }
+          ],
+          "levelDesign": [
+            {
+              "id": "ld_1",
+              "priority": "P0",
+              "title": "จัดวางฉาก Tier 0 Prologue ใน GBZB-575 (A, B, Wreck, Signal)",
+              "targetAsset": "Assets/AstralDeep/SystemView/Scripts/SolarSystemBuilder.cs",
+              "dod": "Lantern Dock (A), Rimside Dock (B), และพื้นที่ซากแรก (2 Scrap + 1 Sensor Core + Weak Signal) บินขาละ 20-40 s ครบวงจรใน 8-20 นาที"
+            },
+            {
+              "id": "ld_2",
+              "priority": "P1",
+              "title": "วาง Deterministic Discovery Nodes สำหรับ 1,000 ระบบดาว",
+              "targetAsset": "Assets/AstralDeep/SystemView/Scripts/DiscoveryNodeGenerator.cs",
+              "dod": "วาง Ghost Relay, Corona Zone และ Wreck Clusters จาก GalaxyData.Seed ให้ TNWZ-441 (Z-10) และ FBQZ-441 มีจุดเล่นเฉพาะตัวซ้ำเดิมทุกครั้ง"
+            }
+          ],
+          "techArt3D": [
+            {
+              "id": "ta_1",
+              "priority": "P0",
+              "title": "เปลี่ยนจุดเปล่าเป็นโมเดล Station, Wreck & MiningSite Prefabs",
+              "targetAsset": "Assets/AstralDeep/SystemView/Prefabs/",
+              "dod": "แทนที่ CreateEmpty() ของ StationData, MoonData, MiningSiteData ด้วย Prefab มองเห็นชัดที่สเกล 1 unit = 1 m"
+            },
+            {
+              "id": "ta_2",
+              "priority": "P1",
+              "title": "อาร์ตโมเดลยาน StandardShip และตัวถังระดับ Mid/Open Cap",
+              "targetAsset": "Assets/AstralDeep/Ships/Prefabs/StandardShip.prefab",
+              "dod": "แทนที่กล่องม็อกอัพ StandardShip ด้วยโมเดลยานที่มี Thruster Hardpoints, Cargo Clamp Points (เห็นของตอน Cargo Overcap)"
+            }
+          ],
+          "animation": [
+            {
+              "id": "an_1",
+              "priority": "P1",
+              "title": "Motion ของ Docking Clamps, Cargo Clamps & Vent Louvers",
+              "targetAsset": "Assets/AstralDeep/Ships/Prefabs/",
+              "dod": "มี Feedback เชิงกลไกเมื่อกด [E] Dock, เมื่อ Cargo > 100% (External Clamps) และเมื่อเปิด Emergency Vent [X]"
+            },
+            {
+              "id": "an_2",
+              "priority": "P2",
+              "title": "Floating Window Minimise/Restore & 0.6s Credit Counter Tween",
+              "targetAsset": "Assets/AstralDeep/SystemView/UI/",
+              "dod": "หน้าต่างย่อเป็น Pill 420 px มุมซ้ายล่างและหมุนตัวเลข Tabular Payout ลื่น 60 FPS"
+            }
+          ],
+          "vfxShaders": [
+            {
+              "id": "vf_1",
+              "priority": "P0",
+              "title": "GalaxyMarker Hover Highlight & Contextual Target Brackets",
+              "targetAsset": "Assets/AstralDeep/GalaxyMap/Materials/GalaxyMarkerHover.mat",
+              "dod": "ไฮไลต์กาแล็กซีตอนชี้เมาส์ (Architecture.md §8 ขั้นที่ 7) และแสดง Shader/Visual วงแหวนความร้อนบนตัวถังเมื่อ Heat ≥ 70%"
+            },
+            {
+              "id": "vf_2",
+              "priority": "P1",
+              "title": "Emergency Thermal Plume, Corona Flux & Warp Spool VFX",
+              "targetAsset": "Assets/AstralDeep/Shared/Materials/",
+              "dod": "แสดง Thermal Plume ชัดเจนตอน Venting/Overcap และเปลี่ยนสี Star Corona เพื่อสื่อระยะอันตราย/Skim Zone"
+            }
+          ],
+          "audioSound": [
+            {
+              "id": "au_1",
+              "priority": "P0",
+              "title": "Core Flight, Docking & 3-Tier Payout Money Chimes",
+              "targetAsset": "Assets/AstralDeep/Shared/Audio/",
+              "dod": "เสียง Throttle, Docking Clamps, และเสียงยืนยันเงินเข้า 3 ระดับ (Standard / +15%..75% / Arbitrage ≥ 2.0×)"
+            },
+            {
+              "id": "au_2",
+              "priority": "P1",
+              "title": "Thermal Klaxon (85%/90%), Vent Burst, Autopilot Disengage & Resonance Pulse",
+              "targetAsset": "Assets/AstralDeep/Shared/Audio/",
+              "dod": "ระบบ Ducking ทำงานตาม Priority, เสียงเตือนฉุกเฉินเมื่อ Autopilot [V] ตัดการทำงาน และคลื่นเสียง Ghost Relay Resonance ตรวจจับได้ด้วยหูขณะ Orbit"
+            }
+          ],
+          "uiUx": [
+            {
+              "id": "ui_1",
+              "priority": "P0",
+              "title": "สร้าง Contextual Flight HUD & Station Floating Window (DESIGN.md)",
+              "targetAsset": "Assets/AstralDeep/Editor/MainSceneBuilder.cs + SystemView UI",
+              "dod": "ใช้ #8B6CFF, #131316, #E07A6A, Noto Sans Thai, Tabular Figures, Transparent 1920×1080, Minimise 420 px pill และบล็อก Raycast ทะลุฉาก 100%"
+            },
+            {
+              "id": "ui_2",
+              "priority": "P0",
+              "title": "GalaxyMap Raw Tooltip, Overcap Gauge & Money Breakdown Footer",
+              "targetAsset": "Assets/AstralDeep/GalaxyMap/UI/ + SystemView/UI/",
+              "dod": "แสดง Tooltip ระยะ D_AB + F_warp + Security/Tech/MiningSites, Overcap Gauge Auto-Hide (100%->150%->250%) และ Recipe Impact Preview สี Coral"
+            },
+            {
+              "id": "ui_3",
+              "priority": "P0",
+              "title": "Auto-Route UI: You Are Here Beacon, Coordinate Search & Zero-Map Route Strip",
+              "targetAsset": "Assets/AstralDeep/GalaxyMap/UI/ + SystemView/Scripts/RouteStripHud.cs + OutgoingWarpBracket.cs",
+              "dod": "รองรับ System Code / Station Alias / (X,Y,Z) Search, Shift+Click Queue, 5 Saved Slots, Top-Left Hop Pips (High/Mid/Low/Null/Dest) และ [J] Vector Bracket"
+            }
+          ],
+          "qaTesting": [
+            {
+              "id": "qa_1",
+              "priority": "P0",
+              "title": "EditMode Unit Test Suite (Math, Pricing, Auto-Route, Seed & Save Delta)",
+              "targetAsset": "Assets/AstralDeep/Tests/EditMode/",
+              "dod": "ShipOvercapMathTests, StationPricingMathTests, WarpJumpMathTests, NavGraphPathfinderTests (55.14 / 78.28 / 67.82), DeterministicSeedTests, SaveDeltaPersistenceTests ผ่าน 100%"
+            },
+            {
+              "id": "qa_2",
+              "priority": "P0",
+              "title": "Tier 0 Playtest & Main.unity Zero-Error Verification",
+              "targetAsset": "Assets/AstralDeep/Scenes/Main.unity",
+              "dod": "Rebuild ผ่าน Astral Deep > Build Main Scene ไม่มี Error, 4/5 ผู้เล่นใหม่ส่งงานแรกได้เองและ 3/5 ออกไปลองสแกนสัญญาณอ่อนเอง"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

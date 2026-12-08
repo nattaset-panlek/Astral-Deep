@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Stations
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Stations
+  m_GUID: 7b592dcb98f9a3248875b2ac1a888e9b
+  m_SerializeEntries:
+  - m_GUID: 076e404f68b433441b982f8a8b177264
+    m_Address: Stations/PART_UTIL_SPIRE_COMMS.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 132fb4e74c7d93d45bae924c16a16e3d
+    m_Address: Stations/Materials/Station_BaseColor.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 2c9c229b2a655d24eaa8552a85a2c567
+    m_Address: Stations/PART_CORE_HUB_S.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 3e6f8dce6ef472b4ba51bccc6c0bee5f
+    m_Address: Stations/PART_CORE_RING_SEG.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 42d16f00f602cbc4eac5c1c68885529b
+    m_Address: Stations/PART_DOCK_HANGAR_L.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 5857e5be5acd17845b23cdf62d409849
+    m_Address: Stations/PART_FLEET_DRIVE_BLOCK.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 758be2c51640e854188cf6061dbef2e4
+    m_Address: Stations/PART_ARM_TRUSS.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 76f38e1b90d3dca4c8552ae7d4f1cc4b
+    m_Address: Stations/PART_ORB_NADIR_PYLON.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 78ca65c2e8cca334bb975efe13666ce8
+    m_Address: Stations/PART_UTIL_RADIATOR.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: bacfccd223483e24eb1cc4fe81ff5c8a
+    m_Address: Data/StationPool.json
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: be83fcd003aeb6042816fc75bd93e786
+    m_Address: Stations/PART_DOCK_CLAMP_L.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: bed44591f030e874ab983ce6e08efce9
+    m_Address: Stations/PART_DOCK_PAD_M.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: bedbba45cdd191d4f94b1329d14f795b
+    m_Address: Stations/PART_ARM_JUNCTION_T.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: c30d0e87972f1c644b744616c0920b15
+    m_Address: Stations/PART_DOCK_PAD_S.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: c611761bff4609842be564e325c42444
+    m_Address: Stations/PART_UTIL_CARGO_VAULT.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: d3c0f26ddc84dfa48a365f7832de39ff
+    m_Address: Stations/PART_UTIL_REFINERY.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: d8cf9ceba3f21d7489cab4cbe5c1c9cc
+    m_Address: Stations/Materials/StationSurface.shader
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e3059360107609e4cb7db143f29c3626
+    m_Address: Stations/Materials/Station_Hull.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e98113d7d7dc3f7459b5abff501636d2
+    m_Address: Stations/Materials/Station_EdgeWear.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: f51dea5bc1466c0408cbd9df8fdcd3ff
+    m_Address: Stations/Materials/Station_Trim.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: f7433bde5eb169f4dada90908e52c30a
+    m_Address: Stations/PART_UTIL_FUEL_SILO.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: fe7ade6741012f647a595c23cfa3722e
+    m_Address: Stations/PART_CORE_SPINE.fbx
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: d170a71443d6fb54e82ac5ac8cbab30b, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: a4a4cf023cd68534780011f334a4bf5b, type: 2}
+    - {fileID: 11400000, guid: 4bddd5d65d2a8744eb2cac3e2a24ad53, type: 2}
+    m_SchemaDisplayOrder:
+    - Stations_BundledAssetGroupSchema
+    - Stations_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

@@ -1,0 +1,24 @@
+{
+    "name": "AstralDeep.SystemView",
+    "rootNamespace": "AstralDeep.SystemView",
+    "references": [
+        "AstralDeep.UI",
+        "AstralDeep.Core",
+        "AstralDeep.Data",
+        "AstralDeep.Ships",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.Mathematics",
+        "Unity.Addressables"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

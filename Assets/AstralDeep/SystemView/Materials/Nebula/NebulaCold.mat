@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: NebulaCold
+  m_Shader: {fileID: 4800000, guid: 75b976612a85ebc4ebac4d47be5b8408, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _NoiseTex:
+        m_Texture: {fileID: 11700000, guid: 1bcc2786d0de799459dd13393a347f6b, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Cavity: 1.12
+    - _Exposure: 1.26
+    - _Extinction: 3.9
+    - _Filament: 1.6
+    - _GasGlow: 0.92
+    - _Micro: 0.78
+    - _Rim: 2.15
+    - _Steps: 32
+    - _Warp: 1.05
+    m_Colors:
+    - _AccentColor: {r: 0.6799757, g: 0.76111215, b: 0.93574095, a: 1}
+    - _CoreColor: {r: 0.34919015, g: 0.50638634, b: 0.6799757, a: 1}
+    - _RimColor: {r: 0.773573, g: 0.9260748, b: 1, a: 1}
+    - _ShapeParams: {r: 0.9, g: 1.1, b: 0.68, a: 0.45}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

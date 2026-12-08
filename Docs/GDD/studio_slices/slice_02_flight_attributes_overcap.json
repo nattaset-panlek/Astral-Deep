@@ -1,0 +1,402 @@
+[
+  {
+    "id": "mod_game_feel",
+    "title": "Flight Feel, Approach Controls & Input Ergonomics",
+    "category": "Flight & Feel",
+    "fields": [
+      {
+        "id": "f_coyote",
+        "type": "text",
+        "label": "Order Grace Window & Arrival Tolerance (ms / m)",
+        "value": "[มีในเกมแล้ว] เกมบินอวกาศ 3D ไม่มีการกระโดด • ระบบเทียบเคียงคือ MoveOrderPhase ของ PlayerPilot.cs ที่มี ArriveDistance = 1 m และ UnreachableTolerance = 0.95 เพื่อไม่ให้จุดหมายริมวงเลี้ยวถูกยกเลิกก่อนเวลา • [ออกแบบไว้ ยังไม่ทำ] 150 ms Confirm Grace Window ตอนล็อกมุมสูง-ต่ำ (Height Phase) และ Docking Assist Ring ที่ระยะ ≤ 15 m จากจุดเทียบท่า",
+        "placeholder": "Grace window for move orders and docking capture"
+      },
+      {
+        "id": "f_buffer",
+        "type": "text",
+        "label": "Input Buffer Queue (ms)",
+        "value": "[มีในเกมแล้ว] PlayerPilot.Tick() อ่าน PlayerPilotCommand ทุกเฟรม • W/S ปรับ Throttle (_throttleRate = 0.5/s) และ Tab สลับ FlyThrough/Orbit ตอบสนองทันทีไม่มี Cooldown • [ออกแบบไว้ ยังไม่ทำ] เพิ่ม Input Buffer 180 ms สำหรับกดซ้อนคำสั่ง Warp Spool, Chain-Jump [J], Autopilot [V], Emergency Coolant Venting และ Active Scan Pulse ระหว่างเปลี่ยนสถานะ",
+        "placeholder": "Input buffer window for flight and ship subsystems"
+      },
+      {
+        "id": "f_variable_jump",
+        "type": "text",
+        "label": "Throttle Curve, Orbit Auto-Expand & Warp Spool Feel",
+        "value": "[มีในเกมแล้ว] Ship.Tick() ปรับ CurrentSpeed เข้าหา TargetSpeed = Throttle × MaxSpeed ด้วย Mathf.MoveTowards(..., Acceleration × deltaTime) และ OrbitRadius = max(_stats.OrbitRadius, TurnRadius × 1.2) ขยายอัตโนมัติเมื่อบินเร็ว • [ออกแบบไว้ ยังไม่ทำ] Advisory ความเร็วเข้าเทียบปลอดภัย v_safe ≤ R_orbit,base × ω_eff,rad / 1.2 ≈ 290.9 m/s และแรงต้าน Warp Spool Time t_spool = 4.0 × (1 + 1.8×Δρ_cargo) × μ^-0.35 × M_thr^-0.40",
+        "placeholder": "Throttle acceleration curve and warp spool tension"
+      },
+      {
+        "id": "f_hitstop",
+        "type": "text",
+        "label": "Tactile Confirmation & Micro-Pause Cues",
+        "value": "[มีในเกมแล้ว] ยืนยันคำสั่งด้วย MoveOrderGizmo (แกนโลก +Z/+X/+Y และเส้นประความสูง) คู่ MoveOrderHud (ขึ้นป้าย MAX ที่ MaxOrderRadius 10 km) • [ออกแบบไว้ ยังไม่ทำ] ไม่ใช้ Freeze Frame แข็งระหว่างบินเพื่อรักษาความลื่นไหล แต่ใช้ HUD/Audio Micro-Pulse 60-90 ms เมื่อ Dock Lock, Scan Complete, Cargo Overcap Clamp และ Thermal Trip",
+        "placeholder": "Visual and audio micro-cues for ship interactions"
+      },
+      {
+        "id": "f_trauma",
+        "type": "text",
+        "label": "Camera Trauma, G-Force Shake & Thermal Rumble",
+        "value": "[มีในเกมแล้ว] OrbitCamera ตามยานใน SystemView แบบนุ่มนวลโดยไม่มี Shake รบกวนสายตา • [ออกแบบไว้ ยังไม่ทำ] Non-linear trauma^2 micro-rumble (18-25 Hz) เฉพาะตอนเกิด Thermal Critical (>90% ThermalCap), High-G Cargo Overcap Stress (G_turn > G_limit) และ Emergency Venting Plume",
+        "placeholder": "Trauma^2 non-linear vibration rules"
+      },
+      {
+        "id": "f_deadzone",
+        "type": "text",
+        "label": "Input Mapping, Pointer Sensitivity & Deadzone Policy",
+        "value": "[มีในเกมแล้ว] SystemViewInput และ GalaxyMapInput ใช้ Unity Input System แยก Action Map ต่อโหมด: A เริ่มสั่ง Move Order -> คลิกซ้ายล็อกรัศมี -> เลื่อนเมาส์ตั้ง Elevation (-90°..+90°, _heightSensitivity = 0.3 deg/px, MinRadius = 1 m) -> คลิกซ้ายส่งคำสั่ง • W/S Throttle, Tab สลับ FlyThrough/Orbit, RMB ลากหมุนกล้อง, Scroll ซูม, Esc ยกเลิก/ออกแผนที่ (F เข้า SystemView จาก GalaxyMap) • [ออกแบบไว้ ยังไม่ทำ] เพิ่ม J สำหรับ Direct Chain-Jump (ข้ามระบบถัดไปในคิวตรงจาก SystemView) และ V สำหรับ Autopilot Toggle, หน้า Remap ปุ่ม, Slider ความไวเมาส์ Elevation และ Deadzone 10%/95% สำหรับจอย",
+        "placeholder": "Control scheme, mouse elevation sensitivity and remapping"
+      }
+    ]
+  },
+  {
+    "id": "mod_verbs",
+    "title": "Pilot & Ship Capabilities Matrix",
+    "category": "Movement",
+    "fields": [
+      {
+        "id": "f_verbs_matrix",
+        "type": "verb_matrix",
+        "label": "Pilot & Ship Action Verbs Matrix",
+        "items": [
+          {
+            "id": "v_approach",
+            "name": "Approach Move Order (A -> Mouse Radius -> LMB -> Elevation -> LMB)",
+            "canDo": true,
+            "cost": "0 MW (Base Flight)",
+            "restrictions": "[มีในเกมแล้ว] จำกัดระยะไม่เกิน MaxOrderRadius (10 km บน StandardShip หลัง rebalance) • Elevation รอบวงตั้ง 360° ตามเคอร์เซอร์ • Esc ยกเลิกคำสั่งกลางคันได้",
+            "notifies": [
+              { "id": "n_app_1", "timing": "Phase Radius/Height", "type": "UI/VFX", "cue": "MoveOrderGizmo เส้นแกน + วงกลม 3D และ MoveOrderHud ระยะ/มุม (ขึ้น MAX เมื่อสุดระยะ)" },
+              { "id": "n_app_2", "timing": "Confirm LMB", "type": "Gameplay", "cue": "PlayerPilot เรียก Ship.Move(target)" }
+            ]
+          },
+          {
+            "id": "v_orbit",
+            "name": "Orbit Target (Tab Toggle: FlyThrough / Orbit)",
+            "canDo": true,
+            "cost": "0 MW",
+            "restrictions": "[มีในเกมแล้ว] ArrivalMode.Orbit วนแนวนอนรอบจุดหมายที่ max(OrbitRadius 1000 m, TurnRadius × 1.2) • R_orbit,min = max(R_orbit,base, 1.2 × v / ω_eff,rad) = 1031.3 m ที่ 300 m/s ต้องลดความเร็ว ≤ 290.9 m/s เพื่อเข้าวงแคบสุด",
+            "notifies": [
+              { "id": "n_orb_1", "timing": "Toggle Tab", "type": "UI", "cue": "MoveOrderHud อัปเดตโหมด FlyThrough / Orbit มุมซ้ายล่าง" }
+            ]
+          },
+          {
+            "id": "v_throttle_overburn",
+            "name": "Throttle Control (W/S) & Engine Overburn",
+            "canDo": true,
+            "cost": "PowerDraw ตามโหลด • Overburn เพิ่ม H_dot_overcap",
+            "restrictions": "[มีในเกมแล้ว] W/S ปรับ Throttle 0..1 ด้วยอัตรา 0.5/s • [ออกแบบไว้ ยังไม่ทำ] Engine Overburn เมื่อ ρ_reactor > 1.0 ดึง β_thrust = G_overcap - 1 และ v_eff = v_base × (1 + 0.5×(G_overcap - 1))",
+            "notifies": [
+              { "id": "n_thr_1", "timing": "Overburn Active", "type": "VFX/UI", "cue": "ไอพ่นเปลี่ยนโทนร้อน + กราฟ Thermal Rise เตือนข้าง HUD" }
+            ]
+          },
+          {
+            "id": "v_scan",
+            "name": "Signal Scan (Active Scanner Pulse)",
+            "canDo": true,
+            "cost": "12 MW (Basic Scanner Mk.I) • +1.2 HU/s • S_active = 1",
+            "restrictions": "[ออกแบบไว้ ยังไม่ทำ] ต้องติดตั้ง Basic Scanner Mk.I (ซื้อ 180 Cr หรือคราฟต์ 100 Cr + 2 Scrap + 1 Sensor Core) • อยู่ในระยะ SensorRange (180 m) • เปิดใช้แล้วดันค่าตรวจจับ σ_eff (+0.60 factor)",
+            "notifies": [
+              { "id": "n_scn_1", "timing": "Scan Tick", "type": "Audio/UI", "cue": "Harmonic Scan Lock ตาม ScanBandwidth 25 MU/s -> ได้ Signal Report (45 Cr) + Relay Clue" }
+            ]
+          },
+          {
+            "id": "v_salvage",
+            "name": "Wreck Salvage & Cut",
+            "canDo": true,
+            "cost": "เวลาแวะ + พื้นที่ CargoCap (1 Unit/ชิ้น)",
+            "restrictions": "[ออกแบบไว้ ยังไม่ทำ] ต้องเข้าใกล้ซากในระยะปฏิบัติการ • เก็บ Scrap Metal (10 Cr), Sensor Core (40 Cr) • เวลาตัดแยกเร็วขึ้นด้วย Pilot SalvagePrecision (1 - 0.40×κ_salv)",
+            "notifies": [
+              { "id": "n_sal_1", "timing": "Salvage Complete", "type": "UI", "cue": "แผงซากแสดงของที่ได้ พื้นที่ใช้แล้ว/ทั้งหมด และของที่ยังตกค้าง" }
+            ]
+          },
+          {
+            "id": "v_dock_trade",
+            "name": "Station Dock, Trade & Workshop Craft",
+            "canDo": true,
+            "cost": "Station Tax τ_s (ลดได้สูงสุด 25% ด้วย TradeAffinity)",
+            "restrictions": "[ออกแบบไว้ ยังไม่ทำ] เข้าเทียบท่า A (Lantern Dock), B (Rimside Dock) หรือ Z-10 (Outpost Z-10) • ส่งพัสดุ Contract Slot, ขายสินค้า/Signal Report, ซื้อ/คราฟต์โมดูล หรือกลั่น Purity π",
+            "notifies": [
+              { "id": "n_doc_1", "timing": "Dock & Settle", "type": "UI/Audio", "cue": "Floating Station Window เปิดขึ้น + Payout Breakdown & Ledger Feedback" }
+            ]
+          },
+          {
+            "id": "v_warp",
+            "name": "Galactic Warp Jump (GalaxyMap -> SystemView)",
+            "canDo": true,
+            "cost": "F_warp = F_base × D_AB × μ^-0.65 × η_drive Cells",
+            "restrictions": "[มีในเกมแล้ว] F เข้า SystemView / Esc ออก GalaxyMap ผ่าน GameModeManager • [ออกแบบไว้ ยังไม่ทำ] ระยะกระโดดต่อ Hop: R_jump,eff = R_jump,base × μ^0.50 × (1 + β_nav) • ชาร์จ t_spool = 4.0 × (1 + 1.8×Δρ_c) × μ^-0.35 × M_thr^-0.40 วิ • ล็อก Jump หาก CurrentHeat ≥ 85% ThermalCap",
+            "notifies": [
+              { "id": "n_wrp_1", "timing": "Spool -> Jump", "type": "VFX/Audio", "cue": "Warp Spool Ring เตือนระยะเวลาชาร์จ + หัก WarpFuelCap (100 Cells)" }
+            ]
+          },
+          {
+            "id": "v_chain_jump",
+            "name": "Set Auto-Route / Direct Chain-Jump [J]",
+            "canDo": true,
+            "cost": "F_route = ∑(F_base × D_k × μ^-0.65 × η_drive × η_route) Cells",
+            "restrictions": "[ออกแบบไว้ ยังไม่ทำ] ตั้งคิวเส้นทาง EVE-Style บน GalaxyMap ครั้งเดียว แล้วกด [J] ข้ามไปยัง Hop ถัดไปตรงๆ จาก SystemView โดยไม่ต้องเปิด GalaxyMap ซ้ำ • ใช้ความเร็ว 100% MaxSpeed, Spool ปกติ, ออก Warp ขอบระบบปกติ และอนุญาต Reactor Overcap • หากโหลด Cargo Overcap จน R_jump,eff หด (เช่น 31.06 u) ระบบจะ re-plot เส้นทางใหม่ (2 Hops 55.14 -> 3 Hops 67.82)",
+            "notifies": [
+              { "id": "n_chn_1", "timing": "Route Plotted / J Pressed", "type": "UI/VFX", "cue": "Top-Left Route Strip + Outgoing Warp Vector Bracket (#8B6CFF) ชี้ทิศ Hop ถัดไป" }
+            ]
+          },
+          {
+            "id": "v_autopilot",
+            "name": "Toggle Autopilot [V] (Multi-Hop Automated Cruise)",
+            "canDo": true,
+            "cost": "Warp Fuel ตาม F_route + Spool Buffer +2.5 s/hop",
+            "restrictions": "[ออกแบบไว้ ยังไม่ทำ] บินอัตโนมัติต่อเนื่องตามคิวที่ Cruise 80% MaxSpeed, Spool Buffer +2.5 s/hop, จุดออกจาก Warp ห่างเป้า 10 km, ล็อก Reactor Overcap (ρ_reactor ≤ 1.0) • ตัดการทำงานอัตโนมัติพร้อมเสียงเตือนทันทีหากเกิด ThermalCrisis ≥ 90% หรือถูก Warp Scramble (ห้ามเปิดทิ้งไว้ใน Null-Sec เพราะเสี่ยง Gate Camp)",
+            "notifies": [
+              { "id": "n_atp_1", "timing": "Autopilot Active / Disengage", "type": "Audio/UI", "cue": "ป้าย AUTOPILOT ON (80% Cruise) และเสียง Siren Warning เมื่อตัดฉุกเฉิน" }
+            ]
+          },
+          {
+            "id": "v_reactor_overclock",
+            "name": "Reactor Overclock (100%-150% Mid / 250%+ Open Cap)",
+            "canDo": true,
+            "cost": "H_dot_overcap = H_base×(e^(2.4×Δρ) - 1) • Repair Wear 1.5×Δρ^2 Cr/s",
+            "restrictions": "[ออกแบบไว้ ยังไม่ทำ] Mid-game จำกัด ρ ≤ 1.50 (Δρ ≤ 0.50) • Open Cap ปลดล็อกถึง ρ = 2.50+ • ขยายผลผลิต G_overcap = 1 + 0.75×(Δρ)^0.80 แต่คูณหน้าตัดสัญญาณ SigMult = 1 + 2.5×(Δρ)^2",
+            "notifies": [
+              { "id": "n_ovc_1", "timing": "Threshold >100%", "type": "UI", "cue": "Overcap Meter เปลี่ยนสีอำพัน (100-150%) -> แดง/ม่วง (Open Cap)" }
+            ]
+          },
+          {
+            "id": "v_cargo_overcap",
+            "name": "Cargo Overcap Clamping (1.0 < ρ_cargo ≤ 1.50 / 2.50+)",
+            "canDo": true,
+            "cost": "มวลส่วนเกินถ่วง ×1.6 • Warp Spool ×(1 + 1.8×Δρ_cargo)",
+            "restrictions": "[ออกแบบไว้ ยังไม่ทำ] บรรทุกเกิน CargoCap (เช่น 4.5/3 Units) • หากเลี้ยวแรงเกิน G_limit = G_hull / (1 + Δρ_c), G_hull = 9.33 G โดน Hull Stress 2.5×Δρ_c×(G_turn/G_limit - 1) HP/s • กด Emergency Jettison ทิ้งส่วนเกินได้",
+            "notifies": [
+              { "id": "n_crg_1", "timing": "High-G Turn", "type": "VFX/Audio", "cue": "เสียงโครงสร้างลั่น + Hull Stress Warning บน HUD" }
+            ]
+          },
+          {
+            "id": "v_cold_drift",
+            "name": "Cold-Drift Stealth (Power Matrix 10/35/55 + Throttle 0)",
+            "canDo": true,
+            "cost": "ความเร็วขับเคลื่อนเหลือ 0.41x • ปิด Shield Regen & Active Scan",
+            "restrictions": "[ออกแบบไว้ ยังไม่ทำ] ผัน Power Matrix ไป Cooling 55% + ลด Throttle -> 0 • กด σ_eff ลงใกล้ BaseSignature (25 m) หรือต่ำสุด 25% (6.25 m) เพื่อหลบ Sensor โจรใน Low/Null-Sec",
+            "notifies": [
+              { "id": "n_stl_1", "timing": "Signature Drop", "type": "UI", "cue": "Signature Ring หดตัว + ไฟ Cockpit หรี่โหมดเงียบ" }
+            ]
+          },
+          {
+            "id": "v_emergency_vent",
+            "name": "Emergency Coolant Venting & Field Patch",
+            "canDo": true,
+            "cost": "3 Warp Cells (หรือ 1 Coolant Cell) • SigMult ×3.0 นาน 5.0 s",
+            "restrictions": "[ออกแบบไว้ ยังไม่ทำ] ระบาย CurrentHeat ทันที -50% ThermalCap (-50 HU) ใน 1.5 s เพื่อหยุด Thermal Runaway (>90%) • รบกวน Shield Regeneration นาน 4.0 s",
+            "notifies": [
+              { "id": "n_vnt_1", "timing": "Vent Burst", "type": "VFX/Audio", "cue": "ไอน้ำแข็งพุ่งรอบตัวถัง + Signature Flare ชั่วคราวบนเรดาร์" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "f_camera_spec",
+        "type": "text",
+        "label": "Camera Distance, Orbit Rig & Scale Standard",
+        "value": "[มีในเกมแล้ว] OrbitCamera ใช้ได้ทั้ง GalaxyMap และ SystemView (WASD/Q/E ใน Map, คลิกขวาหมุน + Scroll ซูมตามยานใน SystemView) • 1 Unity unit = 1 m (DistanceUnits.cs) • [ออกแบบไว้ ยังไม่ทำ] Dynamic camera zoom-out เล็กน้อยเมื่อยานเข้า Open Cap ความเร็ว > 300 m/s",
+        "placeholder": "Camera rig, scale and FOV behavior"
+      },
+      {
+        "id": "f_invisible_walls",
+        "type": "text",
+        "label": "Invisible Walls Policy & System Boundaries",
+        "value": "[ออกแบบไว้ ยังไม่ทำ] ไม่มีกำแพงล่องหนใน SystemView • ขอบเขตคำสั่งบินกำหนดด้วย MaxOrderRadius (10 km) ต่อ 1 คลิก ส่วนขอบนอกระบบดาวแสดงแจ้งเตือน Outer-Rim Drift / Prompt กลับ GalaxyMap แทนการชนกำแพงแข็ง",
+        "placeholder": "System boundaries without invisible walls"
+      },
+      {
+        "id": "f_friendly_fire",
+        "type": "text",
+        "label": "Hostility, Signature Detection & Station Rules",
+        "value": "[ออกแบบไว้ ยังไม่ทำ] Tier 0 เป็นพื้นที่ High-Sec (+0.8) ไม่มี Friendly Fire • ใน Low/Null-Sec (S_g ≤ 0.0) ศัตรู/โดรนตรวจจับตาม R_detect = R_obs × (σ_eff / 25)^0.75 • การปล่อย Thermal Plume หรือยิง/ชนใกล้อาณาเขตท่าจะเพิ่มค่าความระแวงและระงับสิทธิเทียบท่า",
+        "placeholder": "Security rules, detection and station hostility"
+      },
+      {
+        "id": "f_fall_dmg",
+        "type": "text",
+        "label": "Structural Stress & Thermal Burn Model (Zero-G Equivalent)",
+        "value": "ไม่ใช้ Fall Damage (อวกาศไร้แรงโน้มถ่วง) • แทนที่ด้วย 2 กลไกจริง: (1) High-G Turn Hull Stress เมื่อแบก Cargo Overcap แล้วเลี้ยวเกิน G_limit = G_hull / (1 + Δρ_c), G_hull = 9.33 G โดน 2.5×Δρ_c×(G_turn/G_limit - 1) HP/s และ (2) Thermal Critical Burn เมื่อ θ > 90% โดน 2.0×(θ - 0.90)×10 HP/s",
+        "placeholder": "Zero-G structural stress and thermal damage"
+      },
+      {
+        "id": "f_water_rule",
+        "type": "text",
+        "label": "Star-Corona Skimming & Planetary Atmosphere Boundary",
+        "value": "[ออกแบบไว้ ยังไม่ทำ] แทนกฎตกน้ำด้วยขอบเขตชั้นบรรยากาศดาวและโคโรนาดาวฤกษ์: การบินเฉียด Star-Corona เติมความร้อนอย่างรวดเร็วเพื่อให้ Fuel Scoop ดูดเชื้อเพลิงฟรี (ความเสี่ยงสูง) ส่วนการดำต่ำกว่าเพดาน Gas Giant/Ground Station จะเกิดแรงต้านผลักยานกลับขึ้นวงโคจรพร้อมเสีย Shield",
+        "placeholder": "Star corona and planetary atmosphere limits"
+      }
+    ]
+  },
+  {
+    "id": "mod_attributes_dict",
+    "title": "Ship, Reactor, Sensor & Pilot Attribute Dictionary",
+    "category": "Math & Systems",
+    "fields": [
+      {
+        "id": "f_hull_flight_kv",
+        "type": "key_value",
+        "label": "1.1 Ship Hull & Flight Attributes (ShipStats.cs + Hull Extensions)",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          { "key": "MaxSpeed (v_base) [มีในเกมแล้ว]", "value": "ShipStats._maxSpeed = 300 m/s หลัง rebalance สเกลจริง (ปกติ 300-700 -> Open Cap 1200+ m/s) • TargetSpeed = Throttle × MaxSpeed" },
+          { "key": "Acceleration (a_base) [มีในเกมแล้ว]", "value": "ShipStats._acceleration = 30 m/s^2 (ปกติ 30-84 -> Open Cap 180+ m/s^2) • ถูกลดทอนด้วย μ^0.85" },
+          { "key": "TurnRate (ω_base) [มีในเกมแล้ว]", "value": "ShipStats._turnRate = 20 deg/s (≈ 0.3491 rad/s; ปกติ 20-40 -> Open Cap 70+ deg/s) • ลดทอนด้วย μ^0.70" },
+          { "key": "MaxOrderRadius (R_order) [มีในเกมแล้ว]", "value": "ShipStats._maxOrderRadius = 10 km (ปกติ 10-25 km -> Open Cap 50 km+) • ระยะไกลสุดต่อ 1 Move Order" },
+          { "key": "OrbitRadius (R_orbit,base) [มีในเกมแล้ว]", "value": "ShipStats._orbitRadius = 1000 m (ปรับอัตโนมัติใน Ship.cs เป็น max(1000, TurnRadius × 1.2))" },
+          { "key": "DryMass (M_dry) [ออกแบบไว้ ยังไม่ทำ]", "value": "100 t (ช่วงตัวถัง 80-250 t) • ฐานคำนวณ Mass Ratio μ = M_dry / M_total" },
+          { "key": "CargoCap (C_cap) [ออกแบบไว้ ยังไม่ทำ]", "value": "3 Units (5 t/unit nominal = 15 t; ปกติ 3-16 -> Open Cap 40+ Units) • เกินได้ถึง 150% / 250%+ via Overcap" },
+          { "key": "ContractSlot & DataBufferSlots [ออกแบบไว้ ยังไม่ทำ]", "value": "ContractSlot = 1 Slot แยกไม่กิน Cargo • DataBufferSlots = 5 Slots (0 t) เก็บ Signal Report & Relay Clue" },
+          { "key": "WarpFuelCap (F_cap) [ออกแบบไว้ ยังไม่ทำ]", "value": "100 Cells (ปกติ 100-300 -> Open Cap 800+ Cells) • ใช้ข้ามระบบใน GalaxyMap (53.27 Cells Direct / 55.14 Cells Shortest 2-Hop ไป Z-10)" },
+          { "key": "MaxJumpRange (R_jump,base) [ออกแบบไว้ ยังไม่ทำ]", "value": "ShipStats._maxJumpRange = 35.0 map units (ปกติ 35.0-55.0 -> Open Cap 75.0+) • ระยะกระโดดสูงสุดต่อ Hop: R_jump,eff = R_jump,base × μ^0.50 × (1 + β_nav)" }
+        ]
+      },
+      {
+        "id": "f_reactor_sensor_kv",
+        "type": "key_value",
+        "label": "1.2 Reactor, Thermal, Sensor & Defense Attributes",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          { "key": "ReactorOutput (P_cap)", "value": "100 MW • เพดานจ่ายไฟปกติก่อนเข้าโหมด Reactor Overclock (ρ_reactor > 1.0)" },
+          { "key": "PowerDraw (P_draw)", "value": "72 MW (ฐานระบบ + ขับเคลื่อน) • อัตราส่วนโหลด ρ_reactor = P_draw / P_cap" },
+          { "key": "ThermalCap (H_cap)", "value": "100 HU (Heat Units) • ความจุความร้อนสูงสุดก่อน Thermal Runaway และ Forced Shutdown" },
+          { "key": "CoolingRate (C_dot_base)", "value": "6 HU/s • อัตราระบายความร้อนพื้นฐาน ปรับขึ้นลงด้วย Cooling Allocation w_C" },
+          { "key": "CurrentHeat (H) & H_base", "value": "H = 0 HU ตอนเทียบท่า • H_base = 4.5 HU/s ขณะบินปกติ -> ΔH = (H_dot_gen - C_dot_eff) × Δt" },
+          { "key": "BaseSignature (σ_base)", "value": "25 m • หน้าตัดสัญญาณพื้นฐาน ยิ่งสูงยิ่งโดนดักจับง่ายใน Low/Null-Sec" },
+          { "key": "SensorRange (R_scan)", "value": "80 m (Passive) / 180 m (เมื่อติด Basic Scanner Mk.I) • ระยะล็อกและสแกนสัญญาณ" },
+          { "key": "ScanBandwidth (B_scan)", "value": "10 MU/s (ฐาน) / 25 MU/s (Mk.I) • ความเร็วถอดรหัสข้อมูล (เช่น สัญญาณ 100 MU ใช้ 4 s)" },
+          { "key": "HullIntegrity (HP_hull)", "value": "100 HP • ลดลงจาก High-G Cargo Overcap Stress, Thermal Burn (>90% H_cap) หรือภัยในฉาก" },
+          { "key": "ShieldCap (HP_shield)", "value": "40 SP • เกราะดูดซับแรงกระแทก/รังสี ปิดชั่วคราวได้ในโหมด Cold-Drift Stealth" }
+        ]
+      },
+      {
+        "id": "f_pilot_soft_kv",
+        "type": "key_value",
+        "label": "1.3 Pilot Soft-Parameters (Margin & Precision Modifiers)",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          { "key": "PilotTuning (κ_tune ∈ [0.00, 0.30])", "value": "เพิ่มจากการบิน Manual Orbit/Throttle และจูนโมดูล • ให้โบนัสขับเคลื่อน β_tune = κ_tune × 0.50 (สูงสุด +15%)" },
+          { "key": "ThermalTolerance (κ_therm ∈ [0.00, 0.40])", "value": "เพิ่มจากการคุมความร้อนใกล้ Warning (70-95%) โดยไม่ Trip • เลื่อนจุดตัด H_crit,eff = H_cap × (1 + 0.25×κ_therm) (+10% max)" },
+          { "key": "RouteMemory (κ_route ∈ [0.00, 0.35])", "value": "เพิ่มจากการ Jump ซ้ำระหว่างคู่ระบบดาว • ลด Spool Time และประหยัดเชื้อเพลิง η_route = 1 - 0.30×κ_route (สูงสุด -10.5%)" },
+          { "key": "SalvagePrecision (κ_salv ∈ [0.00, 0.50])", "value": "เพิ่มจากการกู้ซาก/สแกนแม่นยำ • บวก Purity ที่เก็บได้ Δπ_find = +0.15×κ_salv และลดเวลากู้ซาก (1 - 0.40×κ_salv)" },
+          { "key": "TradeAffinity (κ_trade ∈ [0.00, 0.40])", "value": "เพิ่มจากการส่งสัญญาตรงเวลาและค้า Arbitrage • ลดภาษีท่า τ_s,eff = τ_s × (1 - 0.625×κ_trade) (สูงสุด -25%) และเปิด Shadow Contracts" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mod_damage_math",
+    "title": "Bidirectional Parameter Conversions, Power Matrix & Soft-Caps",
+    "category": "Math & Systems",
+    "fields": [
+      {
+        "id": "f_mass_flight_math",
+        "type": "textarea",
+        "label": "Forward & Inverse Mass <-> Flight & Jump Conversions",
+        "value": "ทิศทางไปหน้า (Mass -> Flight, Jump Range & Auto-Route):\n• M_total = M_dry + M_modules + M_cargo,eff  |  μ = M_dry / M_total ∈ (0, 1]\n• Cargo Overcap Weighting: M_cargo,eff = C_cap × 5 + max(0, U_cargo - C_cap) × 5 × 1.6\n• a_eff = a_base × μ^0.85 × (1 + β_thrust)\n• ω_eff = ω_base × μ^0.70 × (1 + β_rcs)  |  ω_eff,rad = ω_eff × π / 180\n• R_orbit,min (Canonical Dynamic Orbit) = max(R_orbit,base, 1.2 × v / ω_eff,rad) -> ที่ v = 300 m/s ได้ 1031.3 m ต้องลดความเร็ว ≤ v_safe = R_orbit,base × ω_eff,rad / 1.2 ≈ 290.9 m/s เพื่อวนวง 1000 m (สูตรเดียวกับ Ship.cs)\n• Galactic Jump & Multi-Hop Auto-Route: D_AB = √((X_B - X_A)^2 + (Y_B - Y_A)^2 + (Z_B - Z_A)^2)  |  R_jump,eff = R_jump,base × μ^0.50 × (1 + β_nav)  |  F_warp = F_base × D_AB × μ^-0.65 × η_drive  |  F_route = ∑(k=1..N_hops) F_base × D_{u_{k-1},u_k} × μ^-0.65 × η_drive × η_route(u_{k-1},u_k)\n• Edge Weight W_uv (เชื่อมเมื่อ D_uv ≤ R_jump,eff): Shortest = D_uv (GBZB-575 -> Z-10: 2 Hops 55.14 ผ่าน LPJZ-330[4, S=-0.8]) • Prefer Safe = D_uv × (1 + 8.0 × max(0, 0.5 - S_v)^2) (4 Hops 78.28 ผ่าน TIQX-101 -> VQCU-140 -> YJCT-632) • Prefer Less Secure = D_uv × (1 + 6.0 × max(0, S_v - 0.2)^2)\n• Autopilot [V] vs Chain-Jump [J]: Autopilot บิน Cruise 80% MaxSpeed, Spool Buffer +2.5s/hop, จุดออก Warp 10 km, ล็อก ρ_reactor ≤ 1.0 และตัดทันทีเมื่อ ThermalCrisis ≥ 90% หรือ Warp Scramble\n\nทิศทางย้อนกลับ (Inverse: งบเชื้อเพลิง/ความคล่องตัว -> เพดานบรรทุก):\n• หามวลสูงสุดที่ Jump ถึงด้วยเชื้อเพลิง F_avail: μ_min = (F_base × D_AB × η_drive / F_avail)^(1 / 0.65) -> M_cargo,max = M_dry × (1/μ_min - 1) - M_modules (เช่น เหลือ 56.0 Cells ไป Z-10 ระยะ 53.2719: μ_min = 0.9260 -> บรรทุกได้สูงสุด 7.99 t หรือ 1.60 Units)\n• หาแรงขับเสริมที่ต้องเร่งชดเชยเมื่อบรรทุกเต็ม 3/3 (μ = 0.8696): β_thrust,req = μ^-0.85 - 1 = +12.61%",
+        "placeholder": "Bidirectional mass, flight and warp fuel equations"
+      },
+      {
+        "id": "f_power_heat_sig_math",
+        "type": "textarea",
+        "label": "Power <-> Heat <-> Signature <-> Scanner & Warp Spool Chain",
+        "value": "ลูกโซ่พลังงาน-ความร้อน-การอำพราง-สแกนเนอร์:\n• H_dot_gen = H_dot_base × (0.35 + 0.65 × Throttle^2) + H_dot_modules + H_dot_overcap(Δρ)\n• H_dot_net = H_dot_gen - C_dot_base × M_cool(w_C)  |  θ = CurrentHeat / ThermalCap\n• Effective Signature: σ_eff = σ_base × (1 + 0.80×θ^1.5 + 0.45×Throttle^2 + 0.60×S_active) × SigMult(Δρ)\n• ระยะถูกตรวจจับ: R_detect = R_obs,scan × (σ_eff / 25)^0.75 (ตัวอย่าง: Overcap ρ=1.50 + θ=0.80 + Full Throttle + Active Scan -> σ_eff = 106.54 m = 4.26x!)\n• ประสิทธิภาพสแกนเนอร์ย้อนกลับ: R_scan,eff = R_scan,base × M_scan(w_S) × (1 - 0.25 × max(0, θ - 0.75) / 0.25) และ B_scan,eff = B_scan,base × M_scan(w_S) × G_overcap(Δρ_scan)\n\nCargo Capacity <-> Thrust Reserve <-> Warp Spool Time:\n• t_spool = 4.0 × (1 + 1.8×Δρ_cargo) × μ^-0.35 × M_thr(w_T)^-0.40\n• ปกติ 3/3 = 4.20 s -> Cargo Overcap 4.5/3 = 8.26 s • แก้เกม: ผัน w_T = 0.80 (M_thr = 1.5692) ย่นเหลือ 6.90 s หรือกด Emergency Jettison ตัดเวลาลงครึ่งหนึ่ง",
+        "placeholder": "Chained power, thermal, signature, scanner and spool conversions"
+      },
+      {
+        "id": "f_power_matrix_kv",
+        "type": "key_value",
+        "label": "3-Bus Real-Time Power Allocation Matrix (w_T + w_S + w_C = ρ_reactor)",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          { "key": "Formula (Normalized Exponents)", "value": "M_thr = (w_T / 0.40)^0.65  •  M_scan = (w_S / 0.30)^0.65  •  M_cool = (w_C / 0.30)^0.65  •  β_thrust = M_thr - 1" },
+          { "key": "Balanced Cruise (0.40, 0.30, 0.30)", "value": "ρ = 1.00 • M_thr = 1.00x • M_scan = 1.00x • M_cool = 1.00x • H_dot_overcap = 0.00 / SigMult = 1.00x" },
+          { "key": "Cold-Drift Stealth (0.10, 0.35, 0.55)", "value": "ρ = 1.00 • M_thr = 0.41x • M_scan = 1.11x • M_cool = 1.48x • ใช้ลอบผ่าน Low/Null-Sec ลดความร้อนต่ำสุด" },
+          { "key": "Deep-Scan Lock (0.20, 0.60, 0.20)", "value": "ρ = 1.00 • M_thr = 0.64x • M_scan = 1.57x • M_cool = 0.77x • วน Orbit สแกนเร็วขึ้น +57%" },
+          { "key": "Interceptor Burn (0.70, 0.10, 0.20)", "value": "ρ = 1.00 • M_thr = 1.44x • M_scan = 0.49x • M_cool = 0.77x • เร่งหนี/ไล่กวดโดยไม่เปิด Overcap" },
+          { "key": "Overcap Sprint (0.70, 0.25, 0.40)", "value": "ρ = 1.35 • M_thr = 1.44x (+Overcap) • M_scan = 0.89x • M_cool = 1.21x • +5.92 HU/s / SigMult 1.31x (หน้าต่าง 22.6 วิ)" }
+        ]
+      },
+      {
+        "id": "f_soft_caps_kv",
+        "type": "key_value",
+        "label": "Soft-Caps, Diminishing Returns & Thermal/Maintenance Limits",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          { "key": "Speed Bonus Soft-Cap (+60% start)", "value": "Δv_eff = 1.80 × (1 - e^(-Δv_raw / 1.80)) • เพดาน +180% (Open Cap +300%)" },
+          { "key": "Signature Stealth Floor (-40% start)", "value": "σ_min,eff = σ_base × max(0.25, 1 / (1 + Σ R_stealth)) • ไม่ต่ำกว่า 25% (6.25 m)" },
+          { "key": "Cooling Multiplier Soft-Cap (2.5x start)", "value": "C_dot_eff = C_dot_base × (1 + (3.5 × B_cool) / (B_cool + 2.5)) • เพดานปกติ 4.5x / Open Cap Cryo-Loop" },
+          { "key": "Sensor Range Soft-Cap (300 m start)", "value": "R_scan,eff = R_base + 420 × ln(1 + Bonus_R) • เพดาน ~900 m (Open Cap 2.0 km+)" },
+          { "key": "Armor / Shield Mitigation (50% start)", "value": "DR = Armor / (Armor + 100) • Asymptotic เข้าใกล้ 80% ไม่มีวันเป็นอมตะ 100%" },
+          { "key": "Thermal Runaway Zones (θ = H / H_cap)", "value": "0-70% Nominal -> 70-90% Caution (Warp Lock ที่ ≥85%) -> 90-100% Critical Burn (2.0×(θ-0.90)×10 HP/s) -> >100% Thermal Trip (ตัด Overcap 6.0 s, Throttle 0.25)" },
+          { "key": "Maintenance Repair Sink", "value": "RepairCost_wear = C_hull,unit × ΔHP_lost + Σ 1.5 Cr/s × (Δρ)^2 × Δt (เช่น ρ=1.35 นาน 20 s เสีย 3.68 Cr; ρ=2.20 นาน 20 s เสีย 43.20 Cr)" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mod_overcap_system",
+    "title": "Unified Overcap System (Ship, Cargo, Purity) & 5 Worked Loadouts",
+    "category": "Math & Systems",
+    "fields": [
+      {
+        "id": "f_ship_overcap_rules",
+        "type": "textarea",
+        "label": "Ship Overcap Rules (Mid-Game 100%-150% vs Open Cap 150%-250%+)",
+        "value": "นิยาม: ρ = Current / Cap และ Δρ = max(0, ρ - 1.0)\n• ช่วง Normal: ρ ≤ 1.00 (Δρ = 0)  |  Mid-game Overcap: 1.00 < ρ ≤ 1.50 (Δρ ≤ 0.50)  |  Open Cap Endgame: 1.50 < ρ ≤ 2.50+ (Δρ ≤ 1.50+)\n• Unified Curves: G_overcap(Δρ) = 1 + 0.75 × (Δρ)^0.80  |  H_dot_overcap(Δρ) = H_base × (e^(2.4×Δρ) - 1)  |  SigMult(Δρ) = 1 + 2.5 × (Δρ)^2\n\n4 รูปแบบ Ship Overcap:\n1) Reactor Overclock: ดึงไฟเกิน ReactorOutput (100 MW) ปลุกกำลัง G_overcap แลกความร้อน Exponential\n2) Engine Overburn: ผัน Overcap ลงแรงขับ β_thrust = G_overcap - 1, β_rcs = 0.5×(G_overcap - 1), v_eff = v_base × (1 + 0.5×(G_overcap - 1))\n3) Module Slot Overdrive: เร่ง Bandwidth/Power เกินพิกัดช่องติดตั้ง (เสื่อมสภาพเร็วขึ้น ×(1 + 4×Δρ^2))\n4) Cargo Overloading (1.0 < ρ_cargo ≤ 1.50 / 2.50+): น้ำหนักส่วนเกินถ่วง ×1.6, Warp Spool ×(1 + 1.8×Δρ_cargo), และตรวจ High-G Turn Hull Stress เมื่อ G_turn = (v × ω_eff,rad)/9.81 > G_limit = 1.05/(1 + Δρ_cargo) -> เสียหาย 2.5×Δρ_c×(G_turn/G_limit - 1) HP/s (ที่ ρ_c = 1.50 & v = 300 m/s: G_turn = 9.03G > G_limit 6.22G โดน 0.56 HP/s จนกว่าจะลดความเร็ว ≤ 206.7 m/s)",
+        "placeholder": "Ship overcap curves, 4 modes, and high-G stress rules"
+      },
+      {
+        "id": "f_overcap_sweep_kv",
+        "type": "key_value",
+        "label": "Unified Overcap Curve Sweep (H_base = 4.5 HU/s, Cooling = 6 HU/s, Cap = 100 HU)",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          { "key": "ρ = 1.00 (Normal, Δρ = 0.00)", "value": "G = 1.0000x • H_dot_overcap = +0.00 HU/s (Total 4.50) • SigMult = 1.0000x • ไม่สะสมความร้อน (Net -1.50/s)" },
+          { "key": "ρ = 1.15 (Mid Mild, Δρ = 0.15)", "value": "G = 1.1644x • H_dot_overcap = +1.95 HU/s (Total 6.45) • SigMult = 1.0563x • ถึง 100 HU ใน 222.2 s" },
+          { "key": "ρ = 1.25 (Mid Standard, Δρ = 0.25)", "value": "G = 1.2474x • H_dot_overcap = +3.70 HU/s (Total 8.20) • SigMult = 1.1563x • ถึง 100 HU ใน 45.5 s" },
+          { "key": "ρ = 1.35 (Mid High, Δρ = 0.35)", "value": "G = 1.3238x • H_dot_overcap = +5.92 HU/s (Total 10.42) • SigMult = 1.3063x • ถึง 100 HU ใน 22.6 s" },
+          { "key": "ρ = 1.50 (Mid Cap, Δρ = 0.50)", "value": "G = 1.4308x • H_dot_overcap = +10.44 HU/s (Total 14.94) • SigMult = 1.6250x • ถึง 100 HU ใน 11.2 s" },
+          { "key": "ρ = 1.80 (Open Cap I, Δρ = 0.80)", "value": "G = 1.6274x • H_dot_overcap = +26.19 HU/s (Total 30.69) • SigMult = 2.6000x • 4.05 s (ต้องติด Cooling เสริม)" },
+          { "key": "ρ = 2.20 (Open Cap II, Δρ = 1.20)", "value": "G = 1.8678x • H_dot_overcap = +75.66 HU/s (Total 80.16) • SigMult = 4.6000x • 1.35 s (ต้องใช้ Cryo-Loop)" },
+          { "key": "ρ = 2.50 (Open Cap Extreme, Δρ = 1.50)", "value": "G = 2.0374x • H_dot_overcap = +160.19 HU/s (Total 164.69) • SigMult = 6.6250x • 0.63 s (Pulse Burst เฉพาะกิจ)" }
+        ]
+      },
+      {
+        "id": "f_purity_overcap_kv",
+        "type": "key_value",
+        "label": "Resource Purity Overcap (π ∈ [1.0, 2.0] — Refining & Multipliers)",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          { "key": "Refining & Yield Formulas", "value": "π_out = min(2.0, π_in + 0.25×(1 + 0.12×(T_s - 1))) • StatBonusMult = 1 + 0.6×(π - 1) • SaleValueMult = π^1.35" },
+          { "key": "π = 1.00 (100% Standard)", "value": "StatBonus = 1.0000x (+0.0%) • SaleMult = 1.0000x • Sensor Core = 40.00 Cr • Scanner = 25.00 MU/s" },
+          { "key": "π = 1.25 (125% Refined)", "value": "StatBonus = 1.1500x (+15.0%) • SaleMult = 1.3515x • Sensor Core = 54.06 Cr • Scanner = 28.75 MU/s" },
+          { "key": "π = 1.50 (150% Compressed)", "value": "StatBonus = 1.3000x (+30.0%) • SaleMult = 1.7287x • Sensor Core = 69.15 Cr • Scanner = 32.50 MU/s" },
+          { "key": "π = 1.75 (175% Super-Pure)", "value": "StatBonus = 1.4500x (+45.0%) • SaleMult = 2.1286x • Sensor Core = 85.14 Cr • Scanner = 36.25 MU/s" },
+          { "key": "π = 2.00 (200% Max Overcap)", "value": "StatBonus = 1.6000x (+60.0%) • SaleMult = 2.5491x • Sensor Core = 101.96 Cr • Scanner = 40.00 MU/s" }
+        ]
+      },
+      {
+        "id": "f_worked_loadouts_kv",
+        "type": "key_value",
+        "label": "5 Worked Ship Loadouts (Verified vs GBZB-575 -> Z-10 [53.27u] & FBQZ-441 [14.56u])",
+        "value": "",
+        "placeholder": "",
+        "pairs": [
+          { "key": "S1: Tier 0 StandardShip ตัวเปล่า (0/3)", "value": "M_total = 100.00 t • μ = 1.0000 • v_eff = 300.00 m/s • a_eff = 30.00 m/s^2 • ω_eff = 20.00 deg/s (0.3491 rad/s) • R_orbit,min = 1031.3 m (v_safe ≤ 290.9 m/s ที่วง 1000 m) • G_overcap = 1.0000x • H_dot_overcap = 0.00 HU/s • SigMult = 1.0000x • Spool = 4.00 s • R_jump,eff = 35.00 u (454/1,000 ระบบ) • Route Z-10 = 2 Hops (55.14 u) -> F_route(Shortest) = 55.14 Cells / F_route(Safe 78.28 u) = 78.28 Cells | F_warp(FBQZ) = 14.56 Cells" },
+          { "key": "S2: Tier 0 บรรทุกเต็ม (3/3 = 15 t)", "value": "M_total = 115.00 t • μ = 0.8696 • v_eff = 300.00 m/s • a_eff = 26.64 m/s^2 • ω_eff = 18.14 deg/s (0.3165 rad/s) • R_orbit,min = 1137.3 m (v_safe ≤ 263.8 m/s) • G_overcap = 1.0000x • H_dot_overcap = 0.00 HU/s • SigMult = 1.0000x • Spool = 4.20 s • R_jump,eff = 32.64 u • Route Z-10 = 2 Hops (55.14 u) -> F_route(Shortest) = 60.38 Cells / F_route(Safe) = 85.72 Cells | F_warp(FBQZ) = 15.94 Cells" },
+          { "key": "S3: Cargo Overcap (4.5/3, ρ_c = 1.50)", "value": "M_total = 127.00 t (raw 122.5 t, ส่วนเกิน 7.5×1.6=12 t) • μ = 0.7874 • v_eff = 300.00 m/s • a_eff = 24.48 m/s^2 • ω_eff = 16.92 deg/s (0.2953 rad/s) • R_orbit,min = 1219.2 m (v_safe ≤ 246.1 m/s) • G_overcap = 1.0000x • H_dot_overcap = 0.00 HU/s (Total 4.50) • SigMult = 1.0000x • Spool = 1.90x (8.26 s) • R_jump,eff = 31.06 u (ช่วงหด Re-plot 3 Hops: 0->2->4->10 = 67.82 u!) -> F_route(3-Hop) = 79.22 Cells / F_route(Safe) = 91.44 Cells | F_warp(FBQZ) = 17.00 Cells" },
+          { "key": "S4: Reactor Overcap (ρ_r = 1.35 + Engine Boost)", "value": "M_total = 117.00 t (Dry 100 + Scanner 2 + Cargo 15) • μ = 0.8547 • v_eff = 348.57 m/s • a_eff = 34.75 m/s^2 • ω_eff = 20.82 deg/s (0.3634 rad/s) • R_orbit,min = 1151.1 m (v_safe ≤ 302.8 m/s) • G_overcap = 1.3238x • H_dot_overcap = 5.92 HU/s (Total 10.42) • SigMult = 1.3063x • Spool = 3.78 s (Boost) • R_jump,eff = 36.02 u (β_nav=0.1133) -> 2 Hops (55.14 u) F_route = 61.06 Cells / F_route(Safe) = 86.69 Cells | F_warp(FBQZ) = 16.12 Cells" },
+          { "key": "S5: Open Cap Tier (Deep-Rim Mk.IV, ρ_r = 2.20)", "value": "M_total = 205.00 t (Dry 160 + Mod 25 + Cargo 20, R_jump,base=50, β_nav=0.5637, η_drive=0.75, H_base=8.0) • μ = 0.7805 • v_eff = 630.91 m/s • a_eff = 63.55 m/s^2 • ω_eff = 28.93 deg/s (0.5050 rad/s) • R_orbit,min = 1499.3 m (v_safe ≤ 505.0 m/s ที่วง 1200 m) • G_overcap = 1.8678x • H_dot_overcap = 134.51 HU/s (Total 142.51) • SigMult = 4.6000x • Spool = 3.40 s (Boost) • R_jump,eff = 69.07 u (≥65 ถึง 1,000/1,000 ระบบ!) -> 1 Hop ตรง (53.27 u) F_route = 46.94 Cells | F_warp(FBQZ) = 12.82 Cells" }
+        ]
+      }
+    ]
+  }
+]

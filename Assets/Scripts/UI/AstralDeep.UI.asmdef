@@ -1,0 +1,11 @@
+{
+    "name": "AstralDeep.UI",
+    "rootNamespace": "AstralDeep.UI",
+    "references": [
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "AstralDeep.Core"
+    ],
+    "autoReferenced": true
+}

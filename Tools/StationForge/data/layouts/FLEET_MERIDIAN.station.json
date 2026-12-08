@@ -1,0 +1,121 @@
+{
+ "version": 1,
+ "name": "Meridian Carrier",
+ "description": "สถานีเคลื่อนที่: เครื่องยนต์ท้าย อู่กลาง คลังสินค้าขนาบข้าง สะพานเดินเรือด้านบน",
+ "seed": 0,
+ "settings": {
+  "tier": "L",
+  "allowAdapters": true,
+  "theme": "mixed"
+ },
+ "nodes": [
+  {
+   "id": "n0",
+   "part": "PART_FLEET_DRIVE_BLOCK"
+  },
+  {
+   "id": "n1",
+   "part": "PART_DOCK_HANGAR_L",
+   "parent": "n0",
+   "parentSocket": "FrontMount",
+   "socket": "Rear",
+   "roll": 0
+  },
+  {
+   "id": "n2",
+   "part": "PART_UTIL_CARGO_VAULT",
+   "parent": "n1",
+   "parentSocket": "Left",
+   "socket": "Rear",
+   "roll": 0
+  },
+  {
+   "id": "n3",
+   "part": "PART_UTIL_RADIATOR",
+   "parent": "n2",
+   "parentSocket": "Front",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n4",
+   "part": "PART_UTIL_CARGO_VAULT",
+   "parent": "n1",
+   "parentSocket": "Right",
+   "socket": "Rear",
+   "roll": 0
+  },
+  {
+   "id": "n5",
+   "part": "PART_UTIL_RADIATOR",
+   "parent": "n4",
+   "parentSocket": "Front",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n6",
+   "part": "PART_CORE_HUB_S",
+   "parent": "n1",
+   "parentSocket": "Top",
+   "socket": "Bottom",
+   "roll": 0
+  },
+  {
+   "id": "n7",
+   "part": "PART_UTIL_SPIRE_COMMS",
+   "parent": "n6",
+   "parentSocket": "Top",
+   "socket": "Base",
+   "roll": 0
+  },
+  {
+   "id": "n8",
+   "part": "PART_DOCK_PAD_S",
+   "parent": "n6",
+   "parentSocket": "North",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n9",
+   "part": "PART_DOCK_PAD_M",
+   "parent": "n6",
+   "parentSocket": "South",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n10",
+   "part": "PART_ARM_TRUSS",
+   "parent": "n6",
+   "parentSocket": "East",
+   "socket": "Root",
+   "roll": 0
+  },
+  {
+   "id": "n11",
+   "part": "PART_UTIL_FUEL_SILO",
+   "parent": "n10",
+   "parentSocket": "Tip",
+   "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n12",
+   "part": "PART_ARM_TRUSS",
+   "parent": "n6",
+   "parentSocket": "West",
+   "socket": "Root",
+   "roll": 0
+  },
+  {
+   "id": "n13",
+   "part": "PART_UTIL_FUEL_SILO",
+   "parent": "n12",
+   "parentSocket": "Tip",
+   "socket": "Mount",
+   "roll": 0
+  }
+ ]
+}

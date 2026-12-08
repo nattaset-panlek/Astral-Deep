@@ -1,0 +1,29 @@
+{
+    "name": "AstralDeep.Editor",
+    "rootNamespace": "AstralDeep.Editor",
+    "references": [
+        "AstralDeep.UI",
+        "Unity.TextMeshPro",
+        "AstralDeep.Core",
+        "AstralDeep.Data",
+        "AstralDeep.Ships",
+        "AstralDeep.GalaxyMap",
+        "AstralDeep.SystemView",
+        "AstralDeep.Sandbox",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
