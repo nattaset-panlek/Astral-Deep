@@ -18,6 +18,7 @@ namespace AstralDeep.SystemView
         [SerializeField] private Button _approach;
         [SerializeField] private Button _orbit;
         [SerializeField] private Button _warp;
+        [SerializeField] private Button _jump;
         [SerializeField] private Button _focus;
         [SerializeField] private Button _stop;
         [SerializeField] private TMP_Text _stopLabel;
@@ -47,6 +48,7 @@ namespace AstralDeep.SystemView
             _orbit.onClick.AddListener(() => Choose(FlightCommand.Orbit));
             _warp.onClick.AddListener(() => Choose(FlightCommand.Warp));
             _focus.onClick.AddListener(() => Choose(FlightCommand.Focus));
+            _jump.onClick.AddListener(() => Choose(FlightCommand.Jump));
             _stop.onClick.AddListener(() => Choose(FlightCommand.Stop));
             Hide();
         }
@@ -62,6 +64,7 @@ namespace AstralDeep.SystemView
             _orbit.gameObject.SetActive(!isWarping && (target == null || target.Allows(FlightCommand.Orbit)));
             _warp.gameObject.SetActive(!isWarping && target != null && target.Allows(FlightCommand.Warp));
             _focus.gameObject.SetActive(target != null && target.Allows(FlightCommand.Focus));
+            _jump.gameObject.SetActive(!isWarping && target is JumpPoint);
             _stop.gameObject.SetActive(true);
             _stopLabel.text = isAligning ? "Cancel warp" : isWarping ? "Exit warp" : "Stop ship";
             Open(point, title);
@@ -70,7 +73,7 @@ namespace AstralDeep.SystemView
         /// <summary>Opens for a target in a system that is only looked at: there is no ship to command.</summary>
         public void ShowFocusOnly(Vector2 point, string title)
         {
-            foreach (Button command in new[] { _approach, _orbit, _warp, _stop })
+            foreach (Button command in new[] { _approach, _orbit, _warp, _jump, _stop })
                 command.gameObject.SetActive(false);
             _focus.gameObject.SetActive(true);
             Open(point, title);

@@ -19,11 +19,12 @@
 | ที่ | มีอะไร |
 |---|---|
 | `Data/Item.json` | คำนิยาม item ทุกชนิด รวมยาน (ชื่อ ราคา `storage` `cargoUnits` `maxStack`) |
-| `Data/Ship.json` | ต่อยาน (id เดียวกับ item): mesh, texture, สีหน้าต่าง, `hullPoints`, `flight`, `slots`, `starterModules` |
+| `Data/Ship.json` | ต่อยาน (id เดียวกับ item): mesh, texture, สีหน้าต่าง, `hullPoints`, `flight`, `slots`, `starterModules`, `thrusters` (`position` = กลางปาก thruster ใน space ของ mesh หน่วยเมตร +Z คือหัวยาน, `width`, `height`, `length` ของเปลว) |
 | `Data/Scripts/Items/`, `Ships/`, `Session/` | คลาสข้อมูลล้วน |
 | `Core/Scripts/Items/` | `GameData`, `PlayerCommands`, `ItemContainer` (กฎทั้งหมดอยู่ที่นี่) |
 | `Core/Scripts/Save/` | `GameSessionState`, `SavePersistenceService` |
 | `Addressable/Ships/Ship_Surface.mat` | material เดียวของยานทุกลำ |
+| `Addressable/Ships/Ship_Thruster.mat` | material เดียวของเปลว thruster (สี, Power, Softness) |
 
 (path เขียนแบบเดิมก่อนจัดโฟลเดอร์ 2026-12-08: สคริปต์อยู่ `Assets/Scripts/<Module>/`, JSON อยู่ `Assets/Addressable/Data/`)
 

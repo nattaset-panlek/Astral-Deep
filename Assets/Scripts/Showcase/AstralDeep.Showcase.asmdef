@@ -1,0 +1,29 @@
+{
+    "name": "AstralDeep.Showcase",
+    "rootNamespace": "AstralDeep.Showcase",
+    "references": [
+        "AstralDeep.Core",
+        "AstralDeep.Data",
+        "AstralDeep.GalaxyMap",
+        "AstralDeep.SystemView",
+        "AstralDeep.Ships",
+        "AstralDeep.UI",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.Mathematics",
+        "Unity.InputSystem",
+        "Unity.Recorder",
+        "Unity.Recorder.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

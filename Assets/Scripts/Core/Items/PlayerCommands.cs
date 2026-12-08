@@ -15,6 +15,7 @@ namespace AstralDeep.Core
         /// <summary>A hold takes this much over its capacity (GDD 01, cargo overloading).</summary>
         private const double OverloadLimit = 1.5;
         private const string CargoStat = "cargoCap";
+        private const string JumpStat = "maxJumpRange";
         #endregion
 
         #region State
@@ -149,17 +150,18 @@ namespace AstralDeep.Core
             (IReadOnlyList<ItemInstance>)Owned(shipInstanceId)?.Modules ?? Array.Empty<ItemInstance>();
 
         /// <summary>Cargo units the ship carries without overloading, from its modules.</summary>
-        public int CargoCapacity(int shipInstanceId)
+        public int CargoCapacity(int shipInstanceId) => (int)Fitted(shipInstanceId, CargoStat, 0d);
+
+        /// <summary>Longest lane the ship jumps with its modules and what it carries, in map units; 0 for no such ship.</summary>
+        public float JumpRange(int shipInstanceId)
         {
-            ModuleEffect[] effects = ModulesOf(shipInstanceId)
-                .SelectMany(fitted => (Database.GetItem(fitted.ItemId) as ModuleItem)?.Effects
-                    ?? Enumerable.Empty<ModuleEffect>())
-                .Where(effect => effect.Stat == CargoStat)
-                .ToArray();
-            double capacity = effects.Where(effect => effect.Mode != "multiply").Sum(effect => effect.Value);
-            foreach (ModuleEffect effect in effects.Where(effect => effect.Mode == "multiply"))
-                capacity *= effect.Value;
-            return (int)capacity;
+            ItemInstance ship = Owned(shipInstanceId);
+            ShipDefinition definition = ship == null ? null : _ships.Get(ship.ItemId);
+            if (definition == null)
+                return 0f;
+
+            double cargo = ship.Cargo?.Sum(held => (Database.GetItem(held.ItemId)?.MassT ?? 0d) * held.Quantity) ?? 0d;
+            return JumpMath.Range(Fitted(shipInstanceId, JumpStat, definition.JumpRange), definition.DryMassT, cargo);
         }
 
         /// <summary>
@@ -226,6 +228,20 @@ namespace AstralDeep.Core
         #endregion
 
         #region Private Methods
+        // A ship's own value with its modules on top: all adds first, then the multipliers.
+        private double Fitted(int shipInstanceId, string stat, double value)
+        {
+            ModuleEffect[] effects = ModulesOf(shipInstanceId)
+                .SelectMany(fitted => (Database.GetItem(fitted.ItemId) as ModuleItem)?.Effects
+                    ?? Enumerable.Empty<ModuleEffect>())
+                .Where(effect => effect.Stat == stat)
+                .ToArray();
+            value += effects.Where(effect => effect.Mode != "multiply").Sum(effect => effect.Value);
+            foreach (ModuleEffect effect in effects.Where(effect => effect.Mode == "multiply"))
+                value *= effect.Value;
+            return value;
+        }
+
         private ItemInstance Owned(int instanceId) =>
             _player.Inventory.Items.Find(held => held.InstanceId == instanceId);
 

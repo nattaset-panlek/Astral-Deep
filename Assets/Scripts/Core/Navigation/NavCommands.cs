@@ -11,6 +11,7 @@ namespace AstralDeep.Core
         private readonly NavRouteState _state;
         private readonly GalaxyDatabase _database;
         private readonly GalaxyLanes _lanes;
+        private readonly Func<float> _range;
         #endregion
 
         #region Properties
@@ -25,6 +26,16 @@ namespace AstralDeep.Core
         /// <summary>How many jumps of the set route are behind the pilot.</summary>
         public int JumpsDone => _state.ActiveRoute == null ? 0 : Math.Max(0, Array.IndexOf(_state.ActiveRoute, Here));
 
+        /// <summary>The system the next jump of the route goes to, or -1.</summary>
+        public int NextHop => _state.ActiveRoute != null && JumpsDone + 1 < _state.ActiveRoute.Length ? _state.ActiveRoute[JumpsDone + 1] : -1;
+
+        /// <summary>Longest lane the flown ship can take now, in map units.</summary>
+        public float JumpRange => _range?.Invoke() ?? float.PositiveInfinity;
+
+        /// <summary>False without a next hop, or when the ship (heavier or another one since the route was set) falls short.</summary>
+        public bool CanJump => NextHop >= 0
+            && UnityEngine.Vector3.Distance(_database.Get(Here).MapPosition, _database.Get(NextHop).MapPosition) <= JumpRange;
+
         public RoutePreference Preference => _state.Preference;
         public IReadOnlyList<int> Marked => _state.Marked;
         /// <summary>Latest visit first.</summary>
@@ -38,8 +49,9 @@ namespace AstralDeep.Core
 
         #region Construction
         /// <summary>Forgets saved systems the galaxy does not have.</summary>
-        public NavCommands(NavRouteState state, GalaxyDatabase database, GalaxyLanes lanes)
+        public NavCommands(NavRouteState state, GalaxyDatabase database, GalaxyLanes lanes, Func<float> range = null)
         {
+            _range = range;
             _state = state;
             _database = database;
             _lanes = lanes;
@@ -54,10 +66,10 @@ namespace AstralDeep.Core
 
         #region Public API
         /// <summary>The way from here by the player's preference, both ends included. Empty when there is none.</summary>
-        public List<int> PathTo(int system) => _lanes.FindPath(_database.Galaxies, Here, system, _state.Preference);
+        public List<int> PathTo(int system) => _lanes.FindPath(_database.Galaxies, Here, system, _state.Preference, JumpRange);
 
         /// <summary>The jumps of <see cref="PathTo"/> for every system.</summary>
-        public int[] JumpsFromHere() => _lanes.PathJumps(_database.Galaxies, Here, _state.Preference);
+        public int[] JumpsFromHere() => _lanes.PathJumps(_database.Galaxies, Here, _state.Preference, JumpRange);
 
         /// <summary>Sets the route from here. False: the pilot is already there, or there is no way.</summary>
         public bool SetDestination(int system)

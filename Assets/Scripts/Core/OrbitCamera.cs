@@ -52,6 +52,7 @@ namespace AstralDeep.Core
         #region State
         private Vector3 _pivot;
         private float _yaw;
+        private float? _glideYaw;
         private float _pitch;
         private float _logZoomStep;
         private float _targetDistance = -1f;
@@ -86,6 +87,7 @@ namespace AstralDeep.Core
             if (command.IsLooking)
             {
                 _glidePitch = null;
+                _glideYaw = null;
                 _yaw += command.Look.x * LookScale * _rotateSensitivity;
                 _pitch = Mathf.Clamp(_pitch - command.Look.y * LookScale * _rotateSensitivity, _pitchMin, _pitchMax);
             }
@@ -95,6 +97,13 @@ namespace AstralDeep.Core
                 _pitch = Mathf.Lerp(_pitch, pitch, 1f - Mathf.Exp(-_focusSpeed * deltaTime));
                 if (Mathf.Abs(_pitch - pitch) < 0.05f)
                     _glidePitch = null;
+            }
+
+            if (_glideYaw is float yaw)
+            {
+                _yaw = Mathf.LerpAngle(_yaw, yaw, 1f - Mathf.Exp(-_focusSpeed * deltaTime));
+                if (Mathf.Abs(Mathf.DeltaAngle(_yaw, yaw)) < 0.05f)
+                    _glideYaw = null;
             }
 
             float scroll = Mathf.Clamp(command.Zoom, -1f, 1f);
@@ -149,6 +158,9 @@ namespace AstralDeep.Core
             _logZoomStep = step;
         }
 
+        /// <summary>Eases round to look along this heading, until the player looks.</summary>
+        public void TurnTo(float yaw) => _glideYaw = yaw;
+
         /// <summary>Eases to a distance, and to a pitch if given, until the player zooms or looks. Needs logarithmic zoom.</summary>
         public void GlideTo(float distance, float? pitch = null)
         {
@@ -157,8 +169,13 @@ namespace AstralDeep.Core
         }
 
         /// <summary>Like <see cref="GlideTo"/>, at once.</summary>
-        public void JumpTo(float distance, float pitch)
+        public void JumpTo(float distance, float pitch, float? yaw = null)
         {
+            if (yaw.HasValue)
+            {
+                _yaw = yaw.Value;
+                _glideYaw = null;
+            }
             GlideTo(distance);
             _distance = _targetDistance;
             _pitch = Mathf.Clamp(pitch, _pitchMin, _pitchMax);

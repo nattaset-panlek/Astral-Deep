@@ -8,6 +8,7 @@ using AstralDeep.UI;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
 
 namespace AstralDeep.SystemView
 {
@@ -15,12 +16,12 @@ namespace AstralDeep.SystemView
     /// Owns local flight and the read-only view of a galaxy picked from the map.
     /// Reads input and hands it to the <see cref="PlayerPilot"/> or the <see cref="WarpController"/>; the camera follows the ship.
     /// Keeps the scene near the ship (<see cref="SystemSpace"/>) and draws stars and planets through a second, scaled-space camera.
-    /// C toggles cruise, G warp.
+    /// C toggles cruise, G warp, J jumps to the next system of the route.
     /// Middle-drag or the menu's Focus moves the camera off the ship; X brings it back. O places an orbit. Orders are always given from the ship. M opens the map. Esc cancels an order or opens the flight interface settings.
     /// Sits on the always-active [SystemView] root and switches its Content child on and off.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class SystemViewMode : MonoBehaviour, IGameMode, IUIConsumer, ILoadsAssets
+    public sealed partial class SystemViewMode : MonoBehaviour, IGameMode, IUIConsumer, ILoadsAssets
     {
         #region Constants
         /// <summary>Extra metres past the safe distance a warp stops at, chosen with keys 1-4.</summary>
@@ -60,6 +61,8 @@ namespace AstralDeep.SystemView
         private OrbitGizmo _orbitGizmo;
         [SerializeField, Tooltip("Base camera that only sees the builder's scaled-space layer.")]
         private Camera _scaledCamera;
+        [SerializeField, Tooltip("Streaks, stretched sky and camera shake while warping.")]
+        private WarpEffect _warpEffect;
         [SerializeField, Tooltip("Lights the ship; turned to shine from the star while in a system.")]
         private Light _sunLight;
         [SerializeField] private PlayerPilot _pilot;
@@ -84,6 +87,7 @@ namespace AstralDeep.SystemView
         [NonSerialized] private ShipDefinition _shipData;
         [NonSerialized] private Mesh _shipMesh;
         [NonSerialized] private Material _shipMaterial;
+        [NonSerialized] private Material _thrusterMaterial;
         [NonSerialized] private Texture2D _shipBase, _shipDecoration, _shipPanels, _shipGlow;
         [NonSerialized] private bool _hasSkin;
         [NonSerialized] private Texture2D _skinBase;
@@ -162,6 +166,16 @@ namespace AstralDeep.SystemView
             if (!_isActive || _manager.Loading.IsLoading || _manager.KeyCapture.BlocksInput)
                 return;
 
+            // Nothing can be ordered while a rift is open; only the camera stays free.
+            if (_rift != null)
+            {
+                if (_rift.IsClosed && _isArriving)
+                    FinishArrival();
+                else if (_rift.IsClosed)
+                    FinishJump();
+                return;
+            }
+
             // A modal takes Esc before the flight does.
             bool isCancelPressed = _input.Cancel.WasPressedThisFrame() && !_ui.TryConsumeBack();
             // The game stops behind the menu; only Esc is read, and it closes Settings before the menu.
@@ -237,8 +251,22 @@ namespace AstralDeep.SystemView
             if (_input.Interact.WasPressedThisFrame() && !_pilot.IsOrdering && !_warp.IsActive)
                 _contextHud.Interact();
 
+            if (_input.Jump.WasPressedThisFrame())
+                TryJump();
+            if (_rift != null)
+                return;
+            if (_isJumpPending && _input.FollowShip.WasPressedThisFrame())
+            {
+                CancelWarp();
+                ShowMessage("Jump cancelled");
+            }
             ReadWarpInput();
             _warp.Tick(Time.deltaTime);
+            if (_isJumpPending && !_warp.IsActive)
+            {
+                BeginJump();
+                return;
+            }
             if (_warp.IsActive || _input.OrderMove.WasPressedThisFrame())
                 EndOrbitOrder();
             if (_warp.IsActive)
@@ -292,7 +320,13 @@ namespace AstralDeep.SystemView
                 double distance = math.max(0d, math.length(target.Position - fromStar) - target.Radius);
                 _contextHud.ShowSystemTargets(_scaledCamera, _targets, _cameraPosition, _isTracking ? _targetIndex : -1, DistanceUnits.Format(distance));
             }
-            bool showStatus = _warp.IsActive || _ship.IsCruiseOn || _orbitOrder != null || _freeFocus.HasValue || Time.unscaledTime < _showStatusUntil;
+            if (_rift != null)
+            {
+                _hud.ShowStatus(new FlightStatus(_manager.Database.Get(_jumpTo).Name) { Verb = "Lacuna Drive" });
+                _hud.ShowLocked(null);
+                return;
+            }
+            bool showStatus = IsJumpPointSelected || _warp.IsActive || _ship.IsCruiseOn || _orbitOrder != null || _freeFocus.HasValue || Time.unscaledTime < _showStatusUntil;
             _hud.ShowStatus(showStatus ? DescribeStatus() : null);
             _hud.ShowLocked(_lockedPoint.HasValue ? _space.ToLocal(_lockedPoint.Value) : null);
         }
@@ -349,6 +383,7 @@ namespace AstralDeep.SystemView
                 ?? throw new InvalidOperationException($"{nameof(SystemViewMode)}: Ship.json has no ship '{id}'.");
             _shipMesh = await scope.LoadAsync<Mesh>(_shipData.Mesh);
             _shipMaterial = await scope.LoadAsync<Material>(ShipDatabase.MaterialAddress);
+            _thrusterMaterial = await scope.LoadAsync<Material>(ShipDatabase.ThrusterMaterialAddress);
             _shipBase = await scope.LoadAsync<Texture2D>(_shipData.Textures.Base);
             _shipDecoration = await scope.LoadAsync<Texture2D>(_shipData.Textures.Skin1);
             _shipPanels = await scope.LoadAsync<Texture2D>(_shipData.Textures.Skin2);
@@ -381,6 +416,7 @@ namespace AstralDeep.SystemView
                 _contextHud.ResetSystemTargets();
                 _shownGalaxy = context.GalaxyIndex;
             }
+            RefreshJumpPoint();
 
             _sunRotationOutside = _sunLight.transform.rotation;
             _sunColorOutside = _sunLight.color;
@@ -405,6 +441,8 @@ namespace AstralDeep.SystemView
                     _ship = SpawnShip(_builder.Bodies[_targetIndex]);
                 }
                 _ship.gameObject.SetActive(true);
+                if (_arrivedFrom != ModeContext.NoGalaxy)
+                    PlaceArrival();
                 _hud.SetShip(_ship.transform);
                 _pilot.Possess(_ship, _space);
                 _hud.ShowSpeed(_ship.CurrentSpeed, _ship.TargetSpeed, _ship.TopSpeed, false);
@@ -430,6 +468,8 @@ namespace AstralDeep.SystemView
 
         public void Exit()
         {
+            if (_rift != null)
+                EndRift();
             if (_isActive)
             {
                 _pilot.CancelPlacement();
@@ -450,7 +490,7 @@ namespace AstralDeep.SystemView
         /// <summary>Toggles the local example targets used to validate the flight HUD.</summary>
         public void ToggleHudPreview()
         {
-            if (!_isActive || _isPreview)
+            if (!_isActive || _isPreview || _rift != null)
                 return;
 
             if (_contextHud.IsPreviewActive)
@@ -505,8 +545,9 @@ namespace AstralDeep.SystemView
             if (_ship == null || _space == null)
                 return;
 
-            double3 position = _space.ToSystem(_ship.transform.position);
-            Quaternion rotation = _ship.transform.rotation;
+            // Mid-jump the clip is moving the ship; save where it started.
+            double3 position = _rift != null ? _beforeJump.position : _space.ToSystem(_ship.transform.position);
+            Quaternion rotation = _rift != null ? _beforeJump.rotation : _ship.transform.rotation;
             NavRouteState route = _manager.Session.Player.Route;
             route.ShipPosition = new[] { position.x, position.y, position.z };
             route.ShipRotation = new[] { rotation.x, rotation.y, rotation.z, rotation.w };
@@ -540,6 +581,7 @@ namespace AstralDeep.SystemView
 
             Ship ship = root.AddComponent<StandardShip>();
             ship.Configure(StatsOf(_shipData.Flight));
+            AddThrusters(model.transform, ship);
             if (!ColorUtility.TryParseHtmlString(_shipData.WindowColor, out Color window))
                 window = Color.white;
             root.AddComponent<ShipPaint>().Apply(
@@ -549,6 +591,25 @@ namespace AstralDeep.SystemView
             if (route.ShipPosition != null)
                 ship.Halt();
             return ship;
+        }
+
+        private void AddThrusters(Transform model, Ship ship)
+        {
+            foreach (ShipThruster thruster in _shipData.Thrusters)
+            {
+                var plume = new GameObject("Thruster", typeof(MeshFilter), typeof(MeshRenderer));
+                plume.transform.SetParent(model, false);
+                // The mesh runs along +Z; turned round so the plume leaves the stern.
+                plume.transform.SetLocalPositionAndRotation(
+                    new Vector3(thruster.Position[0], thruster.Position[1], thruster.Position[2]), Quaternion.Euler(0f, 180f, 0f));
+                plume.transform.localScale = new Vector3(thruster.Width, thruster.Height, thruster.Length);
+                plume.GetComponent<MeshFilter>().sharedMesh = ThrusterMesh.Shared;
+                MeshRenderer glow = plume.GetComponent<MeshRenderer>();
+                glow.sharedMaterial = _thrusterMaterial;
+                glow.shadowCastingMode = ShadowCastingMode.Off;
+                glow.receiveShadows = false;
+                plume.AddComponent<ThrusterPlume>().Follow(ship);
+            }
         }
 
         private static ShipStats StatsOf(ShipFlight flight) => new ShipStats(
@@ -581,9 +642,9 @@ namespace AstralDeep.SystemView
             double horizontal = math.atan(math.tan(vertical) * _view.aspect);
             _fitDistance = _systemRadius * 1.12d / math.sin(math.min(vertical, horizontal));
             _camera.SetLogarithmicZoom((float)_fitDistance, ZoomStep, (float)(_focusBody?.ClosestFocusDistance ?? 0d));
-            Vector3 localPivot = _isPreview ? Vector3.zero : _ship.transform.position;
+            Vector3 localPivot = _isPreview ? Vector3.zero : _rift != null ? _jumpPivot : _ship.transform.position;
             _camera.SetPivot(localPivot);
-            _camera.Tick(new OrbitCameraCommand(Vector2.zero, 0f, input.Look, input.IsLooking && _rightDragged, input.Zoom), Time.deltaTime);
+            _camera.Tick(new OrbitCameraCommand(Vector2.zero, 0f, input.Look, input.IsLooking && (_rightDragged || _rift != null), input.Zoom), Time.deltaTime);
 
             float distance = _camera.Distance;
             double centreBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.85f, (float)(distance / _fitDistance)));
@@ -616,6 +677,8 @@ namespace AstralDeep.SystemView
             _builder.Sync(_cameraPosition);
             _scaledCamera.transform.SetPositionAndRotation(Vector3.zero, _view.transform.rotation);
             _scaledCamera.fieldOfView = _view.fieldOfView;
+            if (_warpEffect != null)
+                _warpEffect.Apply(_isPreview ? null : _warp, _view, _scaledCamera, _ship != null ? _ship.transform : null, distance);
             _scaledCamera.farClipPlane = Mathf.Max(100000f, (float)((_fitDistance + _systemRadius * 2d) * SolarSystemBuilder.Scale));
             _builder.UpdateLod(_scaledCamera);
             if (!_isPreview)
@@ -628,7 +691,7 @@ namespace AstralDeep.SystemView
         /// <summary>Middle-drag grabs the view and moves the camera off the ship; X follows the ship again at the old zoom.</summary>
         private void ReadFreeCamera()
         {
-            if (IsMenuOpen || _manager.Loading.IsLoading)
+            if (IsMenuOpen || _manager.Loading.IsLoading || _rift != null)
                 return;
 
             if (_input.FollowShip.WasPressedThisFrame() && _isPreview)
@@ -811,8 +874,8 @@ namespace AstralDeep.SystemView
                 // Turning away still carries the ship this much closer: a full turn radius head-on, nothing when already sideways.
                 double turnRoom = _ship.NormalTurnRadius * (1d - math.sqrt(math.max(0d, 1d - closing * closing)));
                 double keepOut = target.KeepOutRadius;
-                if (target is Station)
-                    continue; // held off by its shape instead, see HoldOffStations
+                if (target is Station || target is JumpPoint)
+                    continue; // a station is held off by its shape (HoldOffStations); a jump point is empty space
                 if (closing <= 0d || distance - turnRoom > keepOut)
                     continue;
 
@@ -1029,9 +1092,16 @@ namespace AstralDeep.SystemView
         private void OnFlightCommand(FlightCommand command)
         {
             _menuCommandFrame = Time.frameCount;
+            if (_rift != null)
+                return;
+            if (command == FlightCommand.Jump)
+            {
+                TryJump();
+                return;
+            }
             if (command == FlightCommand.Stop)
             {
-                _warpMessage = _warp.Cancel() ? "Exited warp" : "Ship stopped";
+                _warpMessage = CancelWarp() ? "Exited warp" : "Ship stopped";
                 _ship.Halt();
                 _pilot.CancelPlacement();
                 _showStatusUntil = Time.unscaledTime + 2f;
@@ -1109,7 +1179,7 @@ namespace AstralDeep.SystemView
             }
             if (!_input.Warp.WasPressedThisFrame())
                 return;
-            if (_warp.Cancel())
+            if (CancelWarp())
             {
                 _warpMessage = "Exited warp";
                 _showStatusUntil = Time.unscaledTime + 2f;
@@ -1144,7 +1214,7 @@ namespace AstralDeep.SystemView
                 {
                     Verb = "Orbit", Value = _orbitOrder.Label, Primary = (KeyHint.LeftMouse, "Set"), Secondary = ("Esc", "Cancel"),
                 };
-            bool isIdle = !_warp.IsActive && !_ship.IsCruiseOn && Time.unscaledTime >= _showStatusUntil;
+            bool isIdle = !IsJumpPointSelected && !_warp.IsActive && !_ship.IsCruiseOn && Time.unscaledTime >= _showStatusUntil;
             FlightStatus status = !isIdle ? DescribeFlight()
                 : _focusBody != null ? new FlightStatus(_focusBody.Name) { Verb = "Focus" } : new FlightStatus("Free camera");
             if (_freeFocus.HasValue)
@@ -1154,6 +1224,12 @@ namespace AstralDeep.SystemView
 
         private FlightStatus DescribeFlight()
         {
+            if (_isJumpPending)
+                return new FlightStatus(_warp.TargetName)
+                {
+                    Verb = "Lacuna Drive", Value = _warp.IsAligning ? null : $"{DistanceUnits.Format(_warp.Speed)}/s",
+                    Progress = _warp.SpoolUp, Primary = (KeyName("FollowShip"), "Cancel jump"),
+                };
             if (_warp.IsAligning)
                 return new FlightStatus(_warp.TargetName) { Verb = "Aligning to", Progress = _warp.SpoolUp, Primary = (KeyName("Warp"), "Cancel warp") };
             if (_warp.IsActive)
@@ -1166,6 +1242,8 @@ namespace AstralDeep.SystemView
                 return _ship.IsCruising
                     ? new FlightStatus("Cruise") { Value = $"{DistanceUnits.Format(_ship.CurrentSpeed)}/s", Primary = (KeyName("Cruise"), "Exit cruise") }
                     : new FlightStatus("Charging cruise") { Progress = _ship.CruiseCharge, Primary = (KeyName("Cruise"), "Cancel") };
+            if (IsJumpPointSelected && !(isMessageDue && _warpMessage != null))
+                return DescribeJumpPoint();
             if (_warpMessage != null)
                 return new FlightStatus(_warpMessage) { IsRefused = _warpMessage == _refusal };
             return new FlightStatus(_lockedPoint.HasValue ? LockedName : _targets[_targetIndex].Name)

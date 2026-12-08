@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html><body style="margin:0;background:#000"><canvas id="c" width="960" height="540"></canvas>
+<script>
+const FS = `#version 300 es
+precision highp float;
+uniform sampler2D sky; uniform int style; out vec4 O;
+const vec2 RES = vec2(960., 540.);
+const vec3 ACCENT = vec3(.545,.424,1.);
+#define PI 3.14159265
+float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<6;i++){ v+=a*noise(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return v; }
+mat2 rot(float a){ return mat2(cos(a), sin(a), -sin(a), cos(a)); }
+float stars(vec2 p, float scale, float chance){
+  vec2 g=p*scale, i=floor(g), f=fract(g)-.5; float h=hash(i);
+  if(h>chance) return 0.;
+  vec2 o=vec2(hash(i+7.1), hash(i+3.3))-.5;
+  return smoothstep(.09,.0,length(f-o*.7))*(.35+hash(i+11.)*.65);
+}
+// The game's own sky, p in screen-height units around the middle.
+vec3 space(vec2 p){
+  vec2 uv = p*vec2(RES.y/RES.x, 1.)+.5;
+  uv = 1.-abs(mod(uv, 2.)-1.);
+  vec3 c = texture(sky, uv).rgb;
+  c += stars(p, 38., .09)*vec3(.8,.87,1.) + stars(p+3.7, 90., .06)*.6;
+  return c;
+}
+float line(float d, float w){ return smoothstep(w+1.2/RES.y, w, abs(d)); }
+float fill(float d){ return smoothstep(1./RES.y, -1./RES.y, d); }
+
+// 1: a clean void, one hairline of light
+vec3 voidRing(vec2 q, vec2 p, vec2 c){
+  float r=length(q), R=.19; vec2 n=q/max(r,1e-4);
+  float bend = R*R*1.25/max(r,.02);
+  vec3 col = vec3(space(p - n*bend*1.015).r, space(p - n*bend).g, space(p - n*bend*.985).b);
+  float side = .45+.55*pow(.5+.5*dot(n, normalize(vec2(-.8,.5))),2.);
+  col *= mix(.25, 1., smoothstep(R, R*1.5, r));
+  col += ACCENT*exp(-max(r-R,0.)/.035)*.55*side + ACCENT*exp(-max(r-R,0.)/.14)*.16*side;
+  col = mix(col, vec3(.93,.9,1.), line(r-R, .0016)*side);
+  col += ACCENT*line(r-R*1.34, .0004)*.5*side;
+  return mix(col, vec3(0.), fill(r-R+.002));
+}
+
+// 2: a wormhole, a ball of glass that already shows where it leads
+vec3 farSky(vec2 u){
+  float a=fbm(u*2.2+vec2(4.,1.)), b=fbm(u*3.1+a*2.2), d=fbm(u*6.+b*2.);
+  vec3 col = mix(vec3(.03,.07,.16), vec3(.1,.55,.66), smoothstep(.25,.68,b));
+  col = mix(col, vec3(.45,.16,.55), smoothstep(.3,.7,a*b*1.8));
+  col += vec3(1.,.62,.3)*pow(smoothstep(.48,.85,d*b*1.7),2.)*1.1;
+  col += stars(u, 26., .16) + stars(u+9., 60., .12);
+  vec2 s=u-vec2(2.15,.78);
+  col += vec3(1.,.9,.75)*(exp(-length(s)/.025)*1.2 + exp(-length(s)/.18)*.3);
+  return col;
+}
+vec3 window_(vec2 q, vec2 p){
+  float r=length(q), R=.27; vec2 n=q/max(r,1e-4);
+  vec3 col = space(p - n*R*R*.7/max(r,.02));
+  col += vec3(.45,.75,1.)*exp(-max(r-R,0.)/.025)*.5;
+  float k=r/R;
+  if(k<1.){
+    float z=sqrt(1.-k*k);
+    vec2 u = rot(.5*(1.-z))*q/(R*(.28+z))*.55;
+    vec3 inside = farSky(u*1.25+vec2(1.9,.55))*1.35;
+    inside += vec3(.6,.8,1.)*pow(k,9.)*.9;
+    inside = mix(inside, space(p*-.6)*1.6, smoothstep(.9,1.,k)*.6);
+    col = mix(col, inside, fill(r-R));
+  }
+  col += vec3(.85,.93,1.)*line(r-R,.0012)*.9;
+  return col;
+}
+
+// 3: cut like the ships: facets, flat colour, hard edges
+float poly(vec2 q, float R, float sides){
+  float a=atan(q.y,q.x), w=2.*PI/sides; return cos(floor(.5+a/w)*w-a)*length(q)-R; }
+float tri(vec2 p, vec2 a, vec2 b, vec2 c){
+  vec2 e0=b-a,e1=c-b,e2=a-c,v0=p-a,v1=p-b,v2=p-c;
+  vec2 q0=v0-e0*clamp(dot(v0,e0)/dot(e0,e0),0.,1.), q1=v1-e1*clamp(dot(v1,e1)/dot(e1,e1),0.,1.), q2=v2-e2*clamp(dot(v2,e2)/dot(e2,e2),0.,1.);
+  float s=sign(e0.x*e2.y-e0.y*e2.x);
+  vec2 d=min(min(vec2(dot(q0,q0),s*(v0.x*e0.y-v0.y*e0.x)), vec2(dot(q1,q1),s*(v1.x*e1.y-v1.y*e1.x))), vec2(dot(q2,q2),s*(v2.x*e2.y-v2.y*e2.x)));
+  return -sqrt(d.x)*sign(d.y);
+}
+vec3 facets(vec2 q, vec2 p){
+  vec3 col = space(p);
+  float R=.2;
+  vec3 tones[5]=vec3[](vec3(.36,.43,.52), vec3(.2,.24,.33), vec3(.55,.42,1.), vec3(.9,.66,.26), vec3(.78,.82,.9));
+  for(int i=0;i<150;i++){
+    float f=float(i), h=hash(vec2(f,1.)), h2=hash(vec2(f,2.)), h3=hash(vec2(f,3.));
+    float rad=R*1.08+pow(h,1.7)*.27, ang=f*2.39996 + h2*.5;
+    float size=mix(.034,.007,pow(h,.7))*(.5+h3);
+    vec2 at=vec2(cos(ang),sin(ang))*rad;
+    vec2 l=rot(-(ang+PI*.5+.38))*(q-at);
+    float d=tri(l, vec2(-size*1.9,-size*.25), vec2(size*1.7,0.), vec2(-size*.5, size*(.35+h2*.7)));
+    int t = h3<.4?0 : h3<.68?1 : h3<.86?2 : h3<.93?3 : 4;
+    float lit=.65+.55*dot(normalize(at), normalize(vec2(-.6,.8)));
+    col = mix(col, tones[t]*lit, fill(d));
+  }
+  for(int i=0;i<7;i++){
+    float f=float(i), s=R*pow(.82,f);
+    float d=poly(rot(f*.17)*q, s, 7.);
+    float face=floor(atan((rot(f*.17)*q).y,(rot(f*.17)*q).x)/(2.*PI/7.)+.5);
+    vec3 shade=mix(vec3(.42,.3,.86), vec3(.015,.01,.04), pow(f/6.,.55));
+    shade*=.75+.35*hash(vec2(face,f));
+    col = mix(col, shade, fill(d));
+  }
+  col = mix(col, vec3(.86,.82,1.), line(poly(q,R,7.),.0022));
+  return col;
+}
+
+// 4: a printed poster: flat bands and ink
+vec3 poster(vec2 q, vec2 p){
+  vec3 col = space(p);
+  col = mix(vec3(.035,.04,.11), vec3(.1,.11,.24), step(.5, fbm(p*2.4+2.)))+stars(p,38.,.09)*vec3(1.,.93,.8);
+  vec2 d=rot(.2)*q; float R=.15, r=length(d);
+  vec3 cream=vec3(.98,.92,.76), orange=vec3(.96,.55,.2), coral=vec3(.86,.27,.31), plum=vec3(.36,.17,.45), ink=vec3(.03,.02,.07);
+  // light bent over the top and under the bottom
+  float halo = (d.y>0.) ? R*1.62 : R*1.3;
+  if(r<halo){
+    float k=(r-R)/(halo-R);
+    vec3 band = k<.22?cream : k<.5?orange : k<.76?coral : plum;
+    col = mix(col, band, fill(r-halo));
+    col = mix(col, ink, line(fract(k*5.)-.5, .035)*step(.2,k)*.7);
+  }
+  col = mix(col, ink, line(r-halo,.0032));
+  col = mix(col, ink, fill(r-R));
+  col = mix(col, cream, line(r-R*1.025,.0042));
+  // the disk, only its near half passes in front
+  vec2 e=vec2(d.x, d.y*4.2); float rho=length(e), a=atan(e.y,e.x);
+  if(rho>R*1.12 && rho<.52 && (d.y<0. || r>R*1.02)){
+    float k=(rho-R*1.12)/(.52-R*1.12);
+    vec3 band = k<.2?cream : k<.43?orange : k<.68?coral : plum;
+    float gap = step(.62, noise(vec2(rho*95., a*1.6+rho*22.))) * step(.12,k);
+    float gone = step(.55, noise(vec2(a*3.+rho*30., rho*40.))) * step(.78,k);
+    col = mix(col, mix(band, ink, gap*.85), 1.-gone);
+  }
+  col = mix(col, ink, line(rho-R*1.12,.006)*step(d.y,0.));
+  col += (hash(floor(p*RES.y))-.5)*.07;
+  return col;
+}
+
+// 5: ink in water, nothing about it is round
+vec3 inkAbyss(vec2 q, vec2 p){
+  float r=length(q);
+  vec2 w = rot(1.7/(r*3.2+.34))*q;
+  vec2 warp = vec2(fbm(w*5.), fbm(w*5.+7.3));
+  float n=fbm(w*7.+warp*3.2);
+  vec3 col = space(p + (warp-.5)*.09*exp(-r*3.));
+  float edge = r - .24 - (n-.5)*.36;
+  float smoke = smoothstep(.2,-.05,edge);
+  col = mix(col, vec3(.012,.004,.03), smoke);
+  float fil = pow(1.-abs(fbm(w*9.+warp*4.)*2.-1.), 9.);
+  col += mix(vec3(.38,.18,.95), vec3(1.,.32,.7), smoothstep(.35,.7,warp.x))*fil*smoothstep(.2,.0,abs(edge+.01))*1.5;
+  col += vec3(.45,.3,1.)*exp(-abs(edge)/.022)*.55*smoothstep(.35,.7,n);
+  col += vec3(.95,.9,1.)*pow(fil,3.)*exp(-abs(edge)/.018);
+  float core = r - .105 - (fbm(w*4.+3.)-.5)*.09;
+  col = mix(col, vec3(0.), smoothstep(.045,-.02,core));
+  return col;
+}
+
+// 6: the drive's own reading of bent space, thin lines only
+float seg(vec2 p, vec2 a, vec2 b){ vec2 pa=p-a, ba=b-a; return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.)); }
+vec2 well(float rr, float a){
+  vec3 w=vec3(cos(a)*rr, -.0165/(rr*rr*4.+.055), sin(a)*rr);
+  float tilt=.52; vec2 v=vec2(w.x, w.y*cos(tilt)+w.z*sin(tilt)); float z=w.z*cos(tilt)-w.y*sin(tilt);
+  return v*1.25/(1.25+z*.55) + vec2(0.,.11);
+}
+vec3 grid(vec2 q, vec2 p){
+  vec3 col = space(p)*.55;
+  float dr=1e3, ds=1e3;
+  for(int i=0;i<17;i++){
+    float r0=.07*pow(1.16,float(i)), r1=r0*1.16;
+    for(int j=0;j<48;j++){
+      float a=float(j)/48.*2.*PI, b=float(j+1)/48.*2.*PI;
+      dr=min(dr, seg(q, well(r0,a), well(r0,b)));
+      if(j%2==0) ds=min(ds, seg(q, well(r0,a), well(r1,a)));
+    }
+  }
+  float fade=smoothstep(.85,.2,length(q));
+  col += ACCENT*(smoothstep(1.4/RES.y,0.,dr)+smoothstep(1.4/RES.y,0.,ds)*.6)*fade;
+  col += ACCENT*(exp(-dr/.006)+exp(-ds/.006)*.5)*.16*fade;
+  vec2 h=q-vec2(0.,.02);
+  float R=.082;
+  col = mix(col, vec3(0.), fill(length(h)-R));
+  col = mix(col, vec3(.94,.92,1.), line(length(h)-R,.0015));
+  float a=atan(h.y,h.x);
+  col = mix(col, ACCENT, line(length(h)-R*1.35,.001)*step(.5,fract(a/(2.*PI)*36.)));
+  col = mix(col, vec3(.94,.92,1.), line(length(h)-R*1.62,.0022)*step(abs(fract(a/(PI*.5))-.5),.12));
+  return col;
+}
+
+void main(){
+  vec2 p=(gl_FragCoord.xy-.5*RES)/RES.y;
+  vec2 c=vec2(.13,.02), q=p-c;
+  vec3 col = style==1?voidRing(q,p,c) : style==2?window_(q,p) : style==3?facets(q,p) : style==4?poster(q,p) : style==5?inkAbyss(q,p) : grid(q,p);
+  O=vec4(col,1.);
+}`;
+const style = Number(location.hash.slice(1) || 1);
+const gl = document.getElementById('c').getContext('webgl2', {preserveDrawingBuffer: true});
+function sh(type, src){ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) document.body.innerHTML = '<pre style="color:#fff">' + gl.getShaderInfoLog(s) + '</pre>'; return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ vec2 v=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(v*2.-1.,0,1); }'));
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+const img = new Image();
+img.onload = () => {
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.uniform1i(gl.getUniformLocation(prog, 'style'), style); gl.drawArrays(gl.TRIANGLES, 0, 3);
+};
+img.src = 'data:image/png;base64,__SKY__';
+</script></body></html>

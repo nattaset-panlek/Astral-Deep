@@ -13,7 +13,13 @@ namespace AstralDeep.Data
         /// <summary>Colour like #FF8800.</summary>
         public string WindowColor { get; set; }
         public int HullPoints { get; set; }
+        /// <summary>Longest lane an empty, unmodified hull jumps, in galaxy map units.</summary>
+        public float JumpRange { get; set; }
+        /// <summary>Tonnes of the hull itself; cargo on top shortens the jump.</summary>
+        public float DryMassT { get; set; }
         public ShipFlight Flight { get; set; } = new ShipFlight();
+        /// <summary>One per engine nozzle.</summary>
+        public List<ShipThruster> Thrusters { get; set; } = new List<ShipThruster>();
         /// <summary>How many modules of each slot kind fit.</summary>
         public Dictionary<string, int> Slots { get; set; } = new Dictionary<string, int>();
         public List<string> StarterModules { get; set; } = new List<string>();

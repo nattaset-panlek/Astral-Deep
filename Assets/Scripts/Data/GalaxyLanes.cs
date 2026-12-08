@@ -89,10 +89,11 @@ namespace AstralDeep.Data
             return jumps;
         }
 
-        /// <summary>The best way along the lanes, both ends included. Empty when there is none.</summary>
-        public List<int> FindPath(IReadOnlyList<GalaxyData> systems, int from, int to, RoutePreference preference = RoutePreference.Shortest)
+        /// <summary>The best way along lanes no longer than maxLength, both ends included. Empty when there is none.</summary>
+        public List<int> FindPath(IReadOnlyList<GalaxyData> systems, int from, int to, RoutePreference preference = RoutePreference.Shortest,
+            float maxLength = float.PositiveInfinity)
         {
-            int[] previous = Search(systems, from, to, preference, out int[] jumps);
+            int[] previous = Search(systems, from, to, preference, maxLength, out int[] jumps);
             var path = new List<int>();
             if (jumps[to] == int.MaxValue)
                 return path;
@@ -104,16 +105,16 @@ namespace AstralDeep.Data
         }
 
         /// <summary>The jumps of <see cref="FindPath"/> from one system to each other one; int.MaxValue where there is no way.</summary>
-        public int[] PathJumps(IReadOnlyList<GalaxyData> systems, int from, RoutePreference preference)
+        public int[] PathJumps(IReadOnlyList<GalaxyData> systems, int from, RoutePreference preference, float maxLength = float.PositiveInfinity)
         {
-            Search(systems, from, -1, preference, out int[] jumps);
+            Search(systems, from, -1, preference, maxLength, out int[] jumps);
             return jumps;
         }
         #endregion
 
         #region Private Methods
         // Stops once "to" is reached; -1 goes everywhere. Returns the system before each one on its best way.
-        private int[] Search(IReadOnlyList<GalaxyData> systems, int from, int to, RoutePreference preference, out int[] jumps)
+        private int[] Search(IReadOnlyList<GalaxyData> systems, int from, int to, RoutePreference preference, float maxLength, out int[] jumps)
         {
             // shortcut: Dijkstra without a queue, about a million steps for 1,000 systems; use a heap if NPCs route every frame.
             int count = _links.Length;
@@ -145,6 +146,9 @@ namespace AstralDeep.Data
                 done[current] = true;
                 foreach (int next in _links[current])
                 {
+                    if (Vector3.Distance(systems[current].MapPosition, systems[next].MapPosition) > maxLength)
+                        continue;
+
                     float through = distance[current] + Weight(systems[current], systems[next], preference);
                     if (through < distance[next])
                     {

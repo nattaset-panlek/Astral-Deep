@@ -9,5 +9,6 @@ namespace AstralDeep.SystemView
         Station,
         MiningSite,
         Nebula,
+        JumpPoint,
     }
 }

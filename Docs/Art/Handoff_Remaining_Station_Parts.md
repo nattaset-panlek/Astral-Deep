@@ -1,11 +1,11 @@
 # Handoff: Remaining Station Parts (3D models)
 
-Status: 14 of 16 parts are built and checked in Unity. Two are left. Both have a spec but **no reference image** in `Assets/AstralDeep/Model/Station/ImageRef`.
+Status (updated 2026-12-09): all 16 FBX are in `Assets/Addressable/Stations/`. `PART_ORB_NADIR_PYLON` is accepted; `PART_FLEET_DRIVE_BLOCK` still waits for the user to review its render. Still open from "After both parts are built": the `MERIDIAN_FLEET_CARRIER` recipe. The text below is the original brief.
 
 | Part | Spec | Status |
 |---|---|---|
-| `PART_ORB_NADIR_PYLON` | `Docs/Art/Station_Modular_Parts_Kit.md` section 5 | not built |
-| `PART_FLEET_DRIVE_BLOCK` | same, section 5 | not built |
+| `PART_ORB_NADIR_PYLON` | `Docs/Art/Station_Modular_Parts_Kit.md` section 5 | built, accepted |
+| `PART_FLEET_DRIVE_BLOCK` | same, section 5 | built, awaiting review |
 
 StationForge already lists both (catalog `mesh` = `PART_<NAME>.fbx`). Until the FBX exists they show as placeholder boxes with a "no mesh" badge. They appear automatically once the file is in `Assets/Addressable/Stations/`. No tool change is needed. Press F5 or "Reload meshes". The game is different: add the new FBX to the Addressables group `Stations` (address `Stations/PART_<NAME>.fbx`), or stations that use it fail to load. Also remap its `Station_Hull` / `Station_Trim` materials in the import settings to `Assets/Addressable/Stations/Materials/`.
 

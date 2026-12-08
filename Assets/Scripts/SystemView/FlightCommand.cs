@@ -8,6 +8,7 @@ namespace AstralDeep.SystemView
         Warp,
         Stop,
         Focus,
+        Jump,
     }
 }
 

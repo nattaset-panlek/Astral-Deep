@@ -12,6 +12,8 @@ namespace AstralDeep.Data
         public const string Address = "Data/Ship.json";
         /// <summary>The one material every ship is drawn with.</summary>
         public const string MaterialAddress = "Ships/Ship_Surface.mat";
+        /// <summary>The one material every thruster plume is drawn with.</summary>
+        public const string ThrusterMaterialAddress = "Ships/Ship_Thruster.mat";
         #endregion
 
         #region State

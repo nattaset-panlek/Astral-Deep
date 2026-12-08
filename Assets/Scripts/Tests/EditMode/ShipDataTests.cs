@@ -23,6 +23,15 @@ namespace AstralDeep.Tests
                 foreach (string address in new[] { ship.Mesh, ship.Textures.Base, ship.Textures.Skin1, ship.Textures.Skin2,
                              ship.Textures.Glow, ShipDatabase.MaterialAddress })
                     FileAssert.Exists(Path.Combine(Application.dataPath, "Addressable", address));
+                FileAssert.Exists(Path.Combine(Application.dataPath, "Addressable", ShipDatabase.ThrusterMaterialAddress));
+
+                Assert.IsNotEmpty(ship.Thrusters, ship.Id);
+                foreach (ShipThruster thruster in ship.Thrusters)
+                {
+                    Assert.AreEqual(3, thruster.Position.Length, ship.Id);
+                    Assert.Less(thruster.Position[2], 0f, $"{ship.Id}: a thruster sits aft");
+                    Assert.Greater(Mathf.Min(thruster.Width, thruster.Height, thruster.Length), 0f, ship.Id);
+                }
 
                 Assert.Greater(ship.HullPoints, 0, ship.Id);
                 Assert.Greater(ship.Flight.MaxSpeed, 0f, ship.Id);

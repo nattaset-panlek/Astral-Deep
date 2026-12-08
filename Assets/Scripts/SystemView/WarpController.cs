@@ -65,8 +65,19 @@ namespace AstralDeep.SystemView
                 double peak = _profile.PeakSpeed;
                 if (!_isWarping || _atPeak || peak <= WarpProfile.ExitSpeed)
                     return -1f;
+                return Intensity;
+            }
+        }
+
+        /// <summary>Current speed from 0 (leaving) to 1 (peak), on a log scale so it moves evenly in time. 0 when not flying.</summary>
+        public float Intensity
+        {
+            get
+            {
+                if (!_isWarping || _profile.PeakSpeed <= WarpProfile.ExitSpeed)
+                    return 0f;
                 double speed = math.max(_profile.SpeedAt(_time), WarpProfile.ExitSpeed);
-                return (float)math.saturate(math.log(speed / WarpProfile.ExitSpeed) / math.log(peak / WarpProfile.ExitSpeed));
+                return (float)math.saturate(math.log(speed / WarpProfile.ExitSpeed) / math.log(_profile.PeakSpeed / WarpProfile.ExitSpeed));
             }
         }
         #endregion
@@ -77,7 +88,7 @@ namespace AstralDeep.SystemView
             TryBegin(ship, target.Position, target.Name, target.LandingRadius + extra, out reason);
 
         /// <summary>Warps to a point in space, stopping landing metres short of it.</summary>
-        public bool TryBegin(Ship ship, double3 point, string name, double landing, out string reason)
+        public bool TryBegin(Ship ship, double3 point, string name, double landing, out string reason, double minDistance = MinDistance)
         {
             reason = null;
             if (IsActive)
@@ -88,9 +99,9 @@ namespace AstralDeep.SystemView
 
             double3 shipPosition = _space.ToSystem(ship.transform.position);
             double toCentre = math.length(point - shipPosition);
-            if (toCentre - landing < MinDistance)
+            if (toCentre - landing < minDistance)
             {
-                reason = $"Too close to warp (min {DistanceUnits.Format(MinDistance)})";
+                reason = $"Too close to warp (min {DistanceUnits.Format(minDistance)})";
                 return false;
             }
 

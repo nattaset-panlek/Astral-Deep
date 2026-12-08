@@ -22,6 +22,7 @@ namespace AstralDeep.SystemView
         [SerializeField] private Sprite _moonSymbol;
         [SerializeField] private Sprite _miningSymbol;
         [SerializeField] private Sprite _nebulaSymbol;
+        [SerializeField] private Sprite _jumpSymbol;
         [SerializeField] private RectTransform _celestialMarkers;
         [SerializeField] private Image _celestialMarkerPrefab;
 
@@ -142,6 +143,8 @@ namespace AstralDeep.SystemView
                 if (!show)
                     continue;
                 icon.sprite = SymbolFor(targets[i].Kind);
+                // The jump point is where the player is headed, so it keeps the accent even when not tracked.
+                icon.color = targets[i].Kind == CelestialKind.JumpPoint ? _trackedColor : _celestialMarkerPrefab.color;
                 icon.rectTransform.anchoredPosition = _markers.Position(i);
             }
 
@@ -311,6 +314,7 @@ namespace AstralDeep.SystemView
             CelestialKind.Station => _dock.GetComponent<Image>().sprite,
             CelestialKind.MiningSite => _miningSymbol,
             CelestialKind.Nebula => _nebulaSymbol,
+            CelestialKind.JumpPoint => _jumpSymbol,
             _ => _planetSymbol,
         };
 

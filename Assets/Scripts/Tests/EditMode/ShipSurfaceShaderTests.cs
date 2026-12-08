@@ -8,11 +8,12 @@ namespace AstralDeep.Tests
 {
     public sealed class ShipSurfaceShaderTests
     {
-        [Test]
-        public void ShipSurface_CompilesWithoutErrors()
+        [TestCase("AstralDeep/ShipSurface")]
+        [TestCase("AstralDeep/JumpRift")]
+        public void Shader_CompilesWithoutErrors(string name)
         {
-            Shader shader = Shader.Find("AstralDeep/ShipSurface");
-            Assert.IsNotNull(shader, "Shader AstralDeep/ShipSurface not found.");
+            Shader shader = Shader.Find(name);
+            Assert.IsNotNull(shader, $"Shader {name} not found.");
 
             // Variants compile on first draw, so draw something with it.
             var material = new Material(shader);

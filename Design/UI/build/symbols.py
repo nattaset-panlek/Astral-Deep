@@ -8,14 +8,14 @@ GROUPS = [
     ("Ships", ["ship", "shuttle", "hauler", "scout", "salvager"]),
     ("Celestials", ["star", "planet", "moon", "belt"]),
     ("Structures", ["dock", "relay", "outpost"]),
-    ("Objects", ["signal", "wreck", "container", "waypoint"]),
+    ("Objects", ["signal", "wreck", "container", "waypoint", "jump"]),
     ("Items", ["scrap", "core", "parts", "scanner", "report"]),
     ("Interface", ["open", "closed", "folder", "search", "filter", "sortdown", "grid", "list", "lock", "min", "close", "restore", "orbit", "through"]),
     ("Currency", ["credit", "credit_b", "credit_c"]),
 ]
 NAMES = {"ship": "Your ship", "belt": "Asteroid belt", "scrap": "Scrap metal", "core": "Sensor core", "parts": "Parts crate",
          "report": "Signal report", "open": "Expanded", "closed": "Collapsed", "sortdown": "Sort", "min": "Minimize",
-         "through": "Fly through", "credit": "Credit A", "credit_b": "Credit B", "credit_c": "Credit C"}
+         "through": "Fly through", "jump": "Jump point", "credit": "Credit A", "credit_b": "Credit B", "credit_c": "Credit C"}
 
 
 def cell(kind):

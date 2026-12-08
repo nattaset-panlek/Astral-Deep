@@ -73,12 +73,15 @@ python Design\UI\build\live.py add "Start/" "HUD/11"   # ใส่เฉพา�
 python Design\UI\build\live.py inspect           # หน้าและเฟรมในไฟล์ดีไซน์
 ```
 
-- โมดูล: `symbols.py` (01 Symbols) · `components.py` (02 Components) · `hud.py` `status.py` (03 HUD) · `windows2.py` (04 Windows) · `station.py` (05 Station) · `start.py` (06 Start: เมนูหลัก, New/Load game, Settings, Loading) · `galaxy.py` (07 Galaxy map: แผนที่ + Navigator บนภาพแคปจริง) ลงทะเบียนใน `MODULES`/`PAGES` ของ build.py; `--only <module>` ดึงหน้า 01/02 มาด้วยเสมอ
+- ตัว build/live/emit เป็นของกลางใช้หลายโปรเจกต์: `D:\Game Project\Tools\Figma-Custom-MCPigcraft_kit` (ที่อื่นตั้ง env `FIGMA_CUSTOM_MCP`) แก้ความสามารถทั่วไปที่นั่น ห้ามใส่ชื่อ/สีของ Astral Deep ลงไป
+- `live.py snapshot` แล้วภายหลัง `live.py diff` = ดูว่าผู้ใช้แก้อะไรด้วยมือ (เช็กก่อน `--replace`)
+- อ่านไฟล์ดีไซน์ให้ประหยัด token: ใช้ `mcp__FigCraftKit__describe` / `find` / `diff` (ถ้ามี) แทน `mcp__figcraft__inspect_document` / `get_node` ส่วนการลงงานยังใช้ `live.py add` (ผูก instance กับ main ในไฟล์ให้)
+- โมดูล: `symbols.py` (01 Symbols) · `components.py` (02 Components) · `hud.py` `status.py` (03 HUD) · `windows2.py` (04 Windows) · `station.py` (05 Station) · `start.py` (06 Start: เมนูหลัก, New/Load game, Settings, Loading) · `galaxy.py` (07 Galaxy map: แผนที่ + Navigator บนภาพแคปจริง) ลงทะเบียนใน `modules`/`pages` ของ `PROJECT` ใน build.py; `--only <module>` ดึงหน้า 01/02 มาด้วยเสมอ
 - ภาพยานจริง 3 ลำ (Lantern, Mule, Sparrow): `Renders/Ship_<ชื่อ>_crop.png` ตัดจาก concept sheet ของผู้ใช้ด้วย `crop_renders.py` ไม่ต้องเปิด Unity
 - "icon object" ของผู้ใช้ = กลุ่ม **Objects** ในหน้า 01 Symbols (signal, wreck, container, waypoint) ไม่ใช่โมเดล 3D; ไอคอนที่ขยับได้: ใส่ `"motion"` บน node (ดู `loading_main` ใน components.py; instance ขยับตาม main แต่หน้าที่วางต้องมี `motion.timeline` ของตัวเอง): เวลาเป็น ms, `Position` เทียบ parent, `Scale`/`Rotation` หมุนรอบกลาง layer, timeline มีหน้าละอัน อย่าทำ spinner วงแหวน
 - ภาพยาน mock: Unity เมนู `Astral Deep/Render Ship Mock` (`Assets/AstralDeep/Editor/ShipMockRenderer.cs`, batch: `-executeMethod AstralDeep.Editor.ShipMockRenderer.RenderFromCommandLine`) → `Design/UI/Renders/` แล้ว `python Design/UI/build/crop_renders.py` ตัดขอบตาม alpha (`*_crop.png`) ใส่ในเฟรมด้วย `image(path, w, h)` ของ emit.py
 - โมดูลหน้าจอ export `SCREENS = [(page, fn)]` คืนเฟรม 1920×1080 **โปร่งใส** (`screen()`), โมดูล component export `COMMANDS = [(page, fn)]` คืน step ดิบ (มี `as`/`$ref`)
-- `add` ไม่แตะเฟรมอื่น และผูก instance กับ main ที่มีในไฟล์ตามชื่อ (เพิ่ม component ใหม่ → เพิ่มใน `COMPONENTS` ของ live.py) ถ้าแก้ตัว main เอง `add` ไม่อัปเดตให้ ต้องแก้ main ในไฟล์ด้วย
+- `add` ไม่แตะเฟรมอื่น และผูก instance กับ main ที่มีในไฟล์ตามชื่อ (เพิ่ม component ใหม่ → เพิ่มใน `COMPONENTS` ของ build.py) ถ้าแก้ตัว main เอง `add` ไม่อัปเดตให้ ต้องแก้ main ในไฟล์ด้วย
 - `--replace` สร้างเฟรมใหม่ทับทั้งเฟรม: เช็กก่อนว่าผู้ใช้ไม่ได้แก้เฟรมนั้นด้วยมือ
 - **ไฟล์ดีไซน์ไฟล์เดียวคือ `Design/UI/AstralDeepUI.figcraft`** (ผู้ใช้เลือก 2026-12-07) ผู้ใช้แก้ไฟล์นี้ด้วยมือ ห้าม build ทับ `CODE NAME_Deep Astral` เป็นไฟล์เก่า ไม่ต้องลงงานแล้ว
 - งานยังไม่เสร็จจนกว่า `live.py add` พิมพ์ `saved file matches: True` (หรือ `live session matches: True` แล้วผู้ใช้กด Ctrl+S)

@@ -49,6 +49,7 @@ SYM = {
     "wreck": "M8 1.5 L10.5 4 M12 5.5 L14.5 8 L8 14.5 L1.5 8 L5.5 4",
     "container": "M8 1.5 L14.5 8 L8 14.5 L1.5 8 Z M1.5 8 L14.5 8",
     "waypoint": "M8 4.5 L11.5 8 L8 11.5 L4.5 8 Z",
+    "jump": "M6 2.5 L1.5 8 L6 13.5 M10 2.5 L14.5 8 L10 13.5 M8 6.5 L9.5 8 L8 9.5 L6.5 8 Z",
     # interface
     "open": "M4 6 L12 6 L8 11 Z", "closed": "M6 4 L11 8 L6 12 Z",
     "folder": "M2 4 L6 4 L7.5 5.5 L14 5.5 L14 12.5 L2 12.5 Z",

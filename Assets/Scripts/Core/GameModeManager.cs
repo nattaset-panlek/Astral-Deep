@@ -207,6 +207,14 @@ namespace AstralDeep.Core
             SwitchTo(GameModeId.SystemView, new ModeContext(galaxyIndex, galaxyIndex != HomeGalaxy));
         }
 
+        /// <summary>The pilot comes out of a jump: the system becomes home, is entered and is saved.</summary>
+        public void CompleteJump(int galaxyIndex)
+        {
+            Session.Navigation.Arrive(galaxyIndex);
+            SwitchTo(GameModeId.SystemView, new ModeContext(galaxyIndex));
+            SaveGame();
+        }
+
         /// <summary>Returns to the galaxy map, keeping the last visited galaxy selected.</summary>
         public void ExitToMap()
         {
@@ -285,7 +293,10 @@ namespace AstralDeep.Core
                         return;
 
                     Session.Commands = new PlayerCommands(Session.Player, Items, Ships);
-                    Session.Navigation = new NavCommands(Session.Player.Route, Database, Lanes);
+                    PlayerCommands commands = Session.Commands;
+                    PlayerRuntimeData player = Session.Player;
+                    Session.Navigation = new NavCommands(player.Route, Database, Lanes,
+                        () => commands.JumpRange(player.Loadout.ShipInstanceId));
                     Session.Commands.GiveStarterShip(Session.IsPersistent ? null : _developerShipId);
                 }));
 

@@ -28,6 +28,7 @@ namespace AstralDeep.SystemView
         public InputAction PreviousTarget { get; }
         public InputAction NextTarget { get; }
         public InputAction Warp { get; }
+        public InputAction Jump { get; }
         public InputAction Cruise { get; }
         public InputAction PanCamera { get; }
         public InputAction FollowShip { get; }
@@ -59,6 +60,7 @@ namespace AstralDeep.SystemView
             PreviousTarget = _map.AddAction("PreviousTarget", InputActionType.Button, "<Keyboard>/leftBracket");
             NextTarget = _map.AddAction("NextTarget", InputActionType.Button, "<Keyboard>/rightBracket");
             Warp = _map.AddAction("Warp", InputActionType.Button, "<Keyboard>/g");
+            Jump = _map.AddAction("Jump", InputActionType.Button, "<Keyboard>/j");
             Cruise = _map.AddAction("Cruise", InputActionType.Button, "<Keyboard>/c");
             PanCamera = _map.AddAction("PanCamera", InputActionType.Button, "<Mouse>/middleButton");
             FollowShip = _map.AddAction("FollowShip", InputActionType.Button, "<Keyboard>/x");
@@ -79,6 +81,7 @@ namespace AstralDeep.SystemView
             Bind(ToggleArrival, 0, "ToggleArrival");
             Bind(Cruise, 0, "Cruise");
             Bind(Warp, 0, "Warp");
+            Bind(Jump, 0, "Jump");
             Bind(Orbit, 0, "Orbit");
             Bind(Interact, 0, "Interact");
             Bind(PreviousTarget, 0, "PreviousTarget");

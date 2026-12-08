@@ -372,12 +372,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dfd962b7c61d3b546851a161c26892bf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: AstralDeep.SystemView::AstralDeep.SystemView.SystemViewMode
+  _jumpRiftPrefab: {fileID: 1458149952994428100, guid: 3550c55db22486745b9afcb78cc627c4, type: 3}
   _content: {fileID: 803209538}
   _builder: {fileID: 1553700251}
   _camera: {fileID: 867148101}
   _gizmo: {fileID: 1818668829}
   _orbitGizmo: {fileID: 1792006829}
   _scaledCamera: {fileID: 1990682365}
+  _warpEffect: {fileID: 1990682366}
   _sunLight: {fileID: 1041982631}
   _pilot: {fileID: 972002373}
   _hud: {fileID: 1184815737}
@@ -1329,6 +1331,7 @@ GameObject:
   - component: {fileID: 1990682363}
   - component: {fileID: 1990682365}
   - component: {fileID: 1990682364}
+  - component: {fileID: 1990682366}
   m_Layer: 0
   m_Name: ScaledSpaceCamera
   m_TagString: Untagged
@@ -1447,6 +1450,23 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!114 &1990682366
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1990682362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a498dc9c039d144f93ab5bee8f7676d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AstralDeep.SystemView::AstralDeep.SystemView.WarpEffect
+  _stretchMaterial: {fileID: 2100000, guid: ff77b1e5c14fb8a4daa4c3ec88a99961, type: 2}
+  _shake: 1
+  _length: 1
+  _fadeStart: 600
+  _fadeEnd: 3000
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

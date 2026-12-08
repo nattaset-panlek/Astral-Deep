@@ -1,6 +1,6 @@
 # Implement: System Zoom, Context Menu, Warp Toggle, Celestial Icons
 
-Status: planned 2026-12-06 (not started). Builds on `Implement_SystemScaleAndWarp.md`.
+Status (updated 2026-12-09): built 2026-12-06 as `tasks.md` `UI.7-FlightNavigation` (zoom, context menu, warp exit, icons). The items below are the original plan and were not checked one by one against the code.
 
 ## 1. Zoom out to the whole system
 - Raise the camera's max zoom distance from a few km up to the system's outer orbit × 1.2. Calculate it from `SolarSystemBuilder.Bodies` (the largest |Position - star|).

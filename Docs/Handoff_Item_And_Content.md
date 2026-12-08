@@ -22,6 +22,8 @@ Assets/AstralDeep/Model/Ship/Materials/             (material ที่ผู้
 
 ## 2. ค้าง ก: จัดเนื้อหาแยกตามยาน
 
+> 2026-12-09: prefab ยานและ `ShipPrefabBuilder` ถูกลบแล้ว (`SHIP-CLEANUP`) ต้องปรับแผนข้อนี้ก่อนลงมือ
+
 ผู้ใช้สั่ง: "เก็บ Addressable ให้ถูกต้องตามโครงสร้างก่อน แล้วจะให้ระบบอ่านข้อมูลเอา" โครงของผู้ใช้คือ `Ship { Model, Texture { Skin, Base } }`
 
 ```

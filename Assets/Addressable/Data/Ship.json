@@ -12,6 +12,8 @@
       },
       "windowColor": "#FFFFFF",
       "hullPoints": 100,
+      "jumpRange": 40,
+      "dryMassT": 100,
       "flight": {
         "maxSpeed": 300,
         "acceleration": 30,
@@ -26,6 +28,12 @@
         "warpAcceleration": 4,
         "warpDeceleration": 2
       },
+      "thrusters": [
+        { "position": [ -5.44, -0.22, -5.6 ], "width": 1.14, "height": 1.6, "length": 5 },
+        { "position": [ -1.65, -0.22, -7.27 ], "width": 1.3, "height": 1.86, "length": 5.9 },
+        { "position": [ 1.65, -0.22, -7.27 ], "width": 1.3, "height": 1.86, "length": 5.9 },
+        { "position": [ 5.44, -0.22, -5.6 ], "width": 1.14, "height": 1.6, "length": 5 }
+      ],
       "slots": { "sensor": 1, "thruster": 1, "warpDrive": 1, "reactor": 1, "cooling": 1, "cargo": 1, "utility": 1, "weapon": 1 },
       "starterModules": [ "MOD_CARGO_HOLD_MK0" ]
     },
@@ -40,6 +48,8 @@
       },
       "windowColor": "#FFD980",
       "hullPoints": 100,
+      "jumpRange": 35,
+      "dryMassT": 160,
       "flight": {
         "maxSpeed": 240,
         "acceleration": 20,
@@ -54,6 +64,10 @@
         "warpAcceleration": 3,
         "warpDeceleration": 1.5
       },
+      "thrusters": [
+        { "position": [ -1.62, -0.17, -7.91 ], "width": 1.11, "height": 1.2, "length": 4.4 },
+        { "position": [ 1.62, -0.17, -7.91 ], "width": 1.11, "height": 1.2, "length": 4.4 }
+      ],
       "slots": { "sensor": 1, "thruster": 1, "warpDrive": 1, "reactor": 1, "cooling": 1, "cargo": 1, "utility": 1, "weapon": 1 },
       "starterModules": [ "MOD_CARGO_RACK_MK1" ],
       "draft": true
@@ -69,6 +83,8 @@
       },
       "windowColor": "#FFD980",
       "hullPoints": 100,
+      "jumpRange": 50,
+      "dryMassT": 70,
       "flight": {
         "maxSpeed": 360,
         "acceleration": 44,
@@ -83,6 +99,10 @@
         "warpAcceleration": 5,
         "warpDeceleration": 2.5
       },
+      "thrusters": [
+        { "position": [ -1.72, -0.28, -6.48 ], "width": 1.16, "height": 0.67, "length": 3.6 },
+        { "position": [ 1.72, -0.28, -6.48 ], "width": 1.16, "height": 0.67, "length": 3.6 }
+      ],
       "slots": { "sensor": 1, "thruster": 1, "warpDrive": 1, "reactor": 1, "cooling": 1, "cargo": 1, "utility": 1, "weapon": 1 },
       "starterModules": [ "MOD_CARGO_HOLD_MK0", "MOD_SCANNER_MK1" ],
       "draft": true

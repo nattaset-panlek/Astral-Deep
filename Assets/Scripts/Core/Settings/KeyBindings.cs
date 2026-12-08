@@ -19,6 +19,7 @@ namespace AstralDeep.Core
             new KeyBinding("ToggleArrival", "Arrival mode", "<Keyboard>/tab"),
             new KeyBinding("Cruise", "Cruise", "<Keyboard>/c"),
             new KeyBinding("Warp", "Warp", "<Keyboard>/g"),
+            new KeyBinding("Jump", "Jump", "<Keyboard>/j"),
             new KeyBinding("Orbit", "Orbit", "<Keyboard>/o"),
             new KeyBinding("Interact", "Interact", "<Keyboard>/f"),
             new KeyBinding("PreviousTarget", "Previous target", "<Keyboard>/leftBracket"),

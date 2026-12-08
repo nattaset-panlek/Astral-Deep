@@ -134,6 +134,7 @@ Preview = ดูระบบอื่นโดยไม่มียานผู�
 | `SystemLayout`, `CelestialKind` | แปลงข้อมูล (km, AU, องศา) เป็นตำแหน่งจริงแบบ double หน่วยเมตร ดาวฤกษ์อยู่ที่ (0,0,0) ไม่มีการสุ่ม | ใหม่ |
 | `SystemSpace` | `Origin` (double) คือตำแหน่งในระบบดาวของ (0,0,0) ในฉาก `Rebase()` ย้าย origin ตามยานเมื่อห่างเกิน 5 km (floating origin) | ใหม่ |
 | `WarpController` | warp ไปดาว: หันหัว → บินตาม `WarpProfile` เป็นเส้นตรง → จอดห่างผิวดาว 1,000 km + ระยะที่เลือก ระหว่าง warp ยานอยู่กับที่ แต่ `Origin` เคลื่อนแทน | ใหม่ |
+| `WarpEffect`, `WarpEnvelope` | ภาพตอนวาร์ป อ่าน `WarpController` อย่างเดียว: shader เต็มจอบน scaled camera (ยานไม่โดน เพราะอยู่ overlay camera) และสั่นกล้องทั้งสองตัว ปรับได้ที่ component บน `ScaledSpaceCamera` กับ `WarpStretch.mat` | ใหม่ |
 | `PlanetModel` | root ของโมเดลดาว (ผิวดาวกว้าง 1 หน่วย) ตั้ง texture/สี และซ่อน/แสดงวงแหวน | ใหม่ |
 | `CelestialSpin` | หมุนรอบแกนตัวเอง (ดาวไม่โคจร อยู่นิ่งเหมือน EVE) | `planet` |
 | `SystemViewInput` | action map `SystemView` | ใหม่ |
