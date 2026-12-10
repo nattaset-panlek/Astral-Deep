@@ -42,8 +42,9 @@ namespace AstralDeep.SystemView
         /// <summary>The closest orbit stays this factor outside the keep-out zone, so flying it never turns the ship back.</summary>
         private const double OrbitKeepOutMargin = 1.005d;
         private const float OrbitViewPitch = 55f;
-        /// <summary>A ship turned back flies this far out of the keep-out zone, in metres.</summary>
-        private const double TurnBackDistance = 5_000d;
+        private const float AvoidTurns = 3f;
+        private const float AvoidSeconds = 2f;
+        private const string BoundaryName = "System boundary";
         /// <summary>Far plane of the local camera, past the distance stations are switched on at.</summary>
         private const float LocalFarPlane = 50_000f;
         private const string LockedName = "Locked point";
@@ -97,7 +98,6 @@ namespace AstralDeep.SystemView
         [NonSerialized] private SystemSpace _space;
         [NonSerialized] private StationStreamer _stations;
         [NonSerialized] private StationPool _stationPool;
-        [NonSerialized] private Station _heldAt;
         [NonSerialized] private SpaceObject _warpTarget;
         [NonSerialized] private WarpController _warp;
         [NonSerialized] private int _targetIndex;
@@ -108,6 +108,7 @@ namespace AstralDeep.SystemView
         [NonSerialized] private Quaternion _sunRotationOutside;
         [NonSerialized] private Color _sunColorOutside;
         [NonSerialized] private int _shownGalaxy = ModeContext.NoGalaxy;
+        [NonSerialized] private int _shownGalaxyBuilding;
         [NonSerialized] private bool _isPreview;
         [NonSerialized] private bool _isTracking;
         /// <summary>The player's own target and view, kept while another system is looked at.</summary>
@@ -124,7 +125,8 @@ namespace AstralDeep.SystemView
         /// <summary>Space point from the last right-click on empty space; G warps here until a body is selected.</summary>
         [NonSerialized] private double3? _lockedPoint;
         [NonSerialized] private double _boundaryRadius = double.MaxValue;
-        [NonSerialized] private bool _isReturning;
+        /// <summary>What the ship is being steered clear of.</summary>
+        [NonSerialized] private string _steeringAround;
         /// <summary>Where the camera looks once moved off the ship; null follows the ship.</summary>
         [NonSerialized] private double3? _freeFocus;
         /// <summary>The target the free camera is centred on; null once it is panned away.</summary>
@@ -139,7 +141,6 @@ namespace AstralDeep.SystemView
         [NonSerialized] private bool _isPanning;
         [NonSerialized] private OrbitOrder _orbitOrder;
         [NonSerialized] private (double3? focus, SpaceObject body, float distance, float pitch) _viewBeforeOrbit;
-        [NonSerialized] private double3? _turnBackPoint;
         [NonSerialized] private Vector2 _rightClickStart;
         [NonSerialized] private bool _rightDragged;
         [NonSerialized] private float _showStatusUntil;
@@ -205,8 +206,16 @@ namespace AstralDeep.SystemView
                 return;
             }
 
-            if (!_warp.IsActive && _space.Rebase(_ship))
+            if ((!_warp.IsActive || _warp.IsAligning) && _space.Rebase(_ship))
                 _pilot.OnOriginShift();
+
+            if (_input.Inventory.WasPressedThisFrame())
+                ToggleInventory();
+            if (IsDockBusy)
+            {
+                TickDocking(isCancelPressed);
+                return;
+            }
 
             if (isCancelPressed && _orbitOrder != null)
             {
@@ -238,6 +247,14 @@ namespace AstralDeep.SystemView
                     ConfirmOrbitOrder();
                     confirm = false;
                 }
+                if (confirm && _pilot.Phase == MoveOrderPhase.Radius && PickTarget(point) is int picked && picked >= 0 && _targets[picked] is Station)
+                {
+                    // A, then a click on a station: go there instead of to a point near it.
+                    SelectTarget(picked);
+                    _menuTarget = picked;
+                    OnFlightCommand(FlightCommand.Approach);
+                    confirm = false;
+                }
                 if (confirm && !_pilot.IsOrdering)
                 {
                     int target = PickTarget(point);
@@ -248,8 +265,13 @@ namespace AstralDeep.SystemView
                     confirm = false;
                 }
             }
-            if (_input.Interact.WasPressedThisFrame() && !_pilot.IsOrdering && !_warp.IsActive)
-                _contextHud.Interact();
+            if (_input.Interact.WasPressedThisFrame() && !_warp.IsActive)
+            {
+                if (_contextHud.IsPreviewActive)
+                    _contextHud.Interact();
+                else if (TryDock())
+                    return;
+            }
 
             if (_input.Jump.WasPressedThisFrame())
                 TryJump();
@@ -271,9 +293,7 @@ namespace AstralDeep.SystemView
                 EndOrbitOrder();
             if (_warp.IsActive)
                 return;
-            KeepInsideBoundary();
-            KeepClearOfBodies();
-            HoldOffStations();
+            SteerClear();
             UpdateCruise();
 
             OrbitCameraCommand camera = _input.Camera.Read();
@@ -294,7 +314,11 @@ namespace AstralDeep.SystemView
 
             // LateUpdate: follow the ship after it has moved this frame.
             OrbitCameraCommand input = IsMenuOpen || _manager.Loading.IsLoading ? default : _input.Camera.Read();
+            // Scrolling a station list must not zoom the camera behind it.
+            if (IsDocked && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                input = default;
             UpdateFlightCamera(input);
+            UpdateShipLines();
             if (_isPreview)
             {
                 _contextHud.ShowSystemTargets(_scaledCamera, _targets, _cameraPosition, _isTracking ? _targetIndex : -1, null);
@@ -303,11 +327,21 @@ namespace AstralDeep.SystemView
             }
             _pilot.RefreshOrder();
             UpdateOrbitOrder();
+            ClearReachedPoint();
 
             double3 fromStar = _space.ToSystem(_ship.transform.position);
             _stations.Tick(_space, fromStar, _warp.IsActive ? _warpTarget : null);
             if (math.lengthsq(fromStar) > 0d)
                 _sunLight.transform.rotation = Quaternion.LookRotation(new Vector3((float)fromStar.x, (float)fromStar.y, (float)fromStar.z));
+
+            if (IsDocked)
+            {
+                // The station page has the screen to itself.
+                _contextHud.ResetSystemTargets();
+                _hud.ShowStatus(null);
+                _hud.ShowLocked(null);
+                return;
+            }
 
             if (_contextHud.IsPreviewActive)
             {
@@ -327,7 +361,7 @@ namespace AstralDeep.SystemView
                 return;
             }
             bool showStatus = IsJumpPointSelected || _warp.IsActive || _ship.IsCruiseOn || _orbitOrder != null || _freeFocus.HasValue || Time.unscaledTime < _showStatusUntil;
-            _hud.ShowStatus(showStatus ? DescribeStatus() : null);
+            _hud.ShowStatus(IsDockBusy ? DescribeDocking() : showStatus ? DescribeStatus() : DescribeDockOffer());
             _hud.ShowLocked(_lockedPoint.HasValue ? _space.ToLocal(_lockedPoint.Value) : null);
         }
 
@@ -411,6 +445,7 @@ namespace AstralDeep.SystemView
             {
                 GalaxyData galaxy = _manager.Database.Get(context.GalaxyIndex);
                 _builder.Build(galaxy);
+                _shownGalaxyBuilding = context.GalaxyIndex;
                 BuildTargets(galaxy);
                 _stations.SetSystem(_targets);
                 _contextHud.ResetSystemTargets();
@@ -439,6 +474,7 @@ namespace AstralDeep.SystemView
                     _warp = new WarpController(_space);
                     _targetIndex = Math.Min(1, _builder.Bodies.Count - 1);
                     _ship = SpawnShip(_builder.Bodies[_targetIndex]);
+                    RestoreDock();
                 }
                 _ship.gameObject.SetActive(true);
                 if (_arrivedFrom != ModeContext.NoGalaxy)
@@ -462,6 +498,7 @@ namespace AstralDeep.SystemView
                 _homeView = null;
             }
             ApplySettings();
+            ShowStationScreen();
             _input.Enable();
             _isActive = true;
         }
@@ -613,7 +650,7 @@ namespace AstralDeep.SystemView
         }
 
         private static ShipStats StatsOf(ShipFlight flight) => new ShipStats(
-            flight.MaxSpeed, flight.Acceleration, flight.TurnRate, flight.MaxOrderRadius, flight.OrbitRadius,
+            flight.MaxSpeed, flight.Acceleration, flight.TurnRate, flight.TurnAcceleration, flight.MaxOrderRadius, flight.OrbitRadius,
             flight.CruiseSpeed, flight.CruiseAcceleration, flight.CruiseTurnRate, flight.CruiseChargeTime,
             flight.WarpSpeed, flight.WarpAcceleration, flight.WarpDeceleration);
 
@@ -622,7 +659,7 @@ namespace AstralDeep.SystemView
             _targets.Clear();
             _targets.AddRange(_builder.Bodies);
             if (galaxy.Star != null)
-                _targets.AddRange(SystemLayout.CreateSites(galaxy.Star, _builder.Bodies, _stationPool));
+                _targets.AddRange(SystemLayout.CreateSites(galaxy.Star, _builder.Bodies, _stationPool, _shownGalaxyBuilding));
             double farthest = 1000d, outerOrbit = 0d;
             foreach (SpaceObject target in _targets)
             {
@@ -683,6 +720,35 @@ namespace AstralDeep.SystemView
             _builder.UpdateLod(_scaledCamera);
             if (!_isPreview)
                 _hud.SetProjection(_showsLocal ? null : _scaledCamera, _space.Origin - _cameraPosition, (float)shipDistance);
+        }
+
+        /// <summary>The trail behind the ship, and the line to where it is flying until it gets there or starts to orbit.</summary>
+        private void UpdateShipLines()
+        {
+            if (_gizmo == null)
+                return;
+            if (_isPreview || _rift != null || IsDocked)
+            {
+                _gizmo.ClearTrail();
+                _gizmo.HideCourse();
+                return;
+            }
+            double3 ship = _space.ToSystem(_ship.transform.position);
+            _gizmo.ShowTrail(ship);
+            if (_ship.HasDestination && !_ship.IsOrbiting && !_warp.IsActive && !IsDockBusy && _pilot.Destination is double3 destination)
+                _gizmo.ShowCourse(_view, ship, destination, _hud.LockMarkerRadius);
+            else
+                _gizmo.HideCourse();
+        }
+
+        /// <summary>The target-position marker goes away once the ship is there. An orbit keeps it, as its centre.</summary>
+        private void ClearReachedPoint()
+        {
+            if (!_lockedPoint.HasValue || _ship.HasDestination || _warp.IsActive || _orbitOrder != null)
+                return;
+            // Two turning circles: a point flown through is let go of that far out when the ship cannot turn onto it.
+            if (math.distance(_space.ToSystem(_ship.transform.position), _lockedPoint.Value) <= _ship.MinOrbitRadius * 2f)
+                _lockedPoint = null;
         }
 
         private double MetresPerPixel(double distance) =>
@@ -754,7 +820,9 @@ namespace AstralDeep.SystemView
             EndOrbitOrder();
             _pilot.CancelPlacement();
             double3 ship = _space.ToSystem(_ship.transform.position);
-            _orbitOrder = new OrbitOrder(name, center, body?.Radius ?? 0d, math.max(minRadius, _ship.MinOrbitRadius), radius, ship);
+            // Stations may be circled closer than the ship turns at full speed; it slows down for that.
+            double closest = body is Station ? body.KeepOutRadius : math.max(minRadius, _ship.MinOrbitRadius);
+            _orbitOrder = new OrbitOrder(name, center, body?.Radius ?? 0d, closest, radius, ship);
             _viewBeforeOrbit = (_freeFocus, _focusBody, _camera.TargetDistance, _camera.Pitch);
             // Wide enough for the circle with room to drag it out, and for the ship too when it is not far off.
             double extent = math.clamp(math.distance(ship, center), _orbitOrder.Radius * 1.5d, _orbitOrder.Radius * 3d);
@@ -838,84 +906,59 @@ namespace AstralDeep.SystemView
             return length > _boundaryRadius * BoundaryReturn ? point * (_boundaryRadius * BoundaryReturn / length) : point;
         }
 
-        /// <summary>Past the boundary ring the ship turns and flies back just inside it.</summary>
-        private void KeepInsideBoundary()
+        /// <summary>Curves the ship round a body or station in its way, and back in at the boundary. It slows for that but never stops.</summary>
+        private void SteerClear()
         {
-            double3 ship = _space.ToSystem(_ship.transform.position);
-            double distance = math.length(ship);
-            if (distance <= _boundaryRadius)
-            {
-                _isReturning = false;
-                return;
-            }
-            if (_isReturning && _ship.HasDestination)
-                return;
-            _isReturning = true;
-            _pilot.NavigateTo(ClampToBoundary(ship), false, 0f);
-            _warpMessage = "System boundary: turning back";
-            _showStatusUntil = Time.unscaledTime + 3f;
-        }
-
-        /// <summary>A ship about to enter a body's keep-out zone turns and flies back out, whatever its order was.</summary>
-        private void KeepClearOfBodies()
-        {
-            if (_ship.CurrentSpeed <= 0f || _ship.CurrentSpeed > _ship.Stats.MaxSpeed)
-                return; // cruise has its own, longer braking distance
-            if (_ship.HasDestination && _turnBackPoint.HasValue && _pilot.Destination is double3 destination && destination.Equals(_turnBackPoint.Value))
-                return;
-
             double3 ship = _space.ToSystem(_ship.transform.position);
             Vector3 forward = _ship.transform.forward;
-            foreach (SpaceObject target in _targets)
-            {
-                double3 toBody = target.Position - ship;
-                double distance = math.length(toBody);
-                double closing = distance > 0d ? math.dot(toBody / distance, new double3(forward.x, forward.y, forward.z)) : 0d;
-                // Turning away still carries the ship this much closer: a full turn radius head-on, nothing when already sideways.
-                double turnRoom = _ship.NormalTurnRadius * (1d - math.sqrt(math.max(0d, 1d - closing * closing)));
-                double keepOut = target.KeepOutRadius;
-                if (target is Station || target is JumpPoint)
-                    continue; // a station is held off by its shape (HoldOffStations); a jump point is empty space
-                if (closing <= 0d || distance - turnRoom > keepOut)
-                    continue;
-
-                _turnBackPoint = target.Position - toBody / distance * (keepOut + TurnBackDistance);
-                _pilot.NavigateTo(_turnBackPoint.Value, false, 0f);
-                ShowMessage($"Too close to {target.Name}: turning back");
-                return;
-            }
-        }
-
-        /// <summary>Slows the ship so it stops short of a station's parts instead of turning back from a sphere around them.</summary>
-        private void HoldOffStations()
-        {
-            double3 ship = _space.ToSystem(_ship.transform.position);
-            float acceleration = _ship.Stats.Acceleration;
-            float normalBraking = _ship.Stats.MaxSpeed * _ship.Stats.MaxSpeed / (2f * acceleration);
+            Vector3 right = _ship.transform.right;
+            string around = null;
+            Vector3? steer = null;
             float limit = float.PositiveInfinity;
-            Station held = null;
+            double fromStar = math.length(ship);
+            if (fromStar > _boundaryRadius)
+            {
+                double3 inward = -ship / fromStar;
+                around = BoundaryName;
+                steer = CollisionAvoidance.Leave(new Vector3((float)inward.x, (float)inward.y, (float)inward.z), forward, right);
+                if (_pilot.Destination is double3 outside && math.length(outside) > _boundaryRadius)
+                    _ship.ClearDestination();
+            }
+
+            double nearest = double.MaxValue;
+            float lookAhead = _ship.TurnRadius * AvoidTurns + _ship.CurrentSpeed * AvoidSeconds;
             foreach (SpaceObject target in _targets)
             {
-                if (!(target is Station station))
+                if (target is JumpPoint || IsOrbitTarget(target))
                     continue;
-                double3 from = ship - station.Position;
-                float room = StationAssembly.DistanceToHull(station.Hull, new Vector3((float)from.x, (float)from.y, (float)from.z),
-                    _ship.transform.forward, (float)station.KeepOutAltitude);
-                // Cruise brakes harder down to normal speed, the thrusters do the rest.
-                float speed = room <= normalBraking
-                    ? Mathf.Sqrt(2f * acceleration * room)
-                    : Mathf.Sqrt(_ship.Stats.MaxSpeed * _ship.Stats.MaxSpeed + 2f * _ship.Stats.CruiseAcceleration * (room - normalBraking));
-                limit = Mathf.Min(limit, speed);
-                if (room <= 1f)
-                    held = station;
+                double3 toBody = target.Position - ship;
+                double room = math.length(toBody) - target.KeepOutRadius;
+                if (room >= nearest || room > lookAhead)
+                    continue;
+
+                Vector3? toGoal = _ship.HasDestination ? _ship.Destination - _ship.transform.position : (Vector3?)null;
+                if (!CollisionAvoidance.TrySteer(new Vector3((float)toBody.x, (float)toBody.y, (float)toBody.z), (float)target.KeepOutRadius,
+                    forward, right, toGoal, lookAhead, out Vector3 direction))
+                    continue;
+
+                nearest = room;
+                around = target.Name;
+                steer = direction;
+                limit = CollisionAvoidance.SpeedLimit((float)room, forward, direction, _ship.Stats.TurnRate);
+                // A point inside is never reached: pass it and fly on.
+                if (_pilot.Destination is double3 inside && math.distance(inside, target.Position) < target.KeepOutRadius)
+                    _ship.ClearDestination();
             }
+
+            _ship.SteerOverride = steer;
             _ship.SpeedLimit = limit;
-            if (limit < _ship.Stats.MaxSpeed && _ship.IsCruiseOn)
-                _ship.StopCruise();
-            if (held != null && held != _heldAt)
-                ShowMessage($"Holding {DistanceUnits.Format(held.KeepOutAltitude)} off {held.Name}");
-            _heldAt = held;
+            if (around != null && around != _steeringAround)
+                ShowMessage(around == BoundaryName ? "System boundary: steering back" : $"Steering around {around}");
+            _steeringAround = around;
         }
+
+        private bool IsOrbitTarget(SpaceObject target) => _ship.HasDestination && _ship.ArrivalMode == ArrivalMode.Orbit
+            && _pilot.Destination is double3 centre && centre.Equals(target.Position);
 
         private void UpdateCruise()
         {
@@ -1101,8 +1144,8 @@ namespace AstralDeep.SystemView
             }
             if (command == FlightCommand.Stop)
             {
-                _warpMessage = CancelWarp() ? "Exited warp" : "Ship stopped";
-                _ship.Halt();
+                _warpMessage = CancelWarp() ? "Exiting warp" : "Stopping";
+                _ship.Stop();
                 _pilot.CancelPlacement();
                 _showStatusUntil = Time.unscaledTime + 2f;
                 return;
@@ -1144,7 +1187,7 @@ namespace AstralDeep.SystemView
             double distance = math.length(fromTarget);
             if (distance <= clearance)
             {
-                _ship.Halt();
+                _ship.Stop();
                 _pilot.CancelPlacement();
                 return;
             }
@@ -1181,7 +1224,7 @@ namespace AstralDeep.SystemView
                 return;
             if (CancelWarp())
             {
-                _warpMessage = "Exited warp";
+                _warpMessage = "Exiting warp";
                 _showStatusUntil = Time.unscaledTime + 2f;
                 return;
             }
@@ -1232,6 +1275,8 @@ namespace AstralDeep.SystemView
                 };
             if (_warp.IsAligning)
                 return new FlightStatus(_warp.TargetName) { Verb = "Aligning to", Progress = _warp.SpoolUp, Primary = (KeyName("Warp"), "Cancel warp") };
+            if (_warp.IsExiting)
+                return new FlightStatus("Exiting warp") { Value = $"{DistanceUnits.Format(_warp.Speed)}/s" };
             if (_warp.IsActive)
                 return new FlightStatus(_warp.TargetName)
                 {

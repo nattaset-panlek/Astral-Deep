@@ -41,7 +41,7 @@ namespace AstralDeep.SystemView
         }
 
         /// <summary>The star's stations, planet by planet, then its mining sites and nebulae. bodies is what <see cref="Create"/> made from the same star.</summary>
-        public static List<SpaceSite> CreateSites(StarData star, IReadOnlyList<CelestialBody> bodies, StationPool pool = null)
+        public static List<SpaceSite> CreateSites(StarData star, IReadOnlyList<CelestialBody> bodies, StationPool pool = null, int galaxy = 0)
         {
             var sites = new List<SpaceSite>();
             int next = 0;
@@ -53,9 +53,11 @@ namespace AstralDeep.SystemView
                 foreach (StationData station in planet.Stations)
                 {
                     int seed = StationAssembly.SeedOf(planet.Seed, station.Index);
-                    StationBox[] hull = pool == null ? null : StationAssembly.Hull(pool, StationAssembly.Select(pool, seed, station.Size));
+                    StationLayout layout = pool == null ? null : StationAssembly.Select(pool, seed, station.Size);
+                    StationBox[] hull = layout == null ? null : StationAssembly.Hull(pool, layout);
                     sites.Add(new Station(station.Name, OnOrbit(body.Position, station.OrbitKm * DistanceUnits.MetresPerKm, station.OrbitAngle), body,
-                        seed, station.Size, hull));
+                        seed, station.Size, hull, $"{galaxy}:{next}:{station.Index}", station.Technology,
+                        layout == null ? null : StationDocking.Bays(pool, layout)));
                 }
                 next++;
             }

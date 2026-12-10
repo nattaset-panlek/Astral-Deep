@@ -17,7 +17,7 @@ namespace AstralDeep.SystemView
         public const double MinDistance = 150_000d;
 
         /// <summary>Degrees off the target at which the warp may start.</summary>
-        public const float AlignTolerance = 5f;
+        public const float AlignTolerance = 1f;
         #endregion
 
         #region State
@@ -27,6 +27,8 @@ namespace AstralDeep.SystemView
         private double3 _targetPosition;
         private bool _isAligning;
         private bool _isWarping;
+        private bool _isExiting;
+        private double _peakSpeed;
         private bool _atPeak;
         private double _lastSpeed;
         private double3 _start;
@@ -44,6 +46,8 @@ namespace AstralDeep.SystemView
         #region Properties
         public bool IsActive => _isAligning || _isWarping;
         public bool IsAligning => _isAligning;
+        /// <summary>Slowing down to leave the warp early.</summary>
+        public bool IsExiting => _isExiting;
         public string TargetName => _targetName;
 
         /// <summary>Metres per second; zero while aligning or idle.</summary>
@@ -62,8 +66,7 @@ namespace AstralDeep.SystemView
             {
                 if (_isAligning)
                     return 0f;
-                double peak = _profile.PeakSpeed;
-                if (!_isWarping || _atPeak || peak <= WarpProfile.ExitSpeed)
+                if (!_isWarping || _atPeak || _peakSpeed <= WarpProfile.ExitSpeed)
                     return -1f;
                 return Intensity;
             }
@@ -74,10 +77,10 @@ namespace AstralDeep.SystemView
         {
             get
             {
-                if (!_isWarping || _profile.PeakSpeed <= WarpProfile.ExitSpeed)
+                if (!_isWarping || _peakSpeed <= WarpProfile.ExitSpeed)
                     return 0f;
                 double speed = math.max(_profile.SpeedAt(_time), WarpProfile.ExitSpeed);
-                return (float)math.saturate(math.log(speed / WarpProfile.ExitSpeed) / math.log(_profile.PeakSpeed / WarpProfile.ExitSpeed));
+                return (float)math.saturate(math.log(speed / WarpProfile.ExitSpeed) / math.log(_peakSpeed / WarpProfile.ExitSpeed));
             }
         }
         #endregion
@@ -109,20 +112,33 @@ namespace AstralDeep.SystemView
             _targetName = name;
             _targetPosition = point;
             _landingDistance = landing;
-            _direction = (point - shipPosition) / toCentre;
             _isAligning = true;
-            // The ship is flown here until it lands, so its own movement must not fight the warp.
-            _ship.enabled = false;
+            // It lines up under its own power, still moving, and is only flown from here once the warp starts.
+            _ship.StopCruise();
+            _ship.ClearDestination();
+            _ship.SpeedLimit = float.PositiveInfinity;
             return true;
         }
 
-        /// <summary>Returns to normal flight at the current position.</summary>
+        /// <summary>Returns to normal flight: at once while lining up, otherwise by slowing down out of the warp first.</summary>
         public bool Cancel()
         {
             if (!IsActive)
                 return false;
 
-            Finish();
+            if (_isAligning)
+            {
+                _isAligning = false;
+                _ship.SteerOverride = null;
+            }
+            else if (!_isExiting)
+            {
+                _isExiting = true;
+                _atPeak = true;
+                _start += _direction * _profile.DistanceAt(_time);
+                _profile = WarpProfile.Exit(_profile.SpeedAt(_time), _ship.Stats.WarpDeceleration);
+                _time = 0d;
+            }
             return true;
         }
 
@@ -130,27 +146,33 @@ namespace AstralDeep.SystemView
         public void Tick(float deltaTime)
         {
             if (_isAligning)
-                Align(deltaTime);
+                Align();
             else if (_isWarping)
                 Fly(deltaTime);
         }
         #endregion
 
         #region Private Methods
-        private void Align(float deltaTime)
+        // shortcut: lining up beside a station can fly through it; steer clear here too if players notice.
+        private void Align()
         {
-            var goal = Quaternion.LookRotation(ToVector(_direction), Vector3.up);
             Transform ship = _ship.transform;
-            ship.rotation = Quaternion.RotateTowards(ship.rotation, goal, _ship.Stats.TurnRate * deltaTime);
-            if (Quaternion.Angle(ship.rotation, goal) > AlignTolerance)
+            _start = _space.ToSystem(ship.position);
+            _direction = math.normalize(_targetPosition - _start);
+            Vector3 direction = ToVector(_direction);
+            _ship.SteerOverride = direction;
+            if (Vector3.Angle(ship.forward, direction) > AlignTolerance)
                 return;
 
-            ship.rotation = goal;
-            _start = _space.ToSystem(ship.position);
+            ship.rotation = Quaternion.LookRotation(direction, ship.up);
+            _ship.SteerOverride = null;
+            _ship.enabled = false;
             double distance = math.length(_targetPosition - _start) - _landingDistance;
             ShipStats stats = _ship.Stats;
             _profile = new WarpProfile(distance, stats.WarpSpeed * DistanceUnits.MetresPerAU, stats.WarpAcceleration, stats.WarpDeceleration);
+            _peakSpeed = _profile.PeakSpeed;
             _time = 0d;
+            _isExiting = false;
             _atPeak = false;
             _lastSpeed = 0d;
             _isAligning = false;
@@ -177,8 +199,10 @@ namespace AstralDeep.SystemView
         {
             _isAligning = false;
             _isWarping = false;
+            _isExiting = false;
             _ship.enabled = true;
-            _ship.Halt();
+            // Flies on at the speed the warp leaves it with; only the player stops it.
+            _ship.Resume(Mathf.Min((float)WarpProfile.ExitSpeed, _ship.Stats.MaxSpeed));
         }
 
         private static Vector3 ToVector(double3 value) => new Vector3((float)value.x, (float)value.y, (float)value.z);

@@ -19,6 +19,9 @@ namespace AstralDeep.Ships
         [SerializeField, Min(1f), Tooltip("Degrees per second.")]
         private float _turnRate = 20f;
 
+        [SerializeField, Min(0.1f), Tooltip("Agility: how fast a turn speeds up and slows down, in degrees per second squared. Also how quickly it lines up for a warp.")]
+        private float _turnAcceleration = 8f;
+
         [SerializeField, Min(1f), Tooltip("Furthest a single move order can reach, in metres.")]
         private float _maxOrderRadius = 10000f;
 
@@ -53,13 +56,14 @@ namespace AstralDeep.Ships
         }
 
         /// <summary>The stats of a ship built from data; same units as the fields above.</summary>
-        public ShipStats(float maxSpeed, float acceleration, float turnRate, float maxOrderRadius, float orbitRadius,
+        public ShipStats(float maxSpeed, float acceleration, float turnRate, float turnAcceleration, float maxOrderRadius, float orbitRadius,
             float cruiseSpeed, float cruiseAcceleration, float cruiseTurnRate, float cruiseChargeTime,
             float warpSpeed, float warpAcceleration, float warpDeceleration)
         {
             _maxSpeed = maxSpeed;
             _acceleration = acceleration;
             _turnRate = turnRate;
+            _turnAcceleration = turnAcceleration;
             _maxOrderRadius = maxOrderRadius;
             _orbitRadius = orbitRadius;
             _cruiseSpeed = cruiseSpeed;
@@ -79,6 +83,9 @@ namespace AstralDeep.Ships
 
         /// <summary>Degrees per second.</summary>
         public float TurnRate => _turnRate;
+
+        /// <summary>Agility: degrees per second squared a turn speeds up and slows down by.</summary>
+        public float TurnAcceleration => _turnAcceleration;
 
         /// <summary>Furthest a single move order can reach, in metres.</summary>
         public float MaxOrderRadius => _maxOrderRadius;

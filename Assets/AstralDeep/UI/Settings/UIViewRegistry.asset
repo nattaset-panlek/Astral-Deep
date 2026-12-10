@@ -28,3 +28,6 @@ MonoBehaviour:
   - _prefab: {fileID: 6201932146079789253, guid: d659dd4b877a43942a0f092a9efe4cb3, type: 3}
     _allowMultiple: 0
     _destroyOnClose: 0
+  - _prefab: {fileID: 8898442128755717202, guid: 5b5449386fc0b42429ec27dfbfd2cd70, type: 3}
+    _allowMultiple: 0
+    _destroyOnClose: 0

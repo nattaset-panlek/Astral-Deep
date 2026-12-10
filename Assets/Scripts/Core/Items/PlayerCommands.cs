@@ -113,6 +113,34 @@ namespace AstralDeep.Core
             return true;
         }
 
+        /// <summary>What a station asks and pays for one.</summary>
+        // shortcut: the same flat base price both ways, replace with station market data (SYS-B).
+        public int PriceOf(string itemId) => (int)Math.Round(Database.GetItem(itemId)?.BasePrice ?? 0d);
+
+        /// <summary>False and nothing changes: no price, no room, or not enough money.</summary>
+        public bool TryBuy(ItemContainer into, string itemId, int quantity)
+        {
+            long cost = (long)PriceOf(itemId) * quantity;
+            if (cost <= 0 || cost > Credits || into == null || !into.CanAdd(itemId, quantity))
+                return false;
+
+            TrySpendCredits((int)cost);
+            into.AddItem(itemId, quantity);
+            return true;
+        }
+
+        /// <summary>False and nothing changes: not that many there, or nobody pays for it.</summary>
+        public bool TrySell(ItemContainer from, int instanceId, int quantity)
+        {
+            ItemInstance held = from?.GetInstance(instanceId);
+            long pay = held == null ? 0 : (long)PriceOf(held.ItemId) * quantity;
+            if (pay <= 0 || pay > int.MaxValue - Credits || !from.RemoveItem(instanceId, quantity))
+                return false;
+
+            AddCredits((int)pay);
+            return true;
+        }
+
         /// <summary>
         /// Flies an owned ship. False: that instance is not a ship.
         /// The new hull appears the next time the Game scene loads.

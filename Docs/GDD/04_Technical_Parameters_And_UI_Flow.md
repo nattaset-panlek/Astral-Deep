@@ -44,6 +44,7 @@
 | ฟิลด์ใน `ShipStats` (Inspector) | ค่า Baseline `StandardShip` | หน่วย | สูตร/บทบาทที่เชื่อมโยง |
 |---|---|---|---|
 | `_maxSpeed`, `_acceleration`, `_turnRate`, `_maxOrderRadius`, `_orbitRadius` | `300`, `30`, `20`, `10000`, `1000` | `m/s`, `m/s²`, `deg/s`, `m`, `m` | ค่า rebalance สเกลจริง ([Implement_SystemScaleAndWarp.md §13](../Implement_SystemScaleAndWarp.md)) เปลี่ยนใน `StandardShip.prefab` และ default ของ `ShipStats` พร้อมแก้ `ShipTests.cs` |
+| `_turnAcceleration` (Agility) | `8` | `deg/s²` | อัตราเร่งของการหันยาน ตั้งต่อลำใน `Ship.json` (`turnAcceleration`): S-01 `8`, S-02 `4.5`, S-03 `14` |
 | `_dryMass` (`DryMass`) | `100` | `t` (tonnes) | $M_{\text{dry}}$ ใน $\mu = M_{\text{dry}} / M_{\text{total}}$ |
 | `_cargoCapacity` (`CargoCap`) | `3` | `Units` (`5 t/unit` nominal) | ฐานคำนวณ $\rho_{\text{cargo}} = \text{UsedUnits} / \text{CargoCap}$ |
 | `_contractSlotCap` / `_dataBufferCap` | `1` / `5` | `Slots` (`0 t`) | ช่องภารกิจแยก + Data Buffer สำหรับ `Signal Report` (`0 t`) |

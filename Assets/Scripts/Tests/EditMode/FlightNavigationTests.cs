@@ -31,7 +31,7 @@ namespace AstralDeep.Tests
         }
 
         [Test]
-        public void CancelWarp_KeepsTheCurrentPositionAndResumesNormalFlight()
+        public void CancelWarp_SlowsDownOutOfTheWarpInsteadOfStoppingDead()
         {
             var root = new GameObject("Warp exit test");
             try
@@ -43,15 +43,22 @@ namespace AstralDeep.Tests
                 Assert.That(warp.TryBegin(ship, target, 0d, out _), Is.True);
                 warp.Tick(0.5f);
                 warp.Tick(0.5f);
-                double3 beforeExit = space.Origin;
-                Assert.That(warp.Speed, Is.Positive);
+                double speed = warp.Speed;
+                double3 at = space.Origin;
+                Assert.That(speed, Is.Positive);
                 Assert.That(warp.Cancel(), Is.True);
-                warp.Tick(1f);
+                for (int i = 0; i < 1000 && warp.IsActive; i++)
+                {
+                    warp.Tick(0.02f);
+                    Assert.That(warp.Speed, Is.LessThanOrEqualTo(speed));
+                    Assert.That(math.length(space.Origin - at), Is.LessThanOrEqualTo(speed * 0.0201d));
+                    speed = warp.Speed;
+                    at = space.Origin;
+                }
 
-                Assert.That(space.Origin, Is.EqualTo(beforeExit));
                 Assert.That(warp.IsActive, Is.False);
                 Assert.That(ship.enabled, Is.True);
-                Assert.That(ship.CurrentSpeed, Is.Zero);
+                Assert.That(ship.CurrentSpeed, Is.EqualTo((float)WarpProfile.ExitSpeed));
             }
             finally
             {

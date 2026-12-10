@@ -10,7 +10,7 @@ namespace AstralDeep.Tests
     {
         private const string Items = @"{ ""items"": [
             { ""id"": ""CUR_CREDIT"", ""type"": ""currency"", ""storage"": ""wallet"" },
-            { ""id"": ""ORE"", ""type"": ""resource"", ""storage"": ""cargo"", ""cargoUnits"": 1 },
+            { ""id"": ""ORE"", ""basePrice"": 10, ""type"": ""resource"", ""storage"": ""cargo"", ""cargoUnits"": 1 },
             { ""id"": ""CELL"", ""type"": ""consumable"", ""storage"": ""cargo"", ""maxStack"": 5 },
             { ""id"": ""HOLD"", ""type"": ""module"", ""storage"": ""cargo"", ""cargoUnits"": 1, ""maxStack"": 1,
               ""module"": { ""slot"": ""cargo"", ""effects"": [ { ""stat"": ""cargoCap"", ""mode"": ""set"", ""value"": 3 } ] } },
@@ -43,6 +43,22 @@ namespace AstralDeep.Tests
             Assert.AreEqual(100, _player.Ship.HullPoints);
             Assert.AreEqual("HOLD", _player.ModulesOf(_player.Ship.InstanceId)[0].ItemId);
             Assert.AreEqual(4, _player.Inventory.Limit);
+        }
+
+        [Test]
+        public void Buying_and_selling_move_money_and_items_together_or_not_at_all()
+        {
+            _player.AddCredits(25);
+
+            Assert.IsFalse(_player.TryBuy(_player.Inventory, "ORE", 3), "30 costs more than 25");
+            Assert.IsTrue(_player.TryBuy(_player.Inventory, "ORE", 2));
+            Assert.AreEqual(5, _player.Credits);
+
+            ItemInstance ore = _player.Inventory.GetItem("ORE");
+            Assert.IsFalse(_player.TrySell(_player.Inventory, ore.InstanceId, 3));
+            Assert.IsTrue(_player.TrySell(_player.Inventory, ore.InstanceId, 2));
+            Assert.AreEqual(25, _player.Credits);
+            Assert.AreEqual(0, _player.Inventory.Count("ORE"));
         }
 
         [Test]

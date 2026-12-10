@@ -42,6 +42,8 @@ namespace AstralDeep.SystemView
         [NonSerialized] private Vector3 _direction;
         [NonSerialized] private float _radius;
         [NonSerialized] private float _elevation;
+        // What the player chose with Tab; orders from menus change the ship's own mode only for themselves.
+        [NonSerialized] private ArrivalMode _moveMode;
         #endregion
 
         #region Events
@@ -124,6 +126,8 @@ namespace AstralDeep.SystemView
                         _elevation = ElevationAt(command.PointerRay, origin, _direction, _radius, _elevation);
                     if (command.IsConfirmPressed)
                     {
+                        _ship.ArrivalMode = _moveMode;
+                        _hud?.ShowArrivalMode(_moveMode, false);
                         MoveLocal(GetOrderPoint(origin, _direction, _radius, _elevation));
                         if (_systemDestination.HasValue)
                             OrderLocked?.Invoke(_systemDestination.Value);
@@ -163,9 +167,7 @@ namespace AstralDeep.SystemView
             _systemDestination = destination;
             _ship.ArrivalMode = orbit ? ArrivalMode.Orbit : ArrivalMode.FlyThrough;
             _ship.Move(_space.ToLocal(destination), stopOnArrival: !orbit, orbitRadius: orbitRadius);
-            // A warp or Stop leaves the throttle at zero; an order to go somewhere must move the ship.
-            if (_ship.Throttle <= 0f)
-                _ship.Throttle = 1f;
+            OpenThrottle();
             _hud?.ShowArrivalMode(_ship.ArrivalMode, orbit);
         }
 
@@ -216,6 +218,14 @@ namespace AstralDeep.SystemView
         {
             _systemDestination = _space?.ToSystem(destination);
             _ship.Move(destination, stopOnArrival);
+            OpenThrottle();
+        }
+
+        // Arriving, docking, a warp or Stop leaves the throttle at zero; an order to go somewhere must move the ship.
+        private void OpenThrottle()
+        {
+            if (_ship.Throttle <= 0f)
+                _ship.Throttle = 1f;
         }
 
         private void BeginOrder()
@@ -228,7 +238,8 @@ namespace AstralDeep.SystemView
 
         private void ToggleArrivalMode()
         {
-            _ship.ArrivalMode = _ship.ArrivalMode == ArrivalMode.Orbit ? ArrivalMode.FlyThrough : ArrivalMode.Orbit;
+            _moveMode = _ship.ArrivalMode == ArrivalMode.Orbit ? ArrivalMode.FlyThrough : ArrivalMode.Orbit;
+            _ship.ArrivalMode = _moveMode;
             if (_hud != null)
                 _hud.ShowArrivalMode(_ship.ArrivalMode, true);
         }

@@ -25,6 +25,7 @@ namespace AstralDeep.SystemView
         public InputAction Cancel { get; }
         public InputAction OpenMap { get; }
         public InputAction Interact { get; }
+        public InputAction Inventory { get; }
         public InputAction PreviousTarget { get; }
         public InputAction NextTarget { get; }
         public InputAction Warp { get; }
@@ -57,6 +58,7 @@ namespace AstralDeep.SystemView
             Cancel = _map.AddAction("Cancel", InputActionType.Button, "<Keyboard>/escape");
             OpenMap = _map.AddAction("OpenMap", InputActionType.Button, "<Keyboard>/m");
             Interact = _map.AddAction("Interact", InputActionType.Button, "<Keyboard>/f");
+            Inventory = _map.AddAction("Inventory", InputActionType.Button, "<Keyboard>/i");
             PreviousTarget = _map.AddAction("PreviousTarget", InputActionType.Button, "<Keyboard>/leftBracket");
             NextTarget = _map.AddAction("NextTarget", InputActionType.Button, "<Keyboard>/rightBracket");
             Warp = _map.AddAction("Warp", InputActionType.Button, "<Keyboard>/g");
@@ -84,6 +86,7 @@ namespace AstralDeep.SystemView
             Bind(Jump, 0, "Jump");
             Bind(Orbit, 0, "Orbit");
             Bind(Interact, 0, "Interact");
+            Bind(Inventory, 0, "Inventory");
             Bind(PreviousTarget, 0, "PreviousTarget");
             Bind(NextTarget, 0, "NextTarget");
             Bind(FollowShip, 0, "FollowShip");

@@ -121,13 +121,38 @@ namespace AstralDeep.Tests
         }
 
         [Test]
-        public void Move_PointInsideTurningCircle_IsDroppedInsteadOfCirclingForever()
+        public void Move_PointInsideTurningCircle_SlowsDownAndReachesIt()
         {
-            _ship.Move(new Vector3(_ship.TurnRadius, 0f, 0f));
+            var destination = new Vector3(_ship.TurnRadius, 0f, 0f);
+            _ship.Move(destination);
 
-            _ship.Tick(Step);
+            float closest = float.MaxValue;
+            for (int i = 0; i < 6000 && _ship.HasDestination; i++)
+            {
+                _ship.Tick(Step);
+                closest = Mathf.Min(closest, Vector3.Distance(_root.transform.position, destination));
+            }
 
             Assert.IsFalse(_ship.HasDestination);
+            Assert.Less(closest, Ship.ArriveDistance + _ship.Stats.MaxSpeed * Step);
+        }
+
+        [Test]
+        public void Orbit_TighterThanFullSpeedTurn_SlowsDownToHoldIt()
+        {
+            var destination = new Vector3(0f, 0f, 4000f);
+            _ship.ArrivalMode = ArrivalMode.Orbit;
+            _ship.Move(destination, orbitRadius: 250f);
+            for (int i = 0; i < 6000; i++)
+                _ship.Tick(Step);
+
+            for (int i = 0; i < 3000; i++)
+            {
+                _ship.Tick(Step);
+                Assert.AreEqual(250f, Vector3.Distance(destination, _root.transform.position), 15f);
+            }
+            Assert.IsTrue(_ship.IsOrbiting);
+            Assert.Greater(_ship.CurrentSpeed, 30f);
         }
 
         [Test]
@@ -195,6 +220,46 @@ namespace AstralDeep.Tests
                 _ship.Tick(Step);
 
             Assert.AreEqual(_ship.Stats.MaxSpeed, _ship.CurrentSpeed, 0.1f);
+        }
+
+        [Test]
+        public void Stop_SlowsDownInsteadOfStoppingDead()
+        {
+            _ship.Tick(Step);
+            _ship.Stop();
+            _ship.Tick(1f);
+            Assert.AreEqual(_ship.Stats.MaxSpeed - _ship.Stats.Acceleration, _ship.CurrentSpeed, 0.1f);
+        }
+
+        [Test]
+        public void Turn_GathersSpeedAndSettlesWithoutSwingingPast()
+        {
+            _ship.Move(new Vector3(50_000f, 0f, 0f));
+            Quaternion start = _root.transform.rotation;
+            _ship.Tick(Step);
+            Assert.Less(Quaternion.Angle(start, _root.transform.rotation), _ship.Stats.TurnRate * Step * 0.5f);
+
+            float side = 0f;
+            for (int i = 0; i < 1500; i++)
+            {
+                _ship.Tick(Step);
+                side = Vector3.SignedAngle(_root.transform.forward, _ship.Destination - _root.transform.position, Vector3.up);
+                Assert.Greater(side, -2f);
+            }
+            Assert.AreEqual(0f, side, 0.5f);
+        }
+
+        [Test]
+        public void Move_StopsWithTheAttitudeItArrivedIn()
+        {
+            Vector3 along = new Vector3(0.5f, -0.7f, 1f).normalized;
+            _ship.Move(along * 6000f, stopOnArrival: true);
+            for (int i = 0; i < 6000 && _ship.HasDestination; i++)
+                _ship.Tick(Step);
+
+            Assert.IsFalse(_ship.HasDestination);
+            Assert.Less(Vector3.Distance(along * 6000f, _root.transform.position), 3f);
+            Assert.Less(Vector3.Angle(along, _root.transform.forward), 25f);
         }
 
         [Test]

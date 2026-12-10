@@ -34,8 +34,7 @@ namespace AstralDeep.Ships
         /// <summary>Called each frame; public so tests can drive it.</summary>
         public void Refresh()
         {
-            // A disabled ship is being flown by a warp, which burns at full.
-            float power = _ship.enabled ? Mathf.Clamp01(_ship.CurrentSpeed / _ship.Stats.MaxSpeed) : 1f;
+            float power = _ship.enabled ? Mathf.Clamp01(_ship.CurrentSpeed / _ship.Stats.MaxSpeed) : _ship.DrivenPower;
             _renderer.enabled = power > Off;
             Vector3 scale = transform.localScale;
             scale.z = _length * power;

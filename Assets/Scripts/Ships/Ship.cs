@@ -19,12 +19,18 @@ namespace AstralDeep.Ships
         private const float UnreachableTolerance = 0.95f;
         // An orbit tighter than the turn circle cannot be flown at constant speed.
         private const float OrbitTurnMargin = 1.2f;
+        // Turning onto a point also loses some way while the turn gathers speed.
+        private const float TurnStartMargin = 1.5f;
         // How hard the orbit pulls back onto its circle; higher snaps faster but wobbles.
         private const float OrbitCorrection = 2f;
         private const float OrbitCorrectionTurns = 5f;
         private const float OrbitPrecision = 1e-4f;
         // Degrees off the destination at which cruise holds normal speed until the ship has turned.
         private const float CruiseAlignAngle = 5f;
+        // Part of the turn acceleration spent braking a turn, so it settles without swinging past.
+        private const float TurnBraking = 0.7f;
+        // This close to where it stops, a ship keeps the attitude it came in with.
+        private const float HoldAttitudeDistance = 3f;
         #endregion
 
         #region Inspector
@@ -44,6 +50,8 @@ namespace AstralDeep.Ships
         private float _orbitDirection = 1f;
         private bool _isCruiseOn;
         private float _cruiseCharge;
+        // World axis times degrees per second.
+        private Vector3 _turn;
         #endregion
 
         #region Properties
@@ -61,6 +69,12 @@ namespace AstralDeep.Ships
 
         /// <summary>Ceiling on the speed whatever the throttle and orders say, in metres per second. Whoever flies near obstacles sets it.</summary>
         public float SpeedLimit { get; set; } = float.PositiveInfinity;
+
+        /// <summary>How hard the engines burn, 0 to 1, while something else flies the ship. A warp burns at full.</summary>
+        public float DrivenPower { get; set; } = 1f;
+
+        /// <summary>A direction to turn to instead of following orders, to keep clear of something or line up for a warp.</summary>
+        public Vector3? SteerOverride { get; set; }
 
         /// <summary>The speed the throttle asks for, in metres per second.</summary>
         public float TargetSpeed => _throttle * TopSpeed;
@@ -90,7 +104,7 @@ namespace AstralDeep.Ships
         public float OrbitRadius => Mathf.Max(_orderOrbitRadius > 0f ? _orderOrbitRadius : _stats.OrbitRadius,
             NormalTurnRadius * OrbitTurnMargin);
 
-        /// <summary>The closest orbit the ship can hold at full normal speed.</summary>
+        /// <summary>The closest orbit the ship can hold at full normal speed. A tighter one slows it down.</summary>
         public float MinOrbitRadius => _stats.MaxSpeed / (_stats.TurnRate * Mathf.Deg2Rad) * OrbitTurnMargin;
 
         /// <summary>Turn radius out of cruise: at the current speed, up to the normal top speed.</summary>
@@ -171,14 +185,24 @@ namespace AstralDeep.Ships
         /// <summary>Ends cruise. The ship keeps its destination and brakes to normal speed at its CruiseAcceleration.</summary>
         public void StopCruise() => _isCruiseOn = false;
 
-        /// <summary>Stops dead: zero speed and throttle, no cruise, no destination. Used when a warp lands.</summary>
-        public void Halt()
+        /// <summary>Closes the throttle and drops all orders; the ship slows to a stop at its own acceleration.</summary>
+        public void Stop()
         {
             StopCruise();
             _throttle = 0f;
-            _currentSpeed = 0f;
             ClearDestination();
         }
+
+        /// <summary>Stops dead, for a ship that has arrived or is about to be moved by something else.</summary>
+        public void Halt()
+        {
+            Stop();
+            _currentSpeed = 0f;
+            _turn = Vector3.zero;
+        }
+
+        /// <summary>Takes over at a speed after something else moved the ship; from there it eases to its throttle's.</summary>
+        public void Resume(float speed) => _currentSpeed = speed;
 
         /// <summary>Moves the ship and its destination by the same offset, for a floating-origin shift. Nothing changes relative to the ship.</summary>
         public void ShiftOrigin(Vector3 offset)
@@ -202,22 +226,46 @@ namespace AstralDeep.Ships
             {
                 Vector3 toTarget = _destination - transform.position;
                 float brakingSpeed = Mathf.Sqrt(2f * _stats.Acceleration * Mathf.Max(0f, toTarget.magnitude - ArriveDistance * 0.5f));
-                speedGoal = IsInsideTurningCircle(toTarget) ? 0f : Mathf.Min(speedGoal, brakingSpeed);
+                speedGoal = Mathf.Min(speedGoal, brakingSpeed, TurnSpeedLimit());
             }
+            else if (_hasDestination && _arrivalMode == ArrivalMode.Orbit && _orderOrbitRadius > 0f)
+                speedGoal = Mathf.Min(speedGoal, OrbitSpeedLimit());
+            else if (_hasDestination && _arrivalMode == ArrivalMode.FlyThrough)
+                speedGoal = Mathf.Min(speedGoal, TurnSpeedLimit());
             speedGoal = Mathf.Min(speedGoal, SpeedLimit);
             float acceleration = IsFasterThanNormal || speedGoal > _stats.MaxSpeed ? _stats.CruiseAcceleration : _stats.Acceleration;
             _currentSpeed = Mathf.MoveTowards(_currentSpeed, speedGoal, acceleration * deltaTime);
 
-            if (_isOrbiting)
+            if (SteerOverride.HasValue)
+                Turn(Quaternion.LookRotation(SteerOverride.Value, transform.up), Vector3.zero, deltaTime);
+            else if (_isOrbiting)
                 SteerOrbit(deltaTime);
             else if (_hasDestination)
                 SteerToDestination(deltaTime);
+            else
+                Turn(transform.rotation, Vector3.zero, deltaTime);
 
             transform.position += transform.forward * (_currentSpeed * deltaTime);
         }
         #endregion
 
         #region Private Methods
+        /// <summary>Turns toward an attitude, gathering and losing turn speed. lead is a turn it has to keep up with, as in an orbit.</summary>
+        private void Turn(Quaternion goal, Vector3 lead, float deltaTime)
+        {
+            if (deltaTime <= 0f)
+                return;
+
+            Quaternion difference = goal * Quaternion.Inverse(transform.rotation);
+            if (difference.w < 0f)
+                difference = new Quaternion(-difference.x, -difference.y, -difference.z, -difference.w);
+            difference.ToAngleAxis(out float angle, out Vector3 axis);
+            float speed = Mathf.Min(TurnRate, angle / deltaTime, Mathf.Sqrt(2f * TurnBraking * _stats.TurnAcceleration * angle));
+            Vector3 wanted = Vector3.ClampMagnitude(axis * speed + lead, TurnRate);
+            _turn = Vector3.MoveTowards(_turn, wanted, _stats.TurnAcceleration * deltaTime);
+            transform.rotation = Quaternion.AngleAxis(_turn.magnitude * deltaTime, _turn) * transform.rotation;
+        }
+
         private void TickCruise(float deltaTime)
         {
             _cruiseCharge += deltaTime;
@@ -235,6 +283,26 @@ namespace AstralDeep.Ships
             return Mathf.Sqrt(_stats.MaxSpeed * _stats.MaxSpeed + 2f * _stats.CruiseAcceleration * room);
         }
 
+        /// <summary>Fast enough to still be slow enough for the ordered circle on reaching it.</summary>
+        private float OrbitSpeedLimit()
+        {
+            float circleSpeed = _orderOrbitRadius / OrbitTurnMargin * _stats.TurnRate * Mathf.Deg2Rad;
+            if (_isOrbiting)
+                return circleSpeed;
+            float room = Mathf.Max(0f, Vector3.Distance(_destination, transform.position) - _orderOrbitRadius);
+            return Mathf.Sqrt(circleSpeed * circleSpeed + 2f * _stats.Acceleration * room);
+        }
+
+        /// <summary>Slow enough to turn onto a destination beside the ship; unlimited once it is straight ahead.</summary>
+        private float TurnSpeedLimit()
+        {
+            Vector3 toTarget = _destination - transform.position;
+            float angle = Mathf.Min(90f, Vector3.Angle(transform.forward, toTarget)) * Mathf.Deg2Rad;
+            // The circle that leaves along the ship's nose and meets the point has radius distance / (2 sin angle).
+            return angle < 0.001f ? float.PositiveInfinity
+                : toTarget.magnitude / (2f * Mathf.Sin(angle)) / TurnStartMargin * _stats.TurnRate * Mathf.Deg2Rad;
+        }
+
         private void SteerToDestination(float deltaTime)
         {
             Vector3 toTarget = Goal - transform.position;
@@ -247,22 +315,21 @@ namespace AstralDeep.Ships
                 return;
             }
 
-            if (_stopOnArrival && toTarget.magnitude <= ArriveDistance)
+            bool isHolding = _stopOnArrival && toTarget.magnitude <= HoldAttitudeDistance;
+            if (isHolding && (toTarget.magnitude <= ArriveDistance || Vector3.Dot(toTarget, transform.forward) <= 0f))
             {
                 Halt();
                 return;
             }
 
             // Flying through, one step can jump over ArriveDistance, so a point within a step counts as reached.
-            if (!_stopOnArrival && (isUnreachable || toTarget.magnitude <= Mathf.Max(ArriveDistance, _currentSpeed * deltaTime)))
+            if (!_stopOnArrival && toTarget.magnitude <= Mathf.Max(ArriveDistance, _currentSpeed * deltaTime))
             {
-                // shortcut: a point inside the turning circle is dropped, not reached; slow down for it once speed control exists.
                 ClearDestination();
                 return;
             }
 
-            Quaternion goal = Quaternion.LookRotation(toTarget, transform.up);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, goal, TurnRate * deltaTime);
+            Turn(isHolding ? transform.rotation : Quaternion.LookRotation(toTarget, transform.up), Vector3.zero, deltaTime);
         }
 
         private void StartOrbit()
@@ -289,8 +356,8 @@ namespace AstralDeep.Ships
             float heightError = Mathf.Clamp(offset.y / scale * OrbitCorrection, -1f, 1f);
 
             Vector3 desired = tangent - outward * radialError - Vector3.up * heightError;
-            Quaternion goal = Quaternion.LookRotation(desired, Vector3.up);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, goal, TurnRate * deltaTime);
+            Vector3 lead = Vector3.up * (_orbitDirection * _currentSpeed / Mathf.Max(levelDistance, 1f) * Mathf.Rad2Deg);
+            Turn(Quaternion.LookRotation(desired, Vector3.up), lead, deltaTime);
         }
 
         private Vector3 LevelOutward()

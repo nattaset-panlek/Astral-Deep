@@ -150,7 +150,8 @@ Preview = ดูระบบอื่นโดยไม่มียานผู�
 |---|---|
 | `Ship` | คลาสแม่ (abstract) ของยานทุกแบบ บินไปข้างหน้าด้วยความเร็วตาม `Throttle` (0 = หยุด, 1 = `MaxSpeed`) เร่ง/ชะลอด้วย `Acceleration` มี `Move(Vector3)` ให้เลี้ยวไปหาจุดนั้นด้วย `TurnRate` ถึงแล้วทำตาม `ArrivalMode` มี `StartCruise()` / `StopCruise()` เป็นเกียร์เดินทางเร็ว (กฎใน `Implement_SystemScaleAndWarp.md` §14) |
 | `ArrivalMode` | `FlyThrough` ผ่านจุดแล้วบินตรงต่อ (จุดที่อยู่ในวงเลี้ยวจะถูกยกเลิก) หรือ `Orbit` วนรอบจุดในแนวนอนที่ระยะ `OrbitRadius` จนกว่าจะได้คำสั่งใหม่ |
-| `ShipStats` | attribute ของยาน (หน่วยเมตร): `MaxSpeed`, `Acceleration`, `TurnRate`, `MaxOrderRadius`, `OrbitRadius` (ถ้าแคบกว่าวงเลี้ยวจะขยายให้อัตโนมัติ), `Cruise*`, `Warp*` ตั้งใน prefab ของยานแต่ละแบบ |
+| `CollisionAvoidance` | (SystemView) คำนวณทิศโค้งหลบดาวและสถานี `SystemViewMode` ส่งเข้า `Ship.SteerOverride` ยานไม่หยุดเอง |
+| `ShipStats` | attribute ของยาน (หน่วยเมตร): `MaxSpeed`, `Acceleration`, `TurnRate`, `TurnAcceleration` (Agility), `MaxOrderRadius`, `OrbitRadius` (ถ้าแคบกว่าวงเลี้ยวจะขยายให้อัตโนมัติ), `Cruise*`, `Warp*` ตั้งใน prefab ของยานแต่ละแบบ |
 | `WarpProfile` | คณิตศาสตร์ warp แบบปิด: เร่ง e^(a·t) → ล่องตัว → ชะลอ e^(-b·t) จอดตรงระยะพอดีทุก frame rate ค่าจาก `ShipStats.WarpSpeed` (AU/s), `WarpAcceleration`, `WarpDeceleration` |
 | `StandardShip` | ยานแบบแรก prefab `Ships/Prefabs/StandardShip` เป็นกล่องม็อกอัพ |
 

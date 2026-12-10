@@ -22,6 +22,7 @@ namespace AstralDeep.Core
             new KeyBinding("Jump", "Jump", "<Keyboard>/j"),
             new KeyBinding("Orbit", "Orbit", "<Keyboard>/o"),
             new KeyBinding("Interact", "Interact", "<Keyboard>/f"),
+            new KeyBinding("Inventory", "Inventory", "<Keyboard>/i"),
             new KeyBinding("PreviousTarget", "Previous target", "<Keyboard>/leftBracket"),
             new KeyBinding("NextTarget", "Next target", "<Keyboard>/rightBracket"),
             new KeyBinding("Landing1", "Landing distance 1", "<Keyboard>/1"),

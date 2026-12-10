@@ -50,6 +50,17 @@ namespace AstralDeep.SystemView
         [SerializeField] private Color _rulerLabelColor = new Color(1f, 1f, 1f, 0.55f);
         [SerializeField, Min(1f), Tooltip("Ruler label height in screen pixels.")]
         private float _rulerLabelPixels = 12f;
+
+        [Header("Course and Trail")]
+        [SerializeField, Tooltip("Line from the ship to where it is flying.")]
+        private Color _courseColor = new Color(1f, 1f, 1f, 0.5f);
+        [SerializeField, Min(0.1f)] private float _courseWidthPixels = 2f;
+        [SerializeField] private Color _trailColor = new Color(0.545f, 0.424f, 1f, 0.8f);
+        [SerializeField, Min(0.1f)] private float _trailWidthPixels = 4f;
+        [SerializeField, Min(0.1f), Tooltip("Seconds of flight the trail shows.")]
+        private float _trailSeconds = 20f;
+        [SerializeField, Tooltip("Camera distance in metres at which the trail starts to show, and is fully shown.")]
+        private Vector2 _trailFade = new Vector2(150f, 400f);
         #endregion
 
         #region State
@@ -64,6 +75,10 @@ namespace AstralDeep.SystemView
         private Mesh _ringMesh;
         private Mesh _segmentMesh;
         private MaterialPropertyBlock _properties;
+        private MeshRenderer _course;
+        private MeshRenderer _trail;
+        private Mesh _trailMesh;
+        private readonly ShipTrail _trailPoints = new ShipTrail();
 
         private SystemSpace _space;
         private Vector3 _renderOrigin;
@@ -94,6 +109,7 @@ namespace AstralDeep.SystemView
         {
             Destroy(_ringMesh);
             Destroy(_segmentMesh);
+            Destroy(_trailMesh);
         }
         #endregion
 
@@ -145,6 +161,73 @@ namespace AstralDeep.SystemView
             _verticalCircle.enabled = false;
             _radiusLine.enabled = false;
             SetRulerCount(0);
+        }
+
+        /// <summary>Draws the line from the ship to where it is flying, ending rimPixels short of it on screen: at its marker's edge.</summary>
+        public void ShowCourse(Camera camera, double3 ship, double3 target, float rimPixels)
+        {
+            EnsureLines();
+            Transform view = camera.transform;
+            Vector3 start = MapSystem(ship);
+            float pixel = 2f * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(1, camera.pixelHeight);
+            _course.enabled = TryTrimCourse(view.InverseTransformPoint(start), view.InverseTransformPoint(MapSystem(target)),
+                rimPixels * pixel, out Vector3 end);
+            if (!_course.enabled)
+                return;
+
+            Vector3 offset = view.TransformPoint(end) - start;
+            _course.transform.SetPositionAndRotation(start, Quaternion.FromToRotation(Vector3.forward, offset));
+            _course.transform.localScale = Vector3.one * offset.magnitude;
+            SetRawStyle(_course, _courseColor, _courseWidthPixels, 0f);
+        }
+
+        public void HideCourse()
+        {
+            if (_course != null)
+                _course.enabled = false;
+        }
+
+        /// <summary>Records where the ship is and, once zoomed out, draws where it has been. Call every frame.</summary>
+        public void ShowTrail(double3 ship)
+        {
+            EnsureLines();
+            _trailPoints.Record(ship, Time.time, _trailSeconds);
+            Color color = _trailColor;
+            color.a *= Mathf.InverseLerp(_trailFade.x, _trailFade.y, (float)_viewDistance);
+            _trail.enabled = color.a > 0f;
+            if (!_trail.enabled)
+                return;
+
+            _trailPoints.Build(_trailMesh, _scale, Time.time, _trailSeconds);
+            _trail.transform.position = MapSystem(ship);
+            SetRawStyle(_trail, color, _trailWidthPixels, 0f);
+        }
+
+        /// <summary>Hides the trail and forgets it.</summary>
+        public void ClearTrail()
+        {
+            _trailPoints.Clear();
+            if (_trail != null)
+                _trail.enabled = false;
+        }
+
+        /// <summary>
+        /// Where a line from ship to target must end to touch a circle around the target on screen. Points are in view space;
+        /// rim is the circle's radius at depth 1. False when the ship is inside the circle.
+        /// </summary>
+        public static bool TryTrimCourse(Vector3 ship, Vector3 target, float rim, out Vector3 end)
+        {
+            end = target;
+            if (target.z <= 0f)
+                return true; // behind the camera: no marker to stop at
+
+            // The screen direction from target to ship, not divided by the ship's depth, so it also holds with the ship behind.
+            Vector2 toShip = new Vector2(ship.x, ship.y) * target.z - new Vector2(target.x, target.y) * ship.z;
+            float length = toShip.magnitude;
+            if (length <= 0f || ship.z > 0f && length / ship.z <= rim * target.z)
+                return false;
+            end += (Vector3)(toShip / length * (rim * target.z));
+            return true;
         }
 
         /// <summary>A round ruler step near value: 1, 2 or 5 times a power of ten.</summary>
@@ -268,6 +351,9 @@ namespace AstralDeep.SystemView
             _levelCircle = CreateLine("LevelCircle", _ringMesh);
             _verticalCircle = CreateLine("VerticalCircle", _ringMesh);
             _radiusLine = CreateLine("RadiusLine", _segmentMesh);
+            _course = CreateLine("Course", _segmentMesh);
+            _trailMesh = ShipTrail.CreateMesh();
+            _trail = CreateLine("ShipTrail", _trailMesh);
         }
 
         private void DrawSegment(MeshRenderer line, Vector3 from, Vector3 to)
@@ -284,9 +370,13 @@ namespace AstralDeep.SystemView
             line.transform.localScale = Vector3.one * (float)(radius * _scale);
         }
 
-        private void SetStyle(MeshRenderer line, Color color, float widthPixels, float dashCount = 0f)
+        private void SetStyle(MeshRenderer line, Color color, float widthPixels, float dashCount = 0f) =>
+            SetRawStyle(line, _material.GetColor(BaseColorId) * color, widthPixels, dashCount);
+
+        // The course and trail skip the material's color, which is tuned faint for the order gizmo.
+        private void SetRawStyle(MeshRenderer line, Color color, float widthPixels, float dashCount)
         {
-            _properties.SetColor(BaseColorId, _material.GetColor(BaseColorId) * color);
+            _properties.SetColor(BaseColorId, color);
             _properties.SetFloat(WidthPixelsId, widthPixels);
             _properties.SetFloat(DashCountId, dashCount);
             line.SetPropertyBlock(_properties);

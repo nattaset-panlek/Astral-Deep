@@ -40,6 +40,18 @@ namespace AstralDeep.Ships
             TotalTime = _accelTime + _cruiseTime + Math.Log(peak / ExitSpeed) / deceleration;
         }
 
+        private WarpProfile(double speed, double deceleration)
+        {
+            PeakSpeed = Math.Max(ExitSpeed, speed);
+            Distance = (PeakSpeed - ExitSpeed) / deceleration;
+            TotalTime = Math.Log(PeakSpeed / ExitSpeed) / deceleration;
+            _acceleration = _deceleration = deceleration;
+            _accelTime = _cruiseTime = _accelDistance = _cruiseDistance = 0d;
+        }
+
+        /// <summary>Dropping out of a warp early: only the slow-down, from the speed it has.</summary>
+        public static WarpProfile Exit(double speed, double deceleration) => new WarpProfile(speed, deceleration);
+
         /// <summary>Metres from start to landing.</summary>
         public double Distance { get; }
 

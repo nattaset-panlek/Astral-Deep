@@ -215,6 +215,9 @@ namespace AstralDeep.SystemView
         /// <summary>Whether the readout stays beside the ship instead of showing on input.</summary>
         public bool IsPinned => _pinned;
 
+        /// <summary>Radius of the target-position circle, in screen pixels.</summary>
+        public float LockMarkerRadius => _lockMarker != null ? _lockMarker.rect.width * 0.5f * _lockMarker.lossyScale.x : 0f;
+
         #endregion
         private void PlaceLockMarker(Camera camera)
         {

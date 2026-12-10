@@ -7,6 +7,7 @@ namespace AstralDeep.Data
         public float MaxSpeed { get; set; }
         public float Acceleration { get; set; }
         public float TurnRate { get; set; }
+        public float TurnAcceleration { get; set; }
         public float MaxOrderRadius { get; set; }
         public float OrbitRadius { get; set; }
         public float CruiseSpeed { get; set; }

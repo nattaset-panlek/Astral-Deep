@@ -13,6 +13,8 @@ namespace AstralDeep.Data
         /// <summary>Colour like #FF8800.</summary>
         public string WindowColor { get; set; }
         public int HullPoints { get; set; }
+        /// <summary>Which docks take it: S, M or L.</summary>
+        public string DockSize { get; set; } = "S";
         /// <summary>Longest lane an empty, unmodified hull jumps, in galaxy map units.</summary>
         public float JumpRange { get; set; }
         /// <summary>Tonnes of the hull itself; cargo on top shortens the jump.</summary>

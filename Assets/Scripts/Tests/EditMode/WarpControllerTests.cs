@@ -31,19 +31,23 @@ namespace AstralDeep.Tests
         }
 
         [Test]
-        public void Warp_LandsAtSafeDistancePlusExtra_AndStops()
+        public void Warp_LandsAtSafeDistancePlusExtra_AndFliesOn()
         {
             _root.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
             Assert.IsTrue(_warp.TryBegin(_ship, _planet, 10_000d, out _));
 
             for (int i = 0; i < 10_000 && _warp.IsActive; i++)
+            {
                 _warp.Tick(0.02f);
+                if (_ship.enabled)
+                    _ship.Tick(0.02f);
+            }
 
             Assert.IsFalse(_warp.IsActive);
             Assert.IsTrue(_ship.enabled);
-            Assert.AreEqual(0f, _ship.CurrentSpeed);
+            Assert.AreEqual((float)WarpProfile.ExitSpeed, _ship.CurrentSpeed, 1f, "only an order stops the ship");
             double expected = _planet.LandingRadius + 10_000d;
-            Assert.AreEqual(expected, math.length(_planet.Position - _space.ToSystem(_root.transform.position)), 1d);
+            Assert.AreEqual(expected, math.length(_planet.Position - _space.ToSystem(_root.transform.position)), 10d);
         }
 
         [Test]

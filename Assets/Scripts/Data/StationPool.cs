@@ -13,6 +13,15 @@ namespace AstralDeep.Data
         public float[] Normal { get; set; }
     }
 
+    /// <summary>A named point on a part where ships dock or line up to, in the part's own space.</summary>
+    public sealed class StationAnchor
+    {
+        /// <summary>PAD_S, PAD_M, BAY_L or APPROACH.</summary>
+        public string Type { get; set; }
+        public float[] Pos { get; set; }
+        public float[] Normal { get; set; }
+    }
+
     public sealed class StationPart
     {
         /// <summary>Model file name; the Addressables address is built from it.</summary>
@@ -21,6 +30,7 @@ namespace AstralDeep.Data
         public float[] Size { get; set; }
         public float[] Center { get; set; }
         public List<StationSocket> Sockets { get; set; } = new List<StationSocket>();
+        public List<StationAnchor> Anchors { get; set; } = new List<StationAnchor>();
 
         public StationSocket Socket(string name) => Sockets.FirstOrDefault(socket => socket.Name == name)
             ?? throw new InvalidOperationException($"{Mesh} has no socket '{name}'.");

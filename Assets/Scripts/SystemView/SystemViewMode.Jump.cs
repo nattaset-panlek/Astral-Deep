@@ -169,10 +169,8 @@ namespace AstralDeep.SystemView
             EndRift();
             _arrivedFrom = from;
             _homeView = null;
-            _turnBackPoint = null;
-            _heldAt = null;
+            _steeringAround = null;
             _warpTarget = null;
-            _isReturning = false;
             // Enters this mode again, for the other system.
             _manager.CompleteJump(_jumpTo);
         }
