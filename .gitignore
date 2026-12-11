@@ -63,3 +63,6 @@ node_modules/
 /Temp_Backup_Move/
 /Temp_Backup_UI9/
 /_Archive_PPS8/
+
+# Old Deep_Astral assets, reference only (backup kept on another drive)
+/Assets/_Legacy~/Deep_Astral/

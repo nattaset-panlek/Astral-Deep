@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { compat, validateCatalog } from '../src/core/catalog';
 import { anyOverlap, landingObbs, obbs } from '../src/core/collide';
 import { generate, rerollSubtree, ringWheel, TIER_RANGE } from '../src/core/generator';
-import { joints, openSockets, overlaps, parseLayout, resolve } from '../src/core/layout';
+import { attach, joints, openSockets, overlaps, parseLayout, resolve } from '../src/core/layout';
 import { buildPool } from '../src/core/pool';
 import { childWorld, socketFrame } from '../src/core/snap';
 import type { GenSettings, Layout, Tier } from '../src/core/types';
@@ -142,6 +142,14 @@ describe('generator', () => {
     expect(resolve(catalog, re).warnings).toEqual([]);
     expect(openSockets(re, resolve(catalog, re).placed).length).toBeGreaterThan(0);
   });
+
+  it('keeps the rear of a top-mounted hangar connected when rerolling its branch', () => {
+    const layout = sample('MINING_FOUNDRY.station.json');
+    for (let salt = 1; salt <= 30; salt++) {
+      const rebuilt = rerollSubtree(catalog, layout, 'n1', salt);
+      expect(rebuilt.nodes.some((n) => n.parent === 'n1' && n.parentSocket === 'Rear'), `salt ${salt}`).toBe(true);
+    }
+  });
 });
 
 function isUnder(l: Layout, id: string, anc: string): boolean {
@@ -155,6 +163,22 @@ function isUnder(l: Layout, id: string, anc: string): boolean {
 describe('landing zones', () => {
   const settings = (tier: Tier): GenSettings => ({ tier, allowAdapters: false });
   const blocked = (lay: Layout) => resolve(catalog, lay).warnings.filter((w) => w.includes('landing zone'));
+
+  it('requires a rear connection on hangars and accepts a rear-to-rear pair', () => {
+    const hangar = 'PART_DOCK_HANGAR_L';
+    const lay: Layout = {
+      version: 1, name: 'Hangar pair', seed: 0, settings: settings('M'),
+      nodes: [{ id: 'n0', part: hangar }],
+    };
+    expect(resolve(catalog, lay).warnings).toEqual(['n0: required socket Rear is open']);
+
+    const pair = attach(lay, 'n0', 'Rear', hangar, 'Rear');
+    const { placed, warnings } = resolve(catalog, pair);
+    expect(warnings).toEqual([]);
+    expect(overlaps(placed)).toEqual([]);
+    const forward = new Vector3(0, 0, 1).transformDirection(placed.get('n1')!.world);
+    expect(forward.z).toBeCloseTo(-1);
+  });
 
   it('generated stations never block a pad or dock approach', () => {
     for (let seed = 1; seed <= 60; seed++) {

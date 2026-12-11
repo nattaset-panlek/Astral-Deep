@@ -50,3 +50,4 @@ Socket positions/normals are in Unity part space; the FBX `Socket_*` empties are
 - Three.js coordinates = (-x, y, z) of Unity space (FBX import X flip). Handled in `core/snap.ts`.
 - No up/down constraint (space). Layouts are trees; no symmetry in v1.
 - Landing zones: a part may declare `landing` keep-out boxes in the catalog (pads, clamp, hangar mouth). Nothing may overlap them. The generator tries 4 rolls so a pad deck always faces away; a blocked zone shows as a warning in hand-made layouts.
+- Hangar rear attachment: `PART_DOCK_HANGAR_L` requires a connection at `Rear`. A compatible module or another hangar joined `Rear` to `Rear` satisfies the rule. StationForge warns about an open rear and fills it before growing a rerolled branch.

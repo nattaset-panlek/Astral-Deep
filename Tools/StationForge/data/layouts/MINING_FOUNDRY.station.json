@@ -19,7 +19,7 @@
    "parent": "n0",
    "parentSocket": "Bottom",
    "socket": "Top",
-   "roll": 0
+   "roll": 90
   },
   {
    "id": "n2",
@@ -147,6 +147,14 @@
    "parent": "n12",
    "parentSocket": "NegZ",
    "socket": "Mount",
+   "roll": 0
+  },
+  {
+   "id": "n18",
+   "part": "PART_DOCK_HANGAR_L",
+   "parent": "n1",
+   "parentSocket": "Rear",
+   "socket": "Rear",
    "roll": 0
   }
  ]

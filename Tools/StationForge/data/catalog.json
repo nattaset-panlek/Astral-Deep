@@ -764,6 +764,7 @@
   },
   "PART_DOCK_HANGAR_L": {
    "mesh": "PART_DOCK_HANGAR_L.fbx",
+   "requiredSockets": ["Rear"],
    "size": [
     120,
     60,

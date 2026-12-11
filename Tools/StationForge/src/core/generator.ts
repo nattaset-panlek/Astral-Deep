@@ -187,7 +187,14 @@ export function rerollSubtree(cat: Catalog, layout: Layout, id: string, salt: nu
   if (!e) return layout;
   const queue = e.part.sockets.filter((s) => s.name !== e.node.socket || !e.node.parent)
     .map((socket) => ({ nodeId: id, socket }));
-  b.grow(rng, queue, Math.max(b.nodes.length + 2, Math.min(hi, b.nodes.length + 3 + Math.floor(rng() * 6))));
+  const target = Math.max(b.nodes.length + 2, Math.min(hi, b.nodes.length + 3 + Math.floor(rng() * 6)));
+  const required = queue.filter((open) => e.part.requiredSockets?.includes(open.socket.name));
+  for (const open of required) {
+    if (!b.tryPlace(open, rng, target)) return layout;
+  }
+  const remaining = required.length ? openSockets(b.toLayout(layout.name, layout.seed), b.placed)
+    .filter((open) => open.nodeId === id || b.placed.get(open.nodeId)?.node.parent === id) : queue;
+  b.grow(rng, remaining, target);
   return b.toLayout(layout.name, layout.seed);
 }
 

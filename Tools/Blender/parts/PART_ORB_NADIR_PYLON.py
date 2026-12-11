@@ -2,7 +2,6 @@
 
 import os
 import sys
-from math import sqrt
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import station_kit as kit  # noqa: E402
@@ -10,36 +9,42 @@ import station_kit as kit  # noqa: E402
 SOCKETS = [("TopMount", 24, (0, 0, 0), (0, 1, 0))]
 
 
-def octagonal_ring(bm, y, across):
-    half = across / 2
-    outline = kit.cham_rect(half, half, half * (2 - sqrt(2)))
-    return kit.loop(bm, [(x, y, z) for x, z in outline])
+def ring(bm, y, half_x, half_z, bevel):
+    return kit.loop(bm, [(x, y, z) for x, z in kit.cham_rect(half_x, half_z, bevel)])
 
 
 def build(bm):
-    profile = [
-        # Mount shoulder, tapered shaft, and three structural baffles.
-        (-2.85, 23.4), (-4, 25.6), (-8, 25.6), (-13, 19.6),
-        (-19, 17.6), (-20, 21.8), (-22, 21.8), (-23, 16.7),
-        (-33.5, 15.3), (-34.5, 19.8), (-37, 19.8), (-38, 14.8),
-        (-47.5, 13.7), (-48.5, 17.8), (-51, 17.8), (-52, 13.3),
-        # Flared intake shell ends at the trim collar.
-        (-58, 12.8), (-62, 17), (-71, 24.8), (-76.5, 28),
-    ]
-    rings = [octagonal_ring(bm, y, across) for y, across in profile]
+    profile = [(-2.8, 12.0, 12.0, 3.4), (-5.0, 14.0, 14.0, 3.9),
+               (-9.5, 14.0, 14.0, 3.9), (-18.0, 7.3, 9.1, 2.3),
+               (-51.0, 5.3, 6.2, 1.7), (-66.0, 12.7, 8.4, 2.8),
+               (-77.5, 12.7, 8.4, 2.8)]
+    rings = [ring(bm, *section) for section in profile]
     kit.cap(bm, rings[0])
     for upper, lower in zip(rings, rings[1:]):
         kit.bridge(bm, upper, lower)
 
-    rim = octagonal_ring(bm, -78.5, 28)
-    lip = octagonal_ring(bm, -80, 26.4)
-    mouth = octagonal_ring(bm, -80, 22)
-    throat = octagonal_ring(bm, -65, 9)
-    kit.bridge(bm, rings[-1], rim, mat_index=1)
-    kit.bridge(bm, rim, lip, mat_index=1)
+    lip = ring(bm, -80.0, 11.5, 7.4, 2.4)
+    mouth = ring(bm, -80.0, 9.6, 5.5, 1.8)
+    throat = ring(bm, -67.0, 4.8, 4.1, 1.3)
+    kit.bridge(bm, rings[-1], lip, mat_index=1)
     kit.bridge(bm, lip, mouth, mat_index=1)
     kit.bridge(bm, mouth, throat)
     kit.cap(bm, throat)
+
+    for side in (-1, 1):
+        profiles = []
+        for y, half_width, relief in [(-25.0, 0.65, 0.2), (-29.0, 1.8, 0.83),
+                                      (-46.0, 1.8, 0.83), (-50.0, 0.65, 0.2)]:
+            shaft_face = 9.1 + (y + 18.0) * (9.1 - 6.2) / 33.0
+            outline = [(x, side * (shaft_face + offset)) for x, offset in
+                       [(-half_width, -0.25), (half_width, -0.25),
+                        (half_width * 0.76, relief), (-half_width * 0.76, relief)]]
+            profiles.append((y, outline, 1))
+        kit.loft_outline(bm, 'y', profiles)
+
+    # The recessed splitter straightens the flow through the wide intake.
+    kit.extrude_outline(bm, [(-5.6, -78.6), (5.6, -78.6), (4.55, -72.2), (-4.55, -72.2)],
+                        'x', -0.65, 0.65, mat_index=1)
 
 
 kit.build_part("PART_ORB_NADIR_PYLON", SOCKETS, build, size=(28, 80, 28), max_tris=1000,

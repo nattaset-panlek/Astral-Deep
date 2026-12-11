@@ -26,7 +26,7 @@ namespace AstralDeep.Showcase
     {
         #region Constants
         private const int Fps = 60;
-        private const int ShotLimit = 150 * Fps;
+        private const int ShotLimit = 400 * Fps; // the planet tour flies to several systems
         // The only save file a session may write (the game saves on quit); removed when Play stops.
         private const string ScratchSaveId = "5ca1ab1e000000000000000000000862";
         private const string RunKey = "AstralDeep.Showcase.Run";
@@ -179,7 +179,7 @@ namespace AstralDeep.Showcase
             {
                 _shot = _shots.Dequeue();
                 _shotStart = _frame;
-                if (ShotNames.Contains(_shot))
+                if (ShotNames.Contains(_shot) || StillNames.Contains(_shot))
                 {
                     Debug.Log($"Showcase {_shot} begins");
                     Script.Push(Deferred(_shot));

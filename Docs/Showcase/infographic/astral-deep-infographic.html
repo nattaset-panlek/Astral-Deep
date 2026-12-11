@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="th"><head>
+<meta charset="utf-8">
+<title>Astral Deep Infographic</title>
+<style>
+@font-face{font-family:"NS";src:url("NotoSans[wdth,wght].ttf");font-weight:100 900}
+@font-face{font-family:"NST";src:url("NotoSansThai[wdth,wght].ttf");font-weight:100 900}
+:root{--bg:#131316;--ink:#F2F2F4;--accent:#8B6CFF;--mute:#8a8a90;--m:72px;--f:"NS","NST",sans-serif}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1350px;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--f);overflow:hidden;position:relative}
+.tracked{font-size:13px;letter-spacing:.6em;text-transform:uppercase;color:var(--mute);font-weight:500}
+.acc{color:var(--accent)}
+
+/* hero: the ship you start with, over the map you will cross */
+.hero{position:relative;height:760px;overflow:hidden}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:.7}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(19,19,22,0) 45%,var(--bg) 100%)}
+.hero .ship{position:absolute;width:900px;left:90px;top:90px;z-index:1;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+.hero .txt{position:absolute;left:var(--m);bottom:20px;z-index:2}
+.row1{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--accent)}
+h1{font:700 64px/1.15 var(--f);letter-spacing:-.01em}
+
+/* three tiles, a picture and two words each */
+.tiles{position:absolute;left:var(--m);right:var(--m);top:850px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.tile .img{height:250px;overflow:hidden;border-radius:4px;background:#1c1c20}
+.tile .img img{width:100%;height:100%;object-fit:cover}
+.tile .n{margin-top:18px;font-size:13px;letter-spacing:.3em;color:var(--mute)}
+.tile .l{margin-top:4px;font-size:24px;font-weight:700}
+
+.foot{position:absolute;left:var(--m);right:var(--m);bottom:40px;display:flex;justify-content:space-between;align-items:flex-end}
+.logo{height:70px;mix-blend-mode:lighten}
+</style></head><body>
+
+<section class="hero">
+  <img class="bg" src="shots/GalaxyMap_1.jpg" alt="">
+  <img class="ship" src="shots/Ship_Lantern_crop.png" alt="">
+  <div class="txt">
+    <div class="row1"><div class="dot"></div><p class="tracked">Astral Deep</p></div>
+    <h1>เส้นทางที่<span class="acc">คุณเลือกเอง</span></h1>
+  </div>
+</section>
+
+<section class="tiles">
+  <div class="tile"><div class="img"><img src="shots/GalaxyMap_2.jpg" alt="" style="object-position:50% 45%;transform:scale(1.5)"></div><p class="n">01</p><p class="l">วางเส้นทาง</p></div>
+  <div class="tile"><div class="img"><img src="shots/violet_ingame.png" alt="" style="object-position:48% 48%;transform:scale(1.9)"></div><p class="n">02</p><p class="l">กล้าเสี่ยง</p></div>
+  <div class="tile"><div class="img"><img src="shots/Ship_Mule_crop.png" alt="" style="object-fit:contain;padding:24px"></div><p class="n">03</p><p class="l">เป็นใครก็ได้</p></div>
+</section>
+
+<div class="foot"><img class="logo" src="shots/xear_logo.png" alt="Xear Interactive"><p class="tracked">In development</p></div>
+</body></html>

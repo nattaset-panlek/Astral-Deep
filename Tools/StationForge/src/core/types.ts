@@ -13,6 +13,8 @@ export interface PartDef {
   note?: string;
   gen: PartGen;
   sockets: SocketDef[];
+  /** Sockets that must be mated in a complete layout. */
+  requiredSockets?: string[];
   anchors: SocketDef[];
   collide?: BoxDef[];
   /** Keep-out volumes (ship approach / touchdown). Nothing else may intrude into them. */

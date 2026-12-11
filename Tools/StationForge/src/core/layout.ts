@@ -12,6 +12,7 @@ export function resolve(cat: Catalog, layout: Layout): Resolved {
   const placed = new Map<string, Placed>();
   const warnings: string[] = [];
   const used = new Set<string>();
+  const mated = new Set<string>();
   for (const node of layout.nodes) {
     const part = cat.parts[node.part];
     if (!part) { warnings.push(`${node.id}: unknown part ${node.part}`); continue; }
@@ -29,10 +30,17 @@ export function resolve(cat: Catalog, layout: Layout): Resolved {
     used.add(key);
     const c = compat(cat, ps.type, cs.type);
     if (c === 'no') warnings.push(`${node.id}: ${ps.type} cannot mate ${cs.type}`);
-    else if (c === 'adapter') warnings.push(`${node.id}: size mismatch joint ${ps.type} -> ${cs.type}`);
+    else {
+      mated.add(key);
+      mated.add(`${node.id}:${cs.name}`);
+      if (c === 'adapter') warnings.push(`${node.id}: size mismatch joint ${ps.type} -> ${cs.type}`);
+    }
     placed.set(node.id, { node, part, world: childWorld(parent.world, ps, cs, node.roll ?? 0), depth: parent.depth + 1 });
   }
   for (const [id, p] of placed) {
+    for (const socket of p.part.requiredSockets ?? []) {
+      if (!mated.has(`${id}:${socket}`)) warnings.push(`${id}: required socket ${socket} is open`);
+    }
     const land = landingObbs(p.part, p.world);
     if (!land.length) continue;
     for (const [oid, o] of placed) {

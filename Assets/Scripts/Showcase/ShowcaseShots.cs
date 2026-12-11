@@ -24,7 +24,7 @@ namespace AstralDeep.Showcase
         private static readonly string[] ShotNames =
         {
             "A1", "A2", "B1", "B2", "B3", "C1", "C2", "C3", "C4", "D1", "D2", "D3", "D4", "D5",
-            "E1", "E2", "E3", "E4", "E5", "F1", "F2", "F3", "G1", "G2",
+            "E1", "E2", "E3", "E4", "E5", "J1", "F1", "F2", "F3", "G1", "G2",
         };
         #endregion
 
@@ -32,6 +32,8 @@ namespace AstralDeep.Showcase
         // Plain data of the home system, read once at boot: where to put the ship for each shot.
         private static List<SpaceObject> _world;
         private static double3 _spawn;
+        private static int? _system;   // stills only: start in this system instead of HomeSystem
+        private static string _shipId; // stills only: fly this ship instead of the save's
         private static GameModeManager _manager;
         private static string _templateId;
         #endregion
@@ -47,8 +49,9 @@ namespace AstralDeep.Showcase
             "A1" => A1(), "A2" => A2(), "B1" => B1(), "B2" => B2(), "B3" => B3(),
             "C1" => C1(), "C2" => C2(), "C3" => C3(), "C4" => C4(),
             "D1" => D1(), "D2" => D2(), "D3" => D3(), "D4" => D4(), "D5" => D5(),
-            "E1" => E1(), "E2" => E2(), "E3" => E3(), "E4" => E4(), "E5" => E5(),
+            "E1" => E1(), "E2" => E2(), "E3" => E3(), "E4" => E4(), "E5" => E5(), "J1" => J1(),
             "F1" => F1(), "F2" => F2(), "F3" => F3(), "G1" => G1(), "G2" => G2(),
+            _ when StillNames.Contains(name) => Still(name),
             _ => throw new ArgumentException($"No shot called {name}."),
         };
 
@@ -365,6 +368,23 @@ namespace AstralDeep.Showcase
             StopClip();
         }
 
+        // Warp to the jump point, then through the rift to the next system (the JumpRift shader in real use).
+        private static IEnumerator J1()
+        {
+            Vector3 here = _manager.Database.Get(HomeSystem).MapPosition;
+            int next = Enumerable.Range(0, _manager.Database.Count).Where(i => i != HomeSystem)
+                .OrderBy(i => Vector3.Distance(here, _manager.Database.Get(i).MapPosition)).First();
+            yield return Flight(setup: route => route.ActiveRoute = new[] { HomeSystem, next });
+            yield return ZoomTo(120f, 2f);
+            StartClip("J1_jump_through_rift");
+            yield return Wait(1.5f);
+            yield return Press(Key.J);
+            yield return Wait(40f); // warp to the point, rift in, flash, arrival
+            Note("jump-end");
+            yield return Wait(4f);
+            StopClip();
+        }
+
         private static IEnumerator F1()
         {
             int station = BigStation();
@@ -509,7 +529,15 @@ namespace AstralDeep.Showcase
             save.SaveId = ScratchSaveId;
             save.Player.Profile.PilotName = "Pilot";
             NavRouteState route = save.Player.Route;
-            route.CurrentGalaxyIndex = HomeSystem;
+            route.CurrentGalaxyIndex = _system ?? HomeSystem;
+            if (_shipId != null)
+            {
+                // Fly another hull: the saved ship item becomes that ship, refitted on load (GiveStarterShip).
+                ItemInstance ship = save.Player.Inventory.Items.First(i => i.InstanceId == save.Player.Loadout.ShipInstanceId);
+                ship.ItemId = _shipId;
+                ship.Modules = null;
+                save.Player.Loadout.ShipId = _shipId;
+            }
             route.ShipPosition = null;
             route.ShipRotation = null;
             route.ActiveRoute = null;

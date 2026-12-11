@@ -30,6 +30,7 @@ export function validateCatalog(cat: Catalog): string[] {
     }
     for (const s of p.sockets) if (!cat.socketTypes[s.type]) w.push(`${id}.${s.name}: unknown type ${s.type}`);
     for (const a of p.gen.attach ?? []) if (!findSocket(p, a)) w.push(`${id}: gen.attach has unknown socket ${a}`);
+    for (const s of p.requiredSockets ?? []) if (!findSocket(p, s)) w.push(`${id}: requiredSockets has unknown socket ${s}`);
   }
   return w;
 }
