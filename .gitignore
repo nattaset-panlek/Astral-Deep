@@ -66,3 +66,12 @@ node_modules/
 
 # Old Deep_Astral assets, reference only (backup kept on another drive)
 /Assets/_Legacy~/Deep_Astral/
+
+# Not part of the game: showcase renders and decks, generated reports, AI attachments
+/Docs/Showcase/**/*.png
+/Docs/Showcase/**/*.jpg
+/Docs/Showcase/**/*.pdf
+/Docs/Showcase/**/*.deckcraft
+/Docs/Showcase/**/*.mp4
+/Reports/
+/.codex-attachments/
